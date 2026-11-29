@@ -1,0 +1,101 @@
+{
+  "project_id": "Math",
+  "bug_id": 85,
+  "version_id": "85b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T03:51:02+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The bracket method in UnivariateRealSolverUtils throws a ConvergenceException when f(a) * f(b) >= 0.0. In the failing test, f(b) is 0.0, which causes the product to be 0.0, triggering the exception even though the root is found.",
+  "hypothesis": "The root-finding algorithm in UnivariateRealSolverUtils.bracket fails because it incorrectly identifies the initial bracket [0, 2] as invalid when f(b) is exactly 0.0, causing a ConvergenceException even though the root is found at the boundary.",
+  "prediction": "Changing the condition (fa * fb >= 0.0) to (fa * fb > 0.0) will allow the method to return the bracket [a, b] when f(a) or f(b) is 0.0, thus fixing the bug.",
+  "experiment_rationale": "The source code inspection confirmed that the logic for validating the bracket explicitly throws an exception if the product of the function values at the endpoints is >= 0.0. This is a classic 'Checking' error where the boundary condition (zero) is treated as an error state.",
+  "reasoning_summary": "The bug is caused by an overly restrictive check in the bracket method. The code treats a zero product (meaning a root is found at an endpoint) as a failure to bracket, which is incorrect. This is a 'Checking' defect because it involves an incorrect validation of data in a conditional statement.",
+  "evidence_used": [
+    "The source code of UnivariateRealSolverUtils shows the check (fa * fb >= 0.0) throwing a ConvergenceException."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "The fix is a simple change to a conditional check, not a change to the underlying algorithm or data structure."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The root-finding algorithm in UnivariateRealSolverUtils.bracket fails because it incorrectly identifies the initial bracket [0, 2] as invalid when f(b) is exactly 0.0, causing a ConvergenceException even though the root is found at the boundary.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The bracket method in UnivariateRealSolverUtils will show that the condition (fa * fb > 0.0) is false when f(b) is 0.0, but the subsequent check (fa * fb >= 0.0) in the same method will trigger the exception because it treats 0.0 as a failure to bracket.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math.analysis.solvers.UnivariateRealSolverUtils"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math.analysis.solvers.UnivariateRealSolverUtils\",\n  \"total_lines\": 241,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 33,\n      \"end_line\": 35,\n      \"signature\": \"private UnivariateRealSolverUtils() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 51,\n      \"end_line\": 55,\n      \"signature\": \"public static double solve(UnivariateRealFunction f, double x0, double x1)\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 73,\n      \"end_line\": 81,\n      \"signature\": \"public static double solve(UnivariateRealFunction f, double x0, double x1,\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 124,\n      \"end_line\": 129,\n      \"signature\": \"public static double[] bracket(UnivariateRealFunction function,\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 165,\n      \"end_line\": 208,\n      \"signature\": \"public static double[] bracket(UnivariateRealFunction function,\",\n      \"executed_lines\": 16\n    },\n    {\n      \"line\": 217,\n      \"end_line\": 219,\n      \"signature\": \"public static double midpoint(double a, double b) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 226,\n      \"end_line\": 230,\n      \"signature\": \"private static void setup(UnivariateRealFunction f) {\",\n      \"executed_lines\": 0\n    }\n  ],\n  \"hint\": \"file is 241 lines; request 'Class#methodName' or 'Class:START-END' (max 150 lines)\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1443,
+      "duration_seconds": 3.505
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "if (fa * fb >= 0.0 ) {\n            throw new ConvergenceException(\n                      \"number of iterations={0}, maximum iterations={1}, \" +\n                      \"initial={2}, lower bound={3}, upper bound={4}, final a value={5}, \" +\n                      \"final b value={6}, f(a)={7}, f(b)={8}\",\n                      numIterations, maximumIterations, initial,\n                      lowerBound, upperBound, a, b, fa, fb);\n        }",
+      "quote_verified": true,
+      "quote_matched": "class_file",
+      "hypothesis": "The bracket method in UnivariateRealSolverUtils incorrectly throws a ConvergenceException when the root is found exactly at one of the endpoints (f(a)=0 or f(b)=0), because the condition (fa * fb >= 0.0) treats a zero product as a failure to bracket, even though a zero value indicates the root has been found.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "Changing the condition (fa * fb >= 0.0) to (fa * fb > 0.0) will allow the method to return the bracket [a, b] when f(a) or f(b) is 0.0, thus fixing the bug.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Change the condition in UnivariateRealSolverUtils.bracket from (fa * fb >= 0.0) to (fa * fb > 0.0).",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 120.579
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 124.083,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Change the condition in UnivariateRealSolverUtils.bracket from (fa * fb >= 0.0) to (fa * fb > 0.0).",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The bracket method in UnivariateRealSolverUtils throws a ConvergenceException when f(a) * f(b) >= 0.0. In the failing test, f(b) is 0.0, which causes the product to be 0.0, triggering the exception even though the root is found.\", \"hypothesis\": \"The root-finding algorithm in UnivariateRealSolverUtils.bracket fails because it incorrectly identifies the initial bracket [0, 2] as invalid when f(b) is exactly 0.0, causing a ConvergenceException even though the root is found at the boundary.\", \"prediction\": \"Changing the condition (fa * fb >= 0.0) to (fa * fb > 0.0) will allow the method to return the bracket [a, b] when f(a) or f(b) is 0.0, thus fixing the bug.\", \"experiment_rationale\": \"The source code inspection confirmed that the logic for validating the bracket explicitly throws an exception if the product of the function values at the endpoints is >= 0.0. This is a classic 'Checking' error where the boundary condition (zero) is treated as an error state.\", \"reasoning_summary\": \"The bug is caused by an overly restrictive check in the bracket method. The code treats a zero product (meaning a root is found at an endpoint) as a failure to bracket, which is incorrect. This is a 'Checking' defect because it involves an incorrect validation of data in a conditional statement.\", \"evidence_used\": [\"The source code of UnivariateRealSolverUtils shows the check (fa * fb >= 0.0) throwing a ConvergenceException.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"The fix is a simple change to a conditional check, not a change to the underlying algorithm or data structure.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

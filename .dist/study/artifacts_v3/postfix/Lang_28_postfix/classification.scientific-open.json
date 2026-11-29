@@ -1,0 +1,100 @@
+{
+  "project_id": "Lang",
+  "bug_id": 28,
+  "version_id": "28b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T18:01:02+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The code at line 63 directly writes the parsed entityValue to the output stream. For supplementary characters (code points > 0xFFFF), this is incorrect as they require a surrogate pair in UTF-16, which cannot be represented by a single char.",
+  "hypothesis": "The NumericEntityUnescaper fails to correctly handle supplementary characters (code points > 0xFFFF) because it writes the entity value directly to the output stream as a single char (via out.write(int)), which is insufficient for characters requiring a surrogate pair in UTF-16.",
+  "prediction": "The fix will involve checking if entityValue > 0xFFFF and, if so, converting it to a surrogate pair using Character.toChars(entityValue) before writing to the output stream.",
+  "experiment_rationale": "The source code inspection confirmed that the unescaper performs a simple write of the integer value, which is an algorithmic limitation when dealing with Unicode supplementary characters.",
+  "reasoning_summary": "The bug is an algorithmic error where the code assumes all characters fit into a single 16-bit char. The fix requires implementing the correct logic to handle supplementary characters by splitting them into surrogate pairs, which is a classic Algorithm/Method defect.",
+  "evidence_used": [
+    "The source code at line 63 shows 'out.write(entityValue);' which is insufficient for supplementary characters."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix involves a check (if entityValue > 0xFFFF), the primary issue is the lack of logic to handle the supplementary character conversion, not just a missing validation of input."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The NumericEntityUnescaper fails to correctly handle supplementary characters (code points > 0xFFFF) because it writes the entity value directly to the output stream as a single char, which is insufficient for characters requiring a surrogate pair in UTF-16.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The NumericEntityUnescaper.translate method will be found to write the entityValue directly to the output stream without checking if it exceeds 0xFFFF, and the fix will involve adding a check to handle supplementary characters by converting them to a surrogate pair.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.lang3.text.translate.NumericEntityUnescaper"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang3.text.translate.NumericEntityUnescaper\",\n  \"total_lines\": 68,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"      1: /*\\n      2:  * Licensed to the Apache Software Foundation (ASF) under one or more\\n      3:  * contributor license agreements.  See the NOTICE file distributed with\\n      4:  * this work for additional information regarding copyright ownership.\\n      5:  * The ASF licenses this file to You under the Apache License, Version 2.0\\n      6:  * (the \\\"License\\\"); you may not use this file except in compliance with\\n      7:  * the License.  You may obtain a copy of the License at\\n      8:  * \\n      9:  *      http://www.apache.org/licenses/LICENSE-2.0\\n     10:  * \\n     11:  * Unless required by applicable law or agreed to in writing, software\\n     12:  * distributed under the License is distributed on an \\\"AS IS\\\" BASIS,\\n     13:  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\\n     14:  * See the License for the specific language governing permissions and\\n     15:  * limitations under the License.\\n     16:  */\\n     17: package org.apache.commons.lang3.text.translate;\\n     18: \\n     19: import java.io.IOException;\\n     20: import java.io.Writer;\\n     21: \\n     22: /**\\n     23:  * Translate XML numeric entities of the form &#[xX]?\\\\d+; to \\n     24:  * the specific codepoint.\\n     25:  * \\n     26:  * @author Apache Software Foundation\\n     27:  * @since 3.0\\n     28:  */\\n*    29: public class NumericEntityUnescaper extends CharSequenceTranslator {\\n     30: \\n     31:     /**\\n     32:      * {@inheritDoc}\\n     33:      */\\n     34:     @Override\\n     35:     public int translate(CharSequence input, int index, Writer out) throws IOException {\\n     36:         // TODO: Protect from ArrayIndexOutOfBounds\\n*    37:         if(input.charAt(index) == '&' && input.charAt(index + 1) == '#') {\\n*    38:             int star",
+      "observation_truncated": true,
+      "observation_chars": 3181,
+      "duration_seconds": 1.771
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "out.write(entityValue);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The NumericEntityUnescaper fails to correctly handle supplementary characters (code points > 0xFFFF) because it writes the entity value directly to the output stream as a single char (via out.write(int)), which is insufficient for characters requiring a surrogate pair in UTF-16.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve checking if entityValue > 0xFFFF and, if so, converting it to a surrogate pair using Character.toChars(entityValue) before writing to the output stream.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "if(entityValue > 0xFFFF) { char[] chrs = Character.toChars(entityValue); out.write(chrs[0]); out.write(chrs[1]); } else { out.write(entityValue); }",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 2.893
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 4.664,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "if(entityValue > 0xFFFF) { char[] chrs = Character.toChars(entityValue); out.write(chrs[0]); out.write(chrs[1]); } else { out.write(entityValue); }",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The code at line 63 directly writes the parsed entityValue to the output stream. For supplementary characters (code points > 0xFFFF), this is incorrect as they require a surrogate pair in UTF-16, which cannot be represented by a single char.\", \"hypothesis\": \"The NumericEntityUnescaper fails to correctly handle supplementary characters (code points > 0xFFFF) because it writes the entity value directly to the output stream as a single char (via out.write(int)), which is insufficient for characters requiring a surrogate pair in UTF-16.\", \"prediction\": \"The fix will involve checking if entityValue > 0xFFFF and, if so, converting it to a surrogate pair using Character.toChars(entityValue) before writing to the output stream.\", \"experiment_rationale\": \"The source code inspection confirmed that the unescaper performs a simple write of the integer value, which is an algorithmic limitation when dealing with Unicode supplementary characters.\", \"reasoning_summary\": \"The bug is an algorithmic error where the code assumes all characters fit into a single 16-bit char. The fix requires implementing the correct logic to handle supplementary characters by splitting them into surrogate pairs, which is a classic Algorithm/Method defect.\", \"evidence_used\": [\"The source code at line 63 shows 'out.write(entityValue);' which is insufficient for supplementary characters.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix involves a check (if entityValue > 0xFFFF), the primary issue is the lack of logic to handle the supplementary character conversion, not just a missing validation of input.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

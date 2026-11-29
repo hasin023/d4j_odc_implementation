@@ -1,0 +1,100 @@
+{
+  "project_id": "Math",
+  "bug_id": 43,
+  "version_id": "43b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T01:25:55+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The 'addValue' method uses 'instanceof' to determine if an implementation has been overridden. This logic is flawed because it incorrectly identifies the default implementation as an override if the user explicitly provides an instance of the default class, causing the 'increment' method to be skipped.",
+  "hypothesis": "The SummaryStatistics class uses 'instanceof' to check if the implementation of mean, variance, or geometric mean has been overridden. When a user provides an instance of the default class (e.g., 'new Mean()'), the 'instanceof' check returns true, causing the code to skip the 'increment' call for that implementation. This leads to the statistics not being updated correctly, resulting in NaN values.",
+  "prediction": "Changing the 'instanceof' checks to reference equality checks (e.g., 'meanImpl != mean') will correctly identify when the implementation is the default one and ensure that the 'increment' method is called appropriately, fixing the bug.",
+  "experiment_rationale": "The source code confirms the use of 'instanceof' for checking overrides, which is the root cause of the failure when the default implementation is explicitly provided.",
+  "reasoning_summary": "The bug is caused by an incorrect algorithm for determining whether to update the statistics implementations. The use of 'instanceof' is too broad and fails to distinguish between the default instance and a user-provided instance of the same class. The fix is to use reference equality to check if the current implementation is the default one.",
+  "evidence_used": [
+    "The source code of SummaryStatistics#addValue shows the 'instanceof' checks at lines 158, 161, and 164."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix involves a conditional statement, the error is in the logic of the algorithm used to determine whether to update the statistics, not in the validation of input parameters."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The SummaryStatistics class incorrectly checks if the implementation of mean, variance, or geometric mean has been overridden by checking if the instance is an instance of the default class (e.g., 'instanceof Mean'). This check fails when the user provides an instance of the default class itself (e.g., 'new Mean()'), causing the custom implementation to be ignored or incorrectly handled during 'addValue', leading to NaN results.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code of SummaryStatistics.addValue will show that it uses 'instanceof' to check if the implementation is the default one, and the fix will change this to a reference equality check (e.g., '!= mean').",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math.stat.descriptive.SummaryStatistics#addValue"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math.stat.descriptive.SummaryStatistics\",\n  \"total_lines\": 740,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    149:     public void addValue(double value) {\\n*   150:         sumImpl.increment(value);\\n*   151:         sumsqImpl.increment(value);\\n*   152:         minImpl.increment(value);\\n*   153:         maxImpl.increment(value);\\n*   154:         sumLogImpl.increment(value);\\n*   155:         secondMoment.increment(value);\\n    156:         // If mean, variance or geomean have been overridden,\\n    157:         // need to increment these\\n*   158:         if (!(meanImpl instanceof Mean)) {\\n    159:             meanImpl.increment(value);\\n    160:         }\\n*   161:         if (!(varianceImpl instanceof Variance)) {\\n    162:             varianceImpl.increment(value);\\n    163:         }\\n*   164:         if (!(geoMeanImpl instanceof GeometricMean)) {\\n    165:             geoMeanImpl.increment(value);\\n    166:         }\\n*   167:         n++;\\n*   168:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1071,
+      "duration_seconds": 1.888
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "if (!(meanImpl instanceof Mean)) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The SummaryStatistics class uses 'instanceof' to check if the implementation of mean, variance, or geometric mean has been overridden. When a user provides an instance of the default class (e.g., 'new Mean()'), the 'instanceof' check returns true, causing the code to skip the 'increment' call for that implementation. This leads to the statistics not being updated correctly, resulting in NaN values.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "Changing the 'instanceof' checks to reference equality checks (e.g., 'meanImpl != mean') will correctly identify when the implementation is the default one and ensure that the 'increment' method is called appropriately, fixing the bug.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Change 'if (!(meanImpl instanceof Mean))' to 'if (meanImpl != mean)', and similarly for varianceImpl and geoMeanImpl.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 5.921
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 7.81,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Change 'if (!(meanImpl instanceof Mean))' to 'if (meanImpl != mean)', and similarly for varianceImpl and geoMeanImpl.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The 'addValue' method uses 'instanceof' to determine if an implementation has been overridden. This logic is flawed because it incorrectly identifies the default implementation as an override if the user explicitly provides an instance of the default class, causing the 'increment' method to be skipped.\", \"hypothesis\": \"The SummaryStatistics class uses 'instanceof' to check if the implementation of mean, variance, or geometric mean has been overridden. When a user provides an instance of the default class (e.g., 'new Mean()'), the 'instanceof' check returns true, causing the code to skip the 'increment' call for that implementation. This leads to the statistics not being updated correctly, resulting in NaN values.\", \"prediction\": \"Changing the 'instanceof' checks to reference equality checks (e.g., 'meanImpl != mean') will correctly identify when the implementation is the default one and ensure that the 'increment' method is called appropriately, fixing the bug.\", \"experiment_rationale\": \"The source code confirms the use of 'instanceof' for checking overrides, which is the root cause of the failure when the default implementation is explicitly provided.\", \"reasoning_summary\": \"The bug is caused by an incorrect algorithm for determining whether to update the statistics implementations. The use of 'instanceof' is too broad and fails to distinguish between the default instance and a user-provided instance of the same class. The fix is to use reference equality to check if the current implementation is the default one.\", \"evidence_used\": [\"The source code of SummaryStatistics#addValue shows the 'instanceof' checks at lines 158, 161, and 164.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix involves a conditional statement, the error is in the logic of the algorithm used to determine whether to update the statistics, not in the validation of input parameters.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

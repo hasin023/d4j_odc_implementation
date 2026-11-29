@@ -1,0 +1,100 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 28,
+  "version_id": "28b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T14:10:46+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The `injectMockCandidate` method iterates through fields and performs injection but fails to remove the injected mock from the `mocks` set, violating the stated algorithm that mocks should be injected only once.",
+  "hypothesis": "The `injectMockCandidate` method fails to remove the injected mock from the `mocks` set after injection, which contradicts the documented algorithm in the class Javadoc (line 62: 'remove mock from mocks copy (mocks are just injected once)'). This causes the same mock to be available for subsequent fields, leading to incorrect injection.",
+  "prediction": "The fix will involve capturing the result of `thenInject()` and removing it from the `mocks` set, as indicated by the provided diff.",
+  "experiment_rationale": "The source code analysis confirms that the implementation of `injectMockCandidate` (lines 91-95) lacks the removal step described in the class Javadoc (line 62), which is the root cause of the multiple-injection bug.",
+  "reasoning_summary": "The bug is a clear violation of the intended algorithm for mock injection. The code fails to update the state (the `mocks` set) after an injection occurs, allowing the same mock to be reused. This is a classic procedural error in the implementation of the injection algorithm.",
+  "evidence_used": [
+    "Observation #1"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Assignment/Initialization",
+      "why_not_primary": "The issue is not about an incorrect value being assigned, but about the failure to update the set of available candidates (a data structure management issue) during the execution of the injection algorithm."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The bug occurs because the injection engine does not remove a mock from the set of available candidates after it has been successfully injected into a field. This allows the same mock to be injected into multiple fields, violating the expectation that a mock should be injected only once.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The `DefaultInjectionEngine` will show that `injectMockCandidate` iterates through fields and calls `thenInject()` without updating the `mocks` set to remove the successfully injected mock.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.configuration.DefaultInjectionEngine"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.configuration.DefaultInjectionEngine\",\n  \"total_lines\": 103,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"      1: /*\\n      2:  * Copyright (c) 2007 Mockito contributors\\n      3:  * This program is made available under the terms of the MIT License.\\n      4:  */\\n      5: package org.mockito.internal.configuration;\\n      6: \\n      7: import org.mockito.exceptions.Reporter;\\n      8: import org.mockito.exceptions.base.MockitoException;\\n      9: import org.mockito.internal.configuration.injection.FinalMockCandidateFilter;\\n     10: import org.mockito.internal.configuration.injection.MockCandidateFilter;\\n     11: import org.mockito.internal.configuration.injection.NameBasedCandidateFilter;\\n     12: import org.mockito.internal.configuration.injection.TypeBasedCandidateFilter;\\n     13: import org.mockito.internal.util.reflection.FieldInitializer;\\n     14: \\n     15: import java.lang.reflect.Field;\\n     16: import java.util.Arrays;\\n     17: import java.util.Comparator;\\n     18: import java.util.HashSet;\\n     19: import java.util.Set;\\n     20: \\n     21: /**\\n     22:  * Initializes mock/spies dependencies for fields annotated with &#064;InjectMocks\\n     23:  * <p/>\\n     24:  * See {@link org.mockito.MockitoAnnotations}\\n     25:  */\\n*    26: public class DefaultInjectionEngine {\\n     27: \\n*    28:     private final MockCandidateFilter mockCandidateFilter = new TypeBasedCandidateFilter(new NameBasedCandidateFilter(new FinalMockCandidateFilter()));\\n*    29:     private Comparator<Field> supertypesLast = new Comparator<Field>() {\\n     30:         public int compare(Field field1, Field field2) {\\n     31:             Class<?> field1Type = field1.getType();\\n     32:             Class<?> field2Type = field2.getType();\\n     33: \\n     34:             if(field1Type.isAssignableFrom(field2Type)) {\\n     35:                 return 1;\\n     36:             }\\n     37:     ",
+      "observation_truncated": true,
+      "observation_chars": 5286,
+      "duration_seconds": 1.949
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "mockCandidateFilter.filterCandidate(mocks, field, fieldInstance).thenInject();",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The `injectMockCandidate` method fails to remove the injected mock from the `mocks` set after injection, which contradicts the documented algorithm in the class Javadoc (line 62: 'remove mock from mocks copy (mocks are just injected once)'). This causes the same mock to be available for subsequent fields, leading to incorrect injection.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The fix will involve capturing the result of `thenInject()` and removing it from the `mocks` set, as indicated by the provided diff.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "In `injectMockCandidate`, change `mockCandidateFilter.filterCandidate(mocks, field, fieldInstance).thenInject();` to `Object injected = mockCandidateFilter.filterCandidate(mocks, field, fieldInstance).thenInject(); mocks.remove(injected);`",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 3.245
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 5.193,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "In `injectMockCandidate`, change `mockCandidateFilter.filterCandidate(mocks, field, fieldInstance).thenInject();` to `Object injected = mockCandidateFilter.filterCandidate(mocks, field, fieldInstance).thenInject(); mocks.remove(injected);`",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The `injectMockCandidate` method iterates through fields and performs injection but fails to remove the injected mock from the `mocks` set, violating the stated algorithm that mocks should be injected only once.\", \"hypothesis\": \"The `injectMockCandidate` method fails to remove the injected mock from the `mocks` set after injection, which contradicts the documented algorithm in the class Javadoc (line 62: 'remove mock from mocks copy (mocks are just injected once)'). This causes the same mock to be available for subsequent fields, leading to incorrect injection.\", \"prediction\": \"The fix will involve capturing the result of `thenInject()` and removing it from the `mocks` set, as indicated by the provided diff.\", \"experiment_rationale\": \"The source code analysis confirms that the implementation of `injectMockCandidate` (lines 91-95) lacks the removal step described in the class Javadoc (line 62), which is the root cause of the multiple-injection bug.\", \"reasoning_summary\": \"The bug is a clear violation of the intended algorithm for mock injection. The code fails to update the state (the `mocks` set) after an injection occurs, allowing the same mock to be reused. This is a classic procedural error in the implementation of the injection algorithm.\", \"evidence_used\": [\"Observation #1\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Assignment/Initialization\", \"why_not_primary\": \"The issue is not about an incorrect value being assigned, but about the failure to update the set of available candidates (a data structure management issue) during the execution of the injection algorithm.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

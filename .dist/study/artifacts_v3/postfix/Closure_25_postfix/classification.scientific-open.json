@@ -1,0 +1,100 @@
+{
+  "project_id": "Closure",
+  "bug_id": 25,
+  "version_id": "25b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T11:56:20+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The `traverseNew` method in `TypeInference` was missing the call to `backwardsInferenceFromCallSite` for constructor calls, which is necessary to propagate type information from the constructor's signature to the arguments. The fix adds this call and adjusts the traversal order.",
+  "hypothesis": "The `traverseNew` method fails to perform backwards inference because it processes arguments using a simple `traverse` call instead of invoking `backwardsInferenceFromCallSite` on the constructor type, and it traverses children before the constructor type is fully resolved, missing the opportunity to propagate type information from the constructor's formal parameters to the actual arguments.",
+  "prediction": "The fix will involve calling `backwardsInferenceFromCallSite` after determining the constructor type and potentially reordering the traversal of children to ensure the scope is correctly updated before or during the inference process.",
+  "experiment_rationale": "The source code analysis confirmed that `traverseNew` was missing the `backwardsInferenceFromCallSite` call, which is the standard mechanism for propagating type information in this compiler. The fix diff confirms this was the missing logic.",
+  "reasoning_summary": "The bug is a failure to correctly implement the type inference algorithm for constructor calls. The fix involves adding a missing step (backwards inference) and reordering existing steps (traversing children), which is a classic Algorithm/Method defect.",
+  "evidence_used": [
+    "The source code of `traverseNew` shows it lacks the `backwardsInferenceFromCallSite` call present in the fixed version."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Interface/O-O Messages",
+      "why_not_primary": "The fix is not about changing the interface or communication between objects, but about implementing the correct inference logic within the existing method."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The `traverseNew` method in `TypeInference` fails to perform backwards inference for constructor calls because it does not correctly traverse the arguments or invoke the backwards inference mechanism, leading to incomplete type information for the object passed to the constructor.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The `traverseNew` method will show that it either skips the `backwardsInferenceFromCallSite` call or processes arguments in an order that prevents the inference from propagating back to the object literal.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.TypeInference#traverseNew"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.TypeInference\",\n  \"total_lines\": 1400,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"   1035:   private FlowScope traverseNew(Node n, FlowScope scope) {\\n   1036: \\n*  1037:     Node constructor = n.getFirstChild();\\n*  1038:     scope = traverse(constructor, scope);\\n*  1039:     JSType constructorType = constructor.getJSType();\\n*  1040:     JSType type = null;\\n*  1041:     if (constructorType != null) {\\n*  1042:       constructorType = constructorType.restrictByNotNullOrUndefined();\\n*  1043:       if (constructorType.isUnknownType()) {\\n   1044:         type = getNativeType(UNKNOWN_TYPE);\\n   1045:       } else {\\n*  1046:         FunctionType ct = constructorType.toMaybeFunctionType();\\n*  1047:         if (ct == null && constructorType instanceof FunctionType) {\\n   1048:           // If constructorType is a NoObjectType, then toMaybeFunctionType will\\n   1049:           // return null. But NoObjectType implements the FunctionType\\n   1050:           // interface, precisely because it can validly construct objects.\\n   1051:           ct = (FunctionType) constructorType;\\n   1052:         }\\n*  1053:         if (ct != null && ct.isConstructor()) {\\n*  1054:           type = ct.getInstanceType();\\n   1055:         }\\n   1056:       }\\n   1057:     }\\n*  1058:     n.setJSType(type);\\n*  1059:     for (Node arg = constructor.getNext(); arg != null; arg = arg.getNext()) {\\n*  1060:       scope = traverse(arg, scope);\\n   1061:     }\\n*  1062:     return scope;\\n   1063:   }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1601,
+      "duration_seconds": 5.55
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "for (Node arg = constructor.getNext(); arg != null; arg = arg.getNext()) {\n      scope = traverse(arg, scope);\n    }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The `traverseNew` method fails to perform backwards inference because it processes arguments using a simple `traverse` call instead of invoking `backwardsInferenceFromCallSite` on the constructor type, and it traverses children before the constructor type is fully resolved, missing the opportunity to propagate type information from the constructor's formal parameters to the actual arguments.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "The fix will involve calling `backwardsInferenceFromCallSite` after determining the constructor type and potentially reordering the traversal of children to ensure the scope is correctly updated before or during the inference process.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Add a call to `backwardsInferenceFromCallSite(n, ct)` after `type = ct.getInstanceType()` and reorder the traversal of children to occur before processing the constructor type.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 6.403
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 11.952,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Add a call to `backwardsInferenceFromCallSite(n, ct)` after `type = ct.getInstanceType()` and reorder the traversal of children to occur before processing the constructor type.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The `traverseNew` method in `TypeInference` was missing the call to `backwardsInferenceFromCallSite` for constructor calls, which is necessary to propagate type information from the constructor's signature to the arguments. The fix adds this call and adjusts the traversal order.\", \"hypothesis\": \"The `traverseNew` method fails to perform backwards inference because it processes arguments using a simple `traverse` call instead of invoking `backwardsInferenceFromCallSite` on the constructor type, and it traverses children before the constructor type is fully resolved, missing the opportunity to propagate type information from the constructor's formal parameters to the actual arguments.\", \"prediction\": \"The fix will involve calling `backwardsInferenceFromCallSite` after determining the constructor type and potentially reordering the traversal of children to ensure the scope is correctly updated before or during the inference process.\", \"experiment_rationale\": \"The source code analysis confirmed that `traverseNew` was missing the `backwardsInferenceFromCallSite` call, which is the standard mechanism for propagating type information in this compiler. The fix diff confirms this was the missing logic.\", \"reasoning_summary\": \"The bug is a failure to correctly implement the type inference algorithm for constructor calls. The fix involves adding a missing step (backwards inference) and reordering existing steps (traversing children), which is a classic Algorithm/Method defect.\", \"evidence_used\": [\"The source code of `traverseNew` shows it lacks the `backwardsInferenceFromCallSite` call present in the fixed version.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Interface/O-O Messages\", \"why_not_primary\": \"The fix is not about changing the interface or communication between objects, but about implementing the correct inference logic within the existing method.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

@@ -1,0 +1,100 @@
+{
+  "project_id": "Math",
+  "bug_id": 55,
+  "version_id": "55b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T02:13:44+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The source code for crossProduct confirms it uses a naive formula that is susceptible to numerical cancellation, as predicted. The fix involves implementing a more robust algorithm (Kahan's method) to compute the cross product.",
+  "hypothesis": "The crossProduct implementation uses a naive formula that suffers from catastrophic cancellation when vectors are nearly collinear. The fix replaces this with a more robust algorithm (preconditioning/rescaling) to reduce these numerical errors.",
+  "prediction": "The fix will introduce the preconditioning logic (calculating rho, scaling vectors) and use the new variables to compute the cross product, replacing the naive formula.",
+  "experiment_rationale": "The source code probe confirmed the presence of the naive formula, which is the root cause of the numerical cancellation failure.",
+  "reasoning_summary": "The bug is a classic numerical stability issue. The original implementation used a naive formula that failed for nearly collinear vectors. The fix implements a known numerical algorithm (Kahan's method) to improve precision. This is a textbook example of an Algorithm/Method defect.",
+  "evidence_used": [
+    "Observation #1"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Other",
+      "why_not_primary": "The fix is a clear implementation of a numerical algorithm to solve a precision problem, which fits the definition of Algorithm/Method perfectly."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The crossProduct implementation uses a naive formula that suffers from catastrophic cancellation when vectors are nearly collinear. The fix replaces this with a more robust algorithm (preconditioning/rescaling) to reduce these numerical errors.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Other",
+      "prediction": "The source code for Vector3D.crossProduct will show a direct implementation of the naive formula (y1*z2 - y2*z1, etc.) without any preconditioning or scaling steps.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math.geometry.Vector3D#crossProduct"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math.geometry.Vector3D\",\n  \"total_lines\": 545,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    457:   public static Vector3D crossProduct(final Vector3D v1, final Vector3D v2) {\\n    458: \\n    459: \\n    460:       // rescale both vectors without losing precision,\\n    461:       // to ensure their norm are the same order of magnitude\\n    462: \\n    463:       // we reduce cancellation errors by preconditioning,\\n    464:       // we replace v1 by v3 = v1 - rho v2 with rho chosen in order to compute\\n    465:       // v3 without loss of precision. See Kahan lecture\\n    466:       // \\\"Computing Cross-Products and Rotations in 2- and 3-Dimensional Euclidean Spaces\\\"\\n    467:       // available at http://www.cs.berkeley.edu/~wkahan/MathH110/Cross.pdf\\n    468: \\n    469:       // compute rho as an 8 bits approximation of v1.v2 / v2.v2\\n    470: \\n    471: \\n    472:       // compute cross product from v3 and v2 instead of v1 and v2\\n*   473:       return new Vector3D(v1.y * v2.z - v1.z * v2.y, v1.z * v2.x - v1.x * v2.z, v1.x * v2.y - v1.y * v2.x);\\n    474: \\n    475:   }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1181,
+      "duration_seconds": 6.136
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "return new Vector3D(v1.y * v2.z - v1.z * v2.y, v1.z * v2.x - v1.x * v2.z, v1.x * v2.y - v1.y * v2.x);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The crossProduct implementation uses a naive formula that suffers from catastrophic cancellation when vectors are nearly collinear. The fix replaces this with a more robust algorithm (preconditioning/rescaling) to reduce these numerical errors.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Other",
+      "prediction": "The fix will introduce the preconditioning logic (calculating rho, scaling vectors) and use the new variables to compute the cross product, replacing the naive formula.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "The fix introduces preconditioning by calculating a scaling factor (deltaExp) and a projection factor (rho) to compute a new vector v3 = v1 - rho * v2, then computes the cross product using v3 and v2 instead of the original v1 and v2.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 3.568
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 9.704,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "The fix introduces preconditioning by calculating a scaling factor (deltaExp) and a projection factor (rho) to compute a new vector v3 = v1 - rho * v2, then computes the cross product using v3 and v2 instead of the original v1 and v2.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The source code for crossProduct confirms it uses a naive formula that is susceptible to numerical cancellation, as predicted. The fix involves implementing a more robust algorithm (Kahan's method) to compute the cross product.\", \"hypothesis\": \"The crossProduct implementation uses a naive formula that suffers from catastrophic cancellation when vectors are nearly collinear. The fix replaces this with a more robust algorithm (preconditioning/rescaling) to reduce these numerical errors.\", \"prediction\": \"The fix will introduce the preconditioning logic (calculating rho, scaling vectors) and use the new variables to compute the cross product, replacing the naive formula.\", \"experiment_rationale\": \"The source code probe confirmed the presence of the naive formula, which is the root cause of the numerical cancellation failure.\", \"reasoning_summary\": \"The bug is a classic numerical stability issue. The original implementation used a naive formula that failed for nearly collinear vectors. The fix implements a known numerical algorithm (Kahan's method) to improve precision. This is a textbook example of an Algorithm/Method defect.\", \"evidence_used\": [\"Observation #1\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Other\", \"why_not_primary\": \"The fix is a clear implementation of a numerical algorithm to solve a precision problem, which fits the definition of Algorithm/Method perfectly.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

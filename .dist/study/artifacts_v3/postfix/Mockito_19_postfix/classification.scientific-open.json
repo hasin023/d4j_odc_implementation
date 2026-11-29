@@ -1,0 +1,100 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 19,
+  "version_id": "19b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T13:36:40+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The PropertyAndSetterInjection class iterates through fields and calls a filter chain to inject mocks. The current implementation of the filter chain does not have access to the full list of fields in the class, preventing it from performing a look-ahead check to see if a mock should be reserved for a field that matches its name better than the current field being processed.",
+  "hypothesis": "The injection logic in PropertyAndSetterInjection fails to account for potential name conflicts when multiple mocks match a field's type. It blindly injects the first matching mock without checking if another field in the same class is a better name-based match for that mock, leading to incorrect field assignments. The fix requires passing the list of all fields to the filter chain so that name-based filtering can correctly identify if a mock should be reserved for a different field.",
+  "prediction": "The filterCandidate method signature in MockCandidateFilter and its implementations (TypeBasedCandidateFilter, NameBasedCandidateFilter, FinalMockCandidateFilter) will be updated to accept the list of all fields in the class, and NameBasedCandidateFilter will use this list to check for name conflicts.",
+  "experiment_rationale": "The source code confirms that PropertyAndSetterInjection iterates through fields and calls the filter chain without providing the context of other fields. This confirms the structural limitation that prevents the algorithm from making an informed decision about which field a mock should be injected into when multiple candidates exist.",
+  "reasoning_summary": "The bug is an algorithmic flaw where the injection process lacks sufficient context (the full list of fields) to resolve ambiguities between multiple mock candidates. By providing the full list of fields to the filter chain, the algorithm can now perform a look-ahead to ensure that mocks are injected into the fields that match their names, rather than just the first field that matches their type. This is a classic correction of an algorithm's decision-making process.",
+  "evidence_used": [
+    "The source code of PropertyAndSetterInjection shows the call to filterCandidate(mocks, field, instance) at line 114, which lacks the necessary context of other fields in the class."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Interface/O-O Messages",
+      "why_not_primary": "While the fix involves changing the interface of the filter methods, the root cause is the lack of logic to handle name-based conflicts, which is an algorithmic deficiency in how the injection process decides which mock goes to which field."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The injection logic in PropertyAndSetterInjection fails to account for potential name conflicts when multiple mocks match a field's type. It blindly injects the first matching mock without checking if another field in the same class is a better name-based match for that mock, leading to incorrect field assignments.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "The filterCandidate method chain will be updated to receive the list of all fields in the class, allowing NameBasedCandidateFilter to detect if a mock should be reserved for a different field that matches its name, rather than being injected into the current field.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.configuration.injection.PropertyAndSetterInjection"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.configuration.injection.PropertyAndSetterInjection\",\n  \"total_lines\": 130,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"      1: /*\\n      2:  * Copyright (c) 2007 Mockito contributors\\n      3:  * This program is made available under the terms of the MIT License.\\n      4:  */\\n      5: \\n      6: package org.mockito.internal.configuration.injection;\\n      7: \\n      8: import org.mockito.exceptions.Reporter;\\n      9: import org.mockito.exceptions.base.MockitoException;\\n     10: import org.mockito.internal.configuration.injection.filter.FinalMockCandidateFilter;\\n     11: import org.mockito.internal.configuration.injection.filter.MockCandidateFilter;\\n     12: import org.mockito.internal.configuration.injection.filter.NameBasedCandidateFilter;\\n     13: import org.mockito.internal.configuration.injection.filter.TypeBasedCandidateFilter;\\n     14: import org.mockito.internal.util.collections.ListUtil;\\n     15: import org.mockito.internal.util.reflection.FieldInitializationReport;\\n     16: import org.mockito.internal.util.reflection.FieldInitializer;\\n     17: import org.mockito.internal.util.reflection.SuperTypesLastSorter;\\n     18: \\n     19: import java.lang.reflect.Field;\\n     20: import java.lang.reflect.InvocationTargetException;\\n     21: import java.lang.reflect.Modifier;\\n     22: import java.util.*;\\n     23: \\n     24: import static org.mockito.internal.util.collections.Sets.newMockSafeHashSet;\\n     25: \\n     26: /**\\n     27:  * Inject mocks using first setters then fields, if no setters available.\\n     28:  *\\n     29:  * <p>\\n     30:  * <u>Algorithm :<br></u>\\n     31:  * for each field annotated by @InjectMocks\\n     32:  *   <ul>\\n     33:  *   <li>initialize field annotated by @InjectMocks\\n     34:  *   <li>for each fields of a class in @InjectMocks type hierarchy\\n     35:  *     <ul>\\n     36:  *     <li>make a copy of mock candidates\\n     37:  *  ",
+      "observation_truncated": true,
+      "observation_chars": 7299,
+      "duration_seconds": 39.733
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "Object injected = mockCandidateFilter.filterCandidate(mocks, field, instance).thenInject();",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The injection logic in PropertyAndSetterInjection fails to account for potential name conflicts when multiple mocks match a field's type. It blindly injects the first matching mock without checking if another field in the same class is a better name-based match for that mock, leading to incorrect field assignments. The fix requires passing the list of all fields to the filter chain so that name-based filtering can correctly identify if a mock should be reserved for a different field.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "The filterCandidate method signature in MockCandidateFilter and its implementations (TypeBasedCandidateFilter, NameBasedCandidateFilter, FinalMockCandidateFilter) will be updated to accept the list of all fields in the class, and NameBasedCandidateFilter will use this list to check for name conflicts.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Update the filterCandidate method signature across the filter chain to include List<Field> fields, and update NameBasedCandidateFilter to check if a mock's name matches another field in the class before proceeding with injection.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 5.862
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 45.595,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Update the filterCandidate method signature across the filter chain to include List<Field> fields, and update NameBasedCandidateFilter to check if a mock's name matches another field in the class before proceeding with injection.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The PropertyAndSetterInjection class iterates through fields and calls a filter chain to inject mocks. The current implementation of the filter chain does not have access to the full list of fields in the class, preventing it from performing a look-ahead check to see if a mock should be reserved for a field that matches its name better than the current field being processed.\", \"hypothesis\": \"The injection logic in PropertyAndSetterInjection fails to account for potential name conflicts when multiple mocks match a field's type. It blindly injects the first matching mock without checking if another field in the same class is a better name-based match for that mock, leading to incorrect field assignments. The fix requires passing the list of all fields to the filter chain so that name-based filtering can correctly identify if a mock should be reserved for a different field.\", \"prediction\": \"The filterCandidate method signature in MockCandidateFilter and its implementations (TypeBasedCandidateFilter, NameBasedCandidateFilter, FinalMockCandidateFilter) will be updated to accept the list of all fields in the class, and NameBasedCandidateFilter will use this list to check for name conflicts.\", \"experiment_rationale\": \"The source code confirms that PropertyAndSetterInjection iterates through fields and calls the filter chain without providing the context of other fields. This confirms the structural limitation that prevents the algorithm from making an informed decision about which field a mock should be injected into when multiple candidates exist.\", \"reasoning_summary\": \"The bug is an algorithmic flaw where the injection process lacks sufficient context (the full list of fields) to resolve ambiguities between multiple mock candidates. By providing the full list of fields to the filter chain, the algorithm can now perform a look-ahead to ensure that mocks are injected into the fields that match their names, rather than just the first field that matches their type. This is a classic correction of an algorithm's decision-making process.\", \"evidence_used\": [\"The source code of PropertyAndSetterInjection shows the call to filterCandidate(mocks, field, instance) at line 114, which lacks the necessary context of other fields in the class.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Interface/O-O Messages\", \"why_not_primary\": \"While the fix involves changing the interface of the filter methods, the root cause is the lack of logic to handle name-based conflicts, which is an algorithmic deficiency in how the injection process decides which mock goes to which field.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

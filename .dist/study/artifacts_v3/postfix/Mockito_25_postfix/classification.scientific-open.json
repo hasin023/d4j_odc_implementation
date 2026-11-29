@@ -1,0 +1,100 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 25,
+  "version_id": "25b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T13:40:20+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The code in recordDeepStubMock (lines 82-83) creates a mock using only the raw return type of the method, ignoring the generic metadata that is already being resolved in the answer() method (lines 45-46). This causes the mock to lack the necessary interfaces (e.g., Cloneable, Comparable) required by the calling code, leading to ClassCastException.",
+  "hypothesis": "The ClassCastException occurs because the deep stub mock is created using only the raw return type of the method, ignoring any generic type information or extra interfaces that the actual return type might require. The fix introduces a mechanism to capture and apply this metadata when creating the new mock.",
+  "prediction": "The fix will involve passing the resolved GenericMetadataSupport to the mock creation process to ensure the mock implements the correct interfaces.",
+  "experiment_rationale": "The source code analysis confirmed that the mock creation logic in recordDeepStubMock is insufficient as it only uses the raw return type, which is the root cause of the ClassCastException when the expected type is an interface or a specific generic type.",
+  "reasoning_summary": "The bug is a failure to correctly implement the required interface/type for a deep stub mock. The fix involves changing the algorithm used to create the mock (from simple raw-type mock creation to a more complex creation that includes extra interfaces derived from generic metadata). This fits the ODC definition of Algorithm/Method as it is a correction to the procedure used to create the mock.",
+  "evidence_used": [
+    "The source code of ReturnsDeepStubs shows that recordDeepStubMock uses only the raw return type (line 82) to create the mock (line 83), while the answer() method already has access to the necessary GenericMetadataSupport (line 45)."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Interface/O-O Messages",
+      "why_not_primary": "While the fix involves changing the interface of the mock creation (passing more parameters), the core issue is the logic/algorithm used to determine the type of the mock being created, which is a local procedural correction."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The ClassCastException occurs because the deep stub mock is created using only the raw return type of the method, ignoring any generic type information or extra interfaces (like Cloneable or Comparable) that the actual return type might require. The fix introduces a mechanism to capture and apply this metadata (via GenericMetadataSupport) when creating the new mock, ensuring the mock implements the necessary interfaces.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "The source code of ReturnsDeepStubs will show that the current implementation of getMock() creates a mock using only the raw return type of the method, without considering generic type information or extra interfaces.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.stubbing.defaultanswers.ReturnsDeepStubs"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.stubbing.defaultanswers.ReturnsDeepStubs\",\n  \"total_lines\": 98,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"      1: /*\\n      2:  * Copyright (c) 2007 Mockito contributors\\n      3:  * This program is made available under the terms of the MIT License.\\n      4:  */\\n      5: package org.mockito.internal.stubbing.defaultanswers;\\n      6: \\n      7: import org.mockito.internal.InternalMockHandler;\\n      8: import org.mockito.internal.creation.settings.CreationSettings;\\n      9: import org.mockito.internal.stubbing.InvocationContainerImpl;\\n     10: import org.mockito.internal.stubbing.StubbedInvocationMatcher;\\n     11: import org.mockito.internal.util.MockCreationValidator;\\n     12: import org.mockito.internal.util.MockUtil;\\n     13: import org.mockito.internal.util.reflection.GenericMetadataSupport;\\n     14: import org.mockito.invocation.InvocationOnMock;\\n     15: import org.mockito.stubbing.Answer;\\n     16: \\n     17: import java.io.Serializable;\\n     18: \\n     19: \\n     20: /**\\n     21:  * Returning deep stub implementation.\\n     22:  *\\n     23:  * Will return previously created mock if the invocation matches.\\n     24:  *\\n     25:  * <p>Supports nested generic information, with this answer you can write code like this :\\n     26:  *\\n     27:  * <pre class=\\\"code\\\"><code class=\\\"java\\\">\\n     28:  *     interface GenericsNest&lt;K extends Comparable&lt;K&gt; & Cloneable&gt; extends Map&lt;K, Set&lt;Number&gt;&gt; {}\\n     29:  *\\n     30:  *     GenericsNest&lt;?&gt; mock = mock(GenericsNest.class, new ReturnsGenericDeepStubs());\\n     31:  *     Number number = mock.entrySet().iterator().next().getValue().iterator().next();\\n     32:  * </code></pre>\\n     33:  * </p>\\n     34:  *\\n     35:  * @see org.mockito.Mockito#RETURNS_DEEP_STUBS\\n     36:  * @see org.mockito.Answers#RETURNS_DEEP_STUBS\\n     37:  */\\n*    38: public class ReturnsDeepStubs implements A",
+      "observation_truncated": true,
+      "observation_chars": 4872,
+      "duration_seconds": 1.684
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "Class<?> clz = invocation.getMethod().getReturnType();\n        final Object mock = org.mockito.Mockito.mock(clz, this);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The ClassCastException occurs because the deep stub mock is created using only the raw return type of the method (via invocation.getMethod().getReturnType()), ignoring any generic type information or extra interfaces (like Cloneable or Comparable) that the actual return type might require. The fix introduces a mechanism to capture and apply this metadata (via GenericMetadataSupport) when creating the new mock, ensuring the mock implements the necessary interfaces.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "The fix will involve changing recordDeepStubMock to use the GenericMetadataSupport (which is already available in the answer() method) to create the mock with the correct interfaces, rather than just using the raw class type.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify recordDeepStubMock to accept GenericMetadataSupport and use it to configure the mock (e.g., via .extraInterfaces()) instead of just using the raw return type.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 3.623
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 5.308,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify recordDeepStubMock to accept GenericMetadataSupport and use it to configure the mock (e.g., via .extraInterfaces()) instead of just using the raw return type.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The code in recordDeepStubMock (lines 82-83) creates a mock using only the raw return type of the method, ignoring the generic metadata that is already being resolved in the answer() method (lines 45-46). This causes the mock to lack the necessary interfaces (e.g., Cloneable, Comparable) required by the calling code, leading to ClassCastException.\", \"hypothesis\": \"The ClassCastException occurs because the deep stub mock is created using only the raw return type of the method, ignoring any generic type information or extra interfaces that the actual return type might require. The fix introduces a mechanism to capture and apply this metadata when creating the new mock.\", \"prediction\": \"The fix will involve passing the resolved GenericMetadataSupport to the mock creation process to ensure the mock implements the correct interfaces.\", \"experiment_rationale\": \"The source code analysis confirmed that the mock creation logic in recordDeepStubMock is insufficient as it only uses the raw return type, which is the root cause of the ClassCastException when the expected type is an interface or a specific generic type.\", \"reasoning_summary\": \"The bug is a failure to correctly implement the required interface/type for a deep stub mock. The fix involves changing the algorithm used to create the mock (from simple raw-type mock creation to a more complex creation that includes extra interfaces derived from generic metadata). This fits the ODC definition of Algorithm/Method as it is a correction to the procedure used to create the mock.\", \"evidence_used\": [\"The source code of ReturnsDeepStubs shows that recordDeepStubMock uses only the raw return type (line 82) to create the mock (line 83), while the answer() method already has access to the necessary GenericMetadataSupport (line 45).\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Interface/O-O Messages\", \"why_not_primary\": \"While the fix involves changing the interface of the mock creation (passing more parameters), the core issue is the logic/algorithm used to determine the type of the mock being created, which is a local procedural correction.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

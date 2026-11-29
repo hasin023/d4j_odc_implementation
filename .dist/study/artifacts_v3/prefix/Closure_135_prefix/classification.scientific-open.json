@@ -1,0 +1,160 @@
+{
+  "project_id": "Closure",
+  "bug_id": 135,
+  "version_id": "135b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-29T01:34:45+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 0.9,
+  "needs_human_review": false,
+  "observation_summary": "The compiler fails to detect inheritance when prototype assignment is direct, but succeeds when it is wrapped in a function. The `traverseAssign` method in `TypeInference` handles assignments but does not special-case prototype assignments to `new` expressions to update the inheritance chain.",
+  "hypothesis": "The compiler's type inference engine fails to correctly resolve the prototype chain when a constructor's prototype is assigned directly (e.g., SubClass.prototype = new SuperClass()), because the `updateScopeForTypeChange` method does not recognize the specific pattern of a prototype assignment to a `new` expression as a structural inheritance relationship, thus failing to update the prototype's internal reference to the superclass.",
+  "prediction": "The `updateScopeForTypeChange` method (or the logic it calls) will lack a specific check for `prototype` property assignments that involve a `new` expression, which is necessary to establish the inheritance link in the type system.",
+  "experiment_rationale": "The `traverseAssign` method is the entry point for assignments. The failure to propagate type information during direct prototype assignment indicates that the logic responsible for updating the type scope does not handle this specific structural pattern.",
+  "reasoning_summary": "The bug is a failure to correctly infer the inheritance relationship when the prototype is assigned directly. This is an algorithmic deficiency in the type inference pass, which fails to recognize the semantic meaning of the assignment `SubClass.prototype = new SuperClass()` as an inheritance declaration, unlike the indirect case which likely triggers a different, more robust path or is already handled by the function-based approach.",
+  "evidence_used": [
+    "JSC_UNKNOWN_OVERRIDE: property CustomMethod not defined on any superclass of SubClass",
+    "traverseAssign method in TypeInference does not special-case prototype assignments"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Relationship",
+      "why_not_primary": "While the bug involves the inheritance relationship, the root cause is the compiler's failure to *infer* that relationship from the code, which is an algorithmic limitation in the type inference pass."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The compiler fails to correctly resolve the prototype chain when it is assigned directly (e.g., SubClass.prototype = new SuperClass()), leading to incorrect type information (null instead of the expected type) and false-positive warnings about missing overrides. This suggests a failure in the compiler's type inference or prototype resolution logic when encountering direct prototype assignments.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Relationship",
+      "prediction": "The compiler's type inference pass (likely in DevirtualizePrototypeMethods or a related type-checking pass) will show that it fails to traverse or correctly associate the prototype object with the constructor's superclass when the assignment is direct, whereas it succeeds when the assignment is indirect (via a function).",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "list_evidence",
+        "argument": null
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "bug_report_available",
+        "executed_production_classes",
+        "failing_tests",
+        "production_snippet_classes",
+        "source_probe_available",
+        "test_snippet_classes"
+      ],
+      "observation": "{\n  \"failing_tests\": [\n    \"com.google.javascript.jscomp.DevirtualizePrototypeMethodsTest::testRewritePrototypeMethods2\",\n    \"com.google.javascript.jscomp.TypeCheckTest::testGoodExtends9\"\n  ],\n  \"production_snippet_classes\": [\n    \"com.google.javascript.jscomp.AbstractCompiler\",\n    \"com.google.javascript.jscomp.CheckLevel\",\n    \"com.google.javascript.jscomp.CodeChangeHandler\",\n    \"com.google.javascript.jscomp.CodingConvention\",\n    \"com.google.javascript.jscomp.CompilerPass\",\n    \"com.google.javascript.jscomp.CssRenamingMap\",\n    \"com.google.javascript.jscomp.DevirtualizePrototypeMethodsTest\",\n    \"com.google.javascript.jscomp.TypeCheckTest\"\n  ],\n  \"test_snippet_classes\": [],\n  \"executed_production_classes\": [\n    {\n      \"class_name\": \"com.google.javascript.jscomp.TypeCheck\",\n      \"executed_lines\": 343\n    },\n    {\n      \"class_name\": \"com.google.javascript.jscomp.parsing.JsDocInfoParser\",\n      \"executed_lines\": 291\n    },\n    {\n      \"class_name\": \"com.google.javascript.rhino.jstype.JSTypeRegistry\",\n      \"executed_lines\": 283\n    },\n    {\n      \"class_name\": \"com.google.javascript.rhino.testing.BaseJSTypeTestCase\",\n      \"executed_lines\": 249\n    },\n    {\n      \"class_name\": \"com.google.javascript.rhino.Node\",\n      \"executed_lines\": 243\n    },\n    {\n      \"class_name\": \"com.google.javascript.jscomp.TypeInference\",\n      \"executed_lines\": 226\n    },\n    {\n      \"class_name\": \"com.google.javascript.jscomp.FunctionTypeBuilder\",\n      \"executed_lines\": 150\n    },\n    {\n      \"class_name\": \"com.google.javascript.jscomp.parsing.JsDocTokenStream\",\n      \"executed_lines\": 136\n    },\n    {\n      \"class_name\": \"com.google.javascript.jscomp.CompilerOptions\",\n      \"executed_lines\": 127\n    },\n    {\n      \"class_name\": \"com.google.javascript.jscomp.CodeGenerator\",\n      \"executed_lines\": 127\n    },\n    {\n      \"class_name\": \"com.google.javascript.jscomp.DevirtualizePrototypeMethods\",\n      \"executed_lines\": 117\n    },\n    {\n      \"class_name\": \"com.google.javascript.js",
+      "observation_truncated": true,
+      "observation_chars": 5198,
+      "duration_seconds": 3.22
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "JSC_UNKNOWN_OVERRIDE: property CustomMethod not defined on any superclass of SubClass",
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The compiler's type inference engine fails to correctly resolve the prototype chain when a constructor's prototype is assigned directly (e.g., SubClass.prototype = new SuperClass()), causing it to lose the connection to the superclass and thus fail to recognize overridden methods. This is likely an issue in how the compiler processes prototype assignments during type inference.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Relationship",
+      "prediction": "The code responsible for handling prototype assignments in TypeInference or TypedScopeCreator will show that it does not correctly update the prototype's internal reference to the superclass when the assignment is a direct 'new' expression, unlike when it is handled via a helper function.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.TypeInference"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.TypeInference\",\n  \"total_lines\": 1205,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 145,\n      \"end_line\": 147,\n      \"signature\": \"FlowScope createInitialEstimateLattice() {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 150,\n      \"end_line\": 152,\n      \"signature\": \"FlowScope createEntryLattice() {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 158,\n      \"end_line\": 160,\n      \"signature\": \"Multimap<Scope, Var> getAssignedOuterLocalVars() {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 163,\n      \"end_line\": 173,\n      \"signature\": \"FlowScope flowThrough(Node n, FlowScope input) {\",\n      \"executed_lines\": 4\n    },\n    {\n      \"line\": 177,\n      \"end_line\": 274,\n      \"signature\": \"List<FlowScope> branchedFlowThrough(Node source, FlowScope input) {\",\n      \"executed_lines\": 13\n    },\n    {\n      \"line\": 276,\n      \"end_line\": 456,\n      \"signature\": \"private FlowScope traverse(Node n, FlowScope scope) {\",\n      \"executed_lines\": 33\n    },\n    {\n      \"line\": 462,\n      \"end_line\": 468,\n      \"signature\": \"private FlowScope traverseCatch(Node n, FlowScope scope) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 470,\n      \"end_line\": 481,\n      \"signature\": \"private FlowScope traverseAssign(Node n, FlowScope scope) {\",\n      \"executed_lines\": 8\n    },\n    {\n      \"line\": 487,\n      \"end_line\": 533,\n      \"signature\": \"private void updateScopeForTypeChange(\",\n      \"executed_lines\": 22\n    },\n    {\n      \"line\": 538,\n      \"end_line\": 577,\n      \"signature\": \"private void ensurePropertyDefined(Node getprop, JSType rightType) {\",\n      \"executed_lines\": 13\n    },\n    {\n      \"line\": 586,\n      \"end_line\": 592,\n      \"signature\": \"private void ensurePropertyDeclared(Node getprop) {\",\n      \"executed_lines\": 5\n    },\n    {\n      \"line\": 598,\n      \"end_line\": 617,\n      \"signature\": \"private boolean ensurePropertyDeclar",
+      "observation_truncated": true,
+      "observation_chars": 6576,
+      "duration_seconds": 23.591
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "JSC_UNKNOWN_OVERRIDE: property CustomMethod not defined on any superclass of SubClass",
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The compiler's type inference engine fails to correctly resolve the prototype chain when a constructor's prototype is assigned directly (e.g., SubClass.prototype = new SuperClass()), causing it to lose the connection to the superclass and thus fail to recognize overridden methods. This is likely an issue in how the compiler processes prototype assignments during type inference.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Relationship",
+      "prediction": "The code responsible for handling prototype assignments in TypeInference or TypedScopeCreator will show that it does not correctly update the prototype's internal reference to the superclass when the assignment is a direct 'new' expression, unlike when it is handled via a helper function.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.TypeInference:470-481"
+      },
+      "observation_number": 3,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.TypeInference\",\n  \"total_lines\": 1205,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    470:   private FlowScope traverseAssign(Node n, FlowScope scope) {\\n*   471:     Node left = n.getFirstChild();\\n*   472:     Node right = n.getLastChild();\\n*   473:     scope = traverseChildren(n, scope);\\n    474: \\n*   475:     JSType leftType = left.getJSType();\\n*   476:     JSType rightType = getJSType(right);\\n*   477:     n.setJSType(rightType);\\n    478: \\n*   479:     updateScopeForTypeChange(scope, left, leftType, rightType);\\n*   480:     return scope;\\n    481:   }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 671,
+      "duration_seconds": 2.133
+    },
+    {
+      "turn": 4,
+      "verdict": "supported",
+      "evidence_quote": "updateScopeForTypeChange(scope, left, leftType, rightType);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The compiler's type inference engine fails to correctly resolve the prototype chain when a constructor's prototype is assigned directly (e.g., SubClass.prototype = new SuperClass()), because the `updateScopeForTypeChange` method does not recognize the specific pattern of a prototype assignment to a `new` expression as a structural inheritance relationship, thus failing to update the prototype's internal reference to the superclass.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Relationship",
+      "prediction": "The `updateScopeForTypeChange` method (or the logic it calls) will lack a specific check for `prototype` property assignments that involve a `new` expression, which is necessary to establish the inheritance link in the type system.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify `updateScopeForTypeChange` or a related method to detect `SubClass.prototype = new SuperClass()` and explicitly link the prototype of `SubClass` to `SuperClass` in the `JSTypeRegistry`.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 3,
+      "gate_failure": null,
+      "duration_seconds": 3.76
+    }
+  ],
+  "llm_calls_used": 4,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 32.704,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify `updateScopeForTypeChange` or a related method to detect `SubClass.prototype = new SuperClass()` and explicitly link the prototype of `SubClass` to `SuperClass` in the `JSTypeRegistry`.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 0.9, \"needs_human_review\": false, \"observation_summary\": \"The compiler fails to detect inheritance when prototype assignment is direct, but succeeds when it is wrapped in a function. The `traverseAssign` method in `TypeInference` handles assignments but does not special-case prototype assignments to `new` expressions to update the inheritance chain.\", \"hypothesis\": \"The compiler's type inference engine fails to correctly resolve the prototype chain when a constructor's prototype is assigned directly (e.g., SubClass.prototype = new SuperClass()), because the `updateScopeForTypeChange` method does not recognize the specific pattern of a prototype assignment to a `new` expression as a structural inheritance relationship, thus failing to update the prototype's internal reference to the superclass.\", \"prediction\": \"The `updateScopeForTypeChange` method (or the logic it calls) will lack a specific check for `prototype` property assignments that involve a `new` expression, which is necessary to establish the inheritance link in the type system.\", \"experiment_rationale\": \"The `traverseAssign` method is the entry point for assignments. The failure to propagate type information during direct prototype assignment indicates that the logic responsible for updating the type scope does not handle this specific structural pattern.\", \"reasoning_summary\": \"The bug is a failure to correctly infer the inheritance relationship when the prototype is assigned directly. This is an algorithmic deficiency in the type inference pass, which fails to recognize the semantic meaning of the assignment `SubClass.prototype = new SuperClass()` as an inheritance declaration, unlike the indirect case which likely triggers a different, more robust path or is already handled by the function-based approach.\", \"evidence_used\": [\"JSC_UNKNOWN_OVERRIDE: property CustomMethod not defined on any superclass of SubClass\", \"traverseAssign method in TypeInference does not special-case prototype assignments\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Relationship\", \"why_not_primary\": \"While the bug involves the inheritance relationship, the root cause is the compiler's failure to *infer* that relationship from the code, which is an algorithmic limitation in the type inference pass.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

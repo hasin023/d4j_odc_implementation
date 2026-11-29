@@ -1,0 +1,100 @@
+{
+  "project_id": "Math",
+  "bug_id": 69,
+  "version_id": "69b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T03:02:16+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The code uses a numerically unstable formula for calculating p-values, which results in precision loss for large t-statistics. The fix replaces this with a more stable mathematical equivalent.",
+  "hypothesis": "The p-value calculation in PearsonsCorrelation.getCorrelationPValues() uses the formula 2 * (1 - cumulativeProbability(t)), which suffers from precision loss when cumulativeProbability(t) is very close to 1.0, leading to an incorrect result of 0.0. The fix is to use the equivalent but more numerically stable formula 2 * cumulativeProbability(-t).",
+  "prediction": "Replacing the formula with 2 * tDistribution.cumulativeProbability(-t) will fix the precision issue.",
+  "experiment_rationale": "The source code confirmed the presence of the problematic formula identified in the bug report.",
+  "reasoning_summary": "The bug is a classic numerical precision issue where a subtraction (1 - x) leads to catastrophic cancellation when x is very close to 1. The fix is a standard mathematical improvement to the algorithm, not a validation check or a structural change.",
+  "evidence_used": [
+    "Observation #1"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "The fix is not adding a validation check, but rather replacing an existing mathematical formula with a more stable one."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The p-value calculation in PearsonsCorrelation.getCorrelationPValues() uses the formula 2 * (1 - cumulativeProbability(t)), which suffers from precision loss when cumulativeProbability(t) is very close to 1.0, leading to an incorrect result of 0.0. The fix is to use the equivalent but more numerically stable formula 2 * cumulativeProbability(-t).",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code of PearsonsCorrelation.getCorrelationPValues() will show the formula 2 * (1 - tDistribution.cumulativeProbability(t)) being used, and changing it to 2 * tDistribution.cumulativeProbability(-t) will resolve the precision issue.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math.stat.correlation.PearsonsCorrelation#getCorrelationPValues"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math.stat.correlation.PearsonsCorrelation\",\n  \"total_lines\": 281,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    160:     public RealMatrix getCorrelationPValues() throws MathException {\\n*   161:         TDistribution tDistribution = new TDistributionImpl(nObs - 2);\\n*   162:         int nVars = correlationMatrix.getColumnDimension();\\n*   163:         double[][] out = new double[nVars][nVars];\\n*   164:         for (int i = 0; i < nVars; i++) {\\n*   165:             for (int j = 0; j < nVars; j++) {\\n*   166:                 if (i == j) {\\n*   167:                     out[i][j] = 0d;\\n    168:                 } else {\\n*   169:                     double r = correlationMatrix.getEntry(i, j);\\n*   170:                     double t = Math.abs(r * Math.sqrt((nObs - 2)/(1 - r * r)));\\n*   171:                     out[i][j] = 2 * (1 - tDistribution.cumulativeProbability(t));\\n    172:                 }\\n    173:             }\\n    174:         }\\n*   175:         return new BlockRealMatrix(out);\\n    176:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1115,
+      "duration_seconds": 6.103
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "out[i][j] = 2 * (1 - tDistribution.cumulativeProbability(t));",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The p-value calculation in PearsonsCorrelation.getCorrelationPValues() uses the formula 2 * (1 - cumulativeProbability(t)), which suffers from precision loss when cumulativeProbability(t) is very close to 1.0, leading to an incorrect result of 0.0. The fix is to use the equivalent but more numerically stable formula 2 * cumulativeProbability(-t).",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "Replacing the formula with 2 * tDistribution.cumulativeProbability(-t) will fix the precision issue.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "out[i][j] = 2 * tDistribution.cumulativeProbability(-t);",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 6.385
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 12.488,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "out[i][j] = 2 * tDistribution.cumulativeProbability(-t);",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The code uses a numerically unstable formula for calculating p-values, which results in precision loss for large t-statistics. The fix replaces this with a more stable mathematical equivalent.\", \"hypothesis\": \"The p-value calculation in PearsonsCorrelation.getCorrelationPValues() uses the formula 2 * (1 - cumulativeProbability(t)), which suffers from precision loss when cumulativeProbability(t) is very close to 1.0, leading to an incorrect result of 0.0. The fix is to use the equivalent but more numerically stable formula 2 * cumulativeProbability(-t).\", \"prediction\": \"Replacing the formula with 2 * tDistribution.cumulativeProbability(-t) will fix the precision issue.\", \"experiment_rationale\": \"The source code confirmed the presence of the problematic formula identified in the bug report.\", \"reasoning_summary\": \"The bug is a classic numerical precision issue where a subtraction (1 - x) leads to catastrophic cancellation when x is very close to 1. The fix is a standard mathematical improvement to the algorithm, not a validation check or a structural change.\", \"evidence_used\": [\"Observation #1\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"The fix is not adding a validation check, but rather replacing an existing mathematical formula with a more stable one.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

@@ -1,0 +1,129 @@
+{
+  "project_id": "Math",
+  "bug_id": 16,
+  "version_id": "16b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T23:35:02+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The code directly computes 0.5 * exp(x) for |x| > 20, which overflows when exp(x) exceeds Double.MAX_VALUE, even if the final result would be representable. This is a classic numerical algorithm issue.",
+  "hypothesis": "The FastMath.cosh and FastMath.sinh implementations use exp(x)/2 for large values of |x|, which causes an overflow to Infinity because exp(x) overflows before the division by 2 can occur. The fix should implement a more robust calculation for these large values, such as (exp(x/2)/2) * exp(x/2), to avoid intermediate overflow.",
+  "prediction": "The fix will replace the direct '0.5 * exp(x)' with a split calculation that avoids intermediate overflow, specifically by using exp(x/2) to compute the result.",
+  "experiment_rationale": "The source code confirmed the existence of the problematic '0.5 * exp(x)' logic for large x, which directly causes the observed Infinity result.",
+  "reasoning_summary": "The bug is a numerical overflow caused by an inefficient algorithm for calculating cosh/sinh at large values. The fix involves changing the mathematical procedure to avoid intermediate overflow, which fits the definition of Algorithm/Method.",
+  "evidence_used": [
+    "Observation #2 (source code of FastMath.cosh)"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix adds a conditional check (if x >= LOG_MAX_VALUE), the core issue is the mathematical procedure used to compute the value, not the validation of input parameters."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The FastMath.cosh and FastMath.sinh implementations use exp(x)/2 for large values of |x|, which causes an overflow to Infinity because exp(x) overflows before the division by 2 can occur. The fix should implement a more robust calculation for these large values, such as (exp(x/2)/2) * exp(x/2), to avoid intermediate overflow.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for FastMath.cosh and FastMath.sinh will show a direct call to exp(x) for |x| > 20, which will be replaced by a split calculation that avoids intermediate overflow.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math3.util.FastMath"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math3.util.FastMath\",\n  \"total_lines\": 3845,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 350,\n      \"end_line\": 350,\n      \"signature\": \"private FastMath() {}\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 361,\n      \"end_line\": 368,\n      \"signature\": \"private static double doubleHighPart(double d) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 375,\n      \"end_line\": 377,\n      \"signature\": \"public static double sqrt(final double a) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 383,\n      \"end_line\": 437,\n      \"signature\": \"public static double cosh(double x) {\",\n      \"executed_lines\": 5\n    },\n    {\n      \"line\": 443,\n      \"end_line\": 553,\n      \"signature\": \"public static double sinh(double x) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 559,\n      \"end_line\": 677,\n      \"signature\": \"public static double tanh(double x) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 683,\n      \"end_line\": 685,\n      \"signature\": \"public static double acosh(final double a) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 691,\n      \"end_line\": 715,\n      \"signature\": \"public static double asinh(double a) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 721,\n      \"end_line\": 745,\n      \"signature\": \"public static double atanh(double a) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 752,\n      \"end_line\": 754,\n      \"signature\": \"public static double signum(final double a) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 761,\n      \"end_line\": 763,\n      \"signature\": \"public static float signum(final float a) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 769,\n      \"end_line\": 771,\n      \"signature\": \"public static double nextUp(final double a) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 777,\n      \"end_line\": 779,\n      \"signature\": \"public static float nextUp(fin",
+      "observation_truncated": true,
+      "observation_chars": 11559,
+      "duration_seconds": 2.145
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "public static double cosh(double x) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The FastMath.cosh and FastMath.sinh implementations use exp(x)/2 for large values of |x|, which causes an overflow to Infinity because exp(x) overflows before the division by 2 can occur. The fix should implement a more robust calculation for these large values, such as (exp(x/2)/2) * exp(x/2), to avoid intermediate overflow.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for FastMath.cosh and FastMath.sinh will show a direct call to exp(x) for |x| > 20, which will be replaced by a split calculation that avoids intermediate overflow.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math3.util.FastMath:383-437"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math3.util.FastMath\",\n  \"total_lines\": 3845,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    383:     public static double cosh(double x) {\\n*   384:       if (x != x) {\\n    385:           return x;\\n    386:       }\\n    387: \\n    388:       // cosh[z] = (exp(z) + exp(-z))/2\\n    389: \\n    390:       // for numbers with magnitude 20 or so,\\n    391:       // exp(-z) can be ignored in comparison with exp(z)\\n    392: \\n*   393:       if (x > 20) {\\n    394:               // Avoid overflow (MATH-905).\\n*   395:               return 0.5 * exp(x);\\n    396:           }\\n*   397:       if (x < -20) {\\n    398:               // Avoid overflow (MATH-905).\\n*   399:               return 0.5 * exp(-x);\\n    400:       }\\n    401: \\n    402:       final double hiPrec[] = new double[2];\\n    403:       if (x < 0.0) {\\n    404:           x = -x;\\n    405:       }\\n    406:       exp(x, 0.0, hiPrec);\\n    407: \\n    408:       double ya = hiPrec[0] + hiPrec[1];\\n    409:       double yb = -(ya - hiPrec[0] - hiPrec[1]);\\n    410: \\n    411:       double temp = ya * HEX_40000000;\\n    412:       double yaa = ya + temp - temp;\\n    413:       double yab = ya - yaa;\\n    414: \\n    415:       // recip = 1/y\\n    416:       double recip = 1.0/ya;\\n    417:       temp = recip * HEX_40000000;\\n    418:       double recipa = recip + temp - temp;\\n    419:       double recipb = recip - recipa;\\n    420: \\n    421:       // Correct for rounding in division\\n    422:       recipb += (1.0 - yaa*recipa - yaa*recipb - yab*recipa - yab*recipb) * recip;\\n    423:       // Account for yb\\n    424:       recipb += -yb * recip * recip;\\n    425: \\n    426:       // y = y + 1/y\\n    427:       temp = ya + recipa;\\n    428:       yb += -(temp - ya - recipa);\\n    429:       ya = temp;\\n    430:       temp = ya + recipb;\\n    431:       yb += -(temp - ya - recipb);\\n    432:       ya = temp;\\n    433: \\n    43",
+      "observation_truncated": true,
+      "observation_chars": 2114,
+      "duration_seconds": 1.903
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "if (x > 20) {\n              // Avoid overflow (MATH-905).\n              return 0.5 * exp(x);\n          }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The FastMath.cosh and FastMath.sinh implementations use exp(x)/2 for large values of |x|, which causes an overflow to Infinity because exp(x) overflows before the division by 2 can occur. The fix should implement a more robust calculation for these large values, such as (exp(x/2)/2) * exp(x/2), to avoid intermediate overflow.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will replace the direct '0.5 * exp(x)' with a split calculation that avoids intermediate overflow, specifically by using exp(x/2) to compute the result.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Replace '0.5 * exp(x)' with 'final double t = exp(0.5 * x); return (0.5 * t) * t;' (and similarly for negative x and sinh).",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 3.913
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 7.962,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Replace '0.5 * exp(x)' with 'final double t = exp(0.5 * x); return (0.5 * t) * t;' (and similarly for negative x and sinh).",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The code directly computes 0.5 * exp(x) for |x| > 20, which overflows when exp(x) exceeds Double.MAX_VALUE, even if the final result would be representable. This is a classic numerical algorithm issue.\", \"hypothesis\": \"The FastMath.cosh and FastMath.sinh implementations use exp(x)/2 for large values of |x|, which causes an overflow to Infinity because exp(x) overflows before the division by 2 can occur. The fix should implement a more robust calculation for these large values, such as (exp(x/2)/2) * exp(x/2), to avoid intermediate overflow.\", \"prediction\": \"The fix will replace the direct '0.5 * exp(x)' with a split calculation that avoids intermediate overflow, specifically by using exp(x/2) to compute the result.\", \"experiment_rationale\": \"The source code confirmed the existence of the problematic '0.5 * exp(x)' logic for large x, which directly causes the observed Infinity result.\", \"reasoning_summary\": \"The bug is a numerical overflow caused by an inefficient algorithm for calculating cosh/sinh at large values. The fix involves changing the mathematical procedure to avoid intermediate overflow, which fits the definition of Algorithm/Method.\", \"evidence_used\": [\"Observation #2 (source code of FastMath.cosh)\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix adds a conditional check (if x >= LOG_MAX_VALUE), the core issue is the mathematical procedure used to compute the value, not the validation of input parameters.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

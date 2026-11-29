@@ -1,0 +1,129 @@
+{
+  "project_id": "Closure",
+  "bug_id": 32,
+  "version_id": "32b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T12:10:41+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The `extractMultilineTextualBlock` method uses a loop that tokenizes the input and appends a space between tokens (lines 1414-1417) regardless of the `WhitespaceOption`. This tokenization and space-insertion logic destroys the original formatting of the JSDoc block, which is why the ASCII art and license text lose their indentation.",
+  "hypothesis": "The `extractMultilineTextualBlock` method incorrectly forces a space separator between tokens when building the multiline text, even when `WhitespaceOption.PRESERVE` is active. This causes the loss of original formatting (like leading spaces in ASCII art) because the parser inserts extra spaces and fails to treat the lines as raw text blocks.",
+  "prediction": "The fix will involve modifying the loop in `extractMultilineTextualBlock` to avoid appending an extra space when `option == WhitespaceOption.PRESERVE` and ensuring that the original line content is preserved without being tokenized or modified by `toString(token)`.",
+  "experiment_rationale": "The source code analysis of `extractMultilineTextualBlock` revealed that the method tokenizes the input and unconditionally appends spaces between tokens, which directly contradicts the requirement to preserve whitespace in `@preserve` or `@license` blocks.",
+  "reasoning_summary": "The bug is an algorithmic error in how the parser reconstructs multiline comments. It treats the comment content as a sequence of tokens to be joined by spaces, rather than preserving the raw text lines. This is a classic Algorithm/Method defect where the procedure for extracting text is flawed.",
+  "evidence_used": [
+    "com.google.javascript.jscomp.parsing.JsDocInfoParser:1329-1429"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "The issue is not a missing validation or conditional check, but an incorrect implementation of the text extraction algorithm itself."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The JsDocInfoParser is incorrectly stripping leading whitespace from lines within @preserve or @license blocks, causing the loss of intended formatting in ASCII art or license text.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for JsDocInfoParser will show a method responsible for parsing JSDoc comments that explicitly trims or removes leading whitespace from each line of the comment content.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.parsing.JsDocInfoParser"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.parsing.JsDocInfoParser\",\n  \"total_lines\": 2350,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 61,\n      \"end_line\": 65,\n      \"signature\": \"void addParserWarning(String messageId, String messageArg, int lineno,\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 67,\n      \"end_line\": 70,\n      \"signature\": \"void addParserWarning(String messageId, int lineno, int charno) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 72,\n      \"end_line\": 78,\n      \"signature\": \"void addTypeWarning(String messageId, String messageArg, int lineno,\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 80,\n      \"end_line\": 85,\n      \"signature\": \"void addTypeWarning(String messageId, int lineno, int charno) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 106,\n      \"end_line\": 109,\n      \"signature\": \"void setFileLevelJsDocBuilder(\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 115,\n      \"end_line\": 117,\n      \"signature\": \"void setFileOverviewJSDocInfo(JSDocInfo fileOverviewJSDocInfo) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 148,\n      \"end_line\": 150,\n      \"signature\": \"private String getSourceName() {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 156,\n      \"end_line\": 171,\n      \"signature\": \"public static Node parseTypeString(String typeString) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 181,\n      \"end_line\": 949,\n      \"signature\": \"boolean parse() {\",\n      \"executed_lines\": 62\n    },\n    {\n      \"line\": 951,\n      \"end_line\": 966,\n      \"signature\": \"private void checkExtendedTypes(List<ExtendedTypeInfo> extendedTypes) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 974,\n      \"end_line\": 1012,\n      \"signature\": \"private JsDocToken parseSuppressTag(JsDocToken token) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 1020,\n      \"end_line\": 1059,\n      \"signature\": \"private Js",
+      "observation_truncated": true,
+      "observation_chars": 10354,
+      "duration_seconds": 2.387
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "private ExtractionInfo extractMultilineTextualBlock(JsDocToken token,",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method `extractMultilineTextualBlock` is responsible for parsing multiline JSDoc comments (like @preserve or @license). It likely contains logic that incorrectly trims leading whitespace from each line of the comment, which is causing the reported issue where ASCII art or formatted text loses its indentation.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The implementation of `extractMultilineTextualBlock` will show a loop that processes each line of the comment and applies a trim or substring operation that removes leading spaces, which should be modified to preserve them.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.parsing.JsDocInfoParser:1329-1429"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.parsing.JsDocInfoParser\",\n  \"total_lines\": 2350,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"   1329:   private ExtractionInfo extractMultilineTextualBlock(JsDocToken token,\\n   1330:                                                       WhitespaceOption option) {\\n   1331: \\n*  1332:     if (token == JsDocToken.EOC || token == JsDocToken.EOL ||\\n   1333:         token == JsDocToken.EOF) {\\n   1334:       return new ExtractionInfo(\\\"\\\", token);\\n   1335:     }\\n   1336: \\n*  1337:     stream.update();\\n*  1338:     int startLineno = stream.getLineno();\\n*  1339:     int startCharno = stream.getCharno() + 1;\\n   1340: \\n   1341:     // Read the content from the first line.\\n*  1342:     String line = stream.getRemainingJSDocLine();\\n*  1343:     if (option != WhitespaceOption.PRESERVE) {\\n   1344:       line = line.trim();\\n   1345:     }\\n   1346: \\n*  1347:     StringBuilder builder = new StringBuilder();\\n*  1348:     builder.append(line);\\n   1349: \\n*  1350:     state = State.SEARCHING_ANNOTATION;\\n*  1351:     token = next();\\n   1352: \\n*  1353:     boolean ignoreStar = false;\\n   1354: \\n   1355:     // Track the start of the line to count whitespace that\\n   1356:     // the tokenizer skipped. Because this case is rare, it's easier\\n   1357:     // to do this here than in the tokenizer.\\n   1358: \\n   1359:     do {\\n*  1360:       switch (token) {\\n   1361:         case STAR:\\n*  1362:           if (ignoreStar) {\\n   1363:             // Mark the position after the star as the new start of the line.\\n   1364:           } else {\\n   1365:             // The star is part of the comment.\\n   1366:             if (builder.length() > 0) {\\n   1367:               builder.append(' ');\\n   1368:             }\\n   1369: \\n   1370:             builder.append('*');\\n   1371:           }\\n   1372: \\n*  1373:           token = next();\\n*  1374:           continue;\\n   1375:",
+      "observation_truncated": true,
+      "observation_chars": 4083,
+      "duration_seconds": 1.971
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "if (builder.length() > 0) { builder.append(' '); } builder.append(toString(token));",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The `extractMultilineTextualBlock` method incorrectly forces a space separator between tokens when building the multiline text, even when `WhitespaceOption.PRESERVE` is active. This causes the loss of original formatting (like leading spaces in ASCII art) because the parser inserts extra spaces and fails to treat the lines as raw text blocks.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve modifying the loop in `extractMultilineTextualBlock` to avoid appending an extra space when `option == WhitespaceOption.PRESERVE` and ensuring that the original line content is preserved without being tokenized or modified by `toString(token)`.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify the loop in `extractMultilineTextualBlock` to check `option != WhitespaceOption.PRESERVE` before appending spaces or calling `toString(token)` on tokens, and ensure the raw line content is appended directly when preserving whitespace.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 4.286
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 8.644,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify the loop in `extractMultilineTextualBlock` to check `option != WhitespaceOption.PRESERVE` before appending spaces or calling `toString(token)` on tokens, and ensure the raw line content is appended directly when preserving whitespace.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The `extractMultilineTextualBlock` method uses a loop that tokenizes the input and appends a space between tokens (lines 1414-1417) regardless of the `WhitespaceOption`. This tokenization and space-insertion logic destroys the original formatting of the JSDoc block, which is why the ASCII art and license text lose their indentation.\", \"hypothesis\": \"The `extractMultilineTextualBlock` method incorrectly forces a space separator between tokens when building the multiline text, even when `WhitespaceOption.PRESERVE` is active. This causes the loss of original formatting (like leading spaces in ASCII art) because the parser inserts extra spaces and fails to treat the lines as raw text blocks.\", \"prediction\": \"The fix will involve modifying the loop in `extractMultilineTextualBlock` to avoid appending an extra space when `option == WhitespaceOption.PRESERVE` and ensuring that the original line content is preserved without being tokenized or modified by `toString(token)`.\", \"experiment_rationale\": \"The source code analysis of `extractMultilineTextualBlock` revealed that the method tokenizes the input and unconditionally appends spaces between tokens, which directly contradicts the requirement to preserve whitespace in `@preserve` or `@license` blocks.\", \"reasoning_summary\": \"The bug is an algorithmic error in how the parser reconstructs multiline comments. It treats the comment content as a sequence of tokens to be joined by spaces, rather than preserving the raw text lines. This is a classic Algorithm/Method defect where the procedure for extracting text is flawed.\", \"evidence_used\": [\"com.google.javascript.jscomp.parsing.JsDocInfoParser:1329-1429\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"The issue is not a missing validation or conditional check, but an incorrect implementation of the text extraction algorithm itself.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

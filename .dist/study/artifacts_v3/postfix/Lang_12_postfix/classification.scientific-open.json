@@ -1,0 +1,128 @@
+{
+  "project_id": "Lang",
+  "bug_id": 12,
+  "version_id": "12b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T17:30:26+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The code lacks validation for empty character arrays and fails to correctly initialize the 'start' and 'end' bounds when a character array is provided, leading to an ArrayIndexOutOfBoundsException during random index generation.",
+  "hypothesis": "The RandomStringUtils.random method fails because it lacks validation for empty character arrays and fails to correctly initialize the 'start' and 'end' bounds when a character array is provided, leading to an ArrayIndexOutOfBoundsException during random index generation.",
+  "prediction": "The fix will involve adding a check for 'chars != null && chars.length == 0' and ensuring 'end' is set to 'chars.length' when 'chars' is provided.",
+  "experiment_rationale": "The source code confirms that the method does not validate the 'chars' array length and does not adjust 'end' based on the 'chars' array length, directly causing the observed ArrayIndexOutOfBoundsException.",
+  "reasoning_summary": "The bug is a classic missing validation error. The code assumes that if 'chars' is provided, the 'start' and 'end' parameters (which default to 0) are valid indices for that array, which is not guaranteed. The fix adds the necessary checks to validate the input parameters and the state of the 'chars' array.",
+  "evidence_used": [
+    "The source code at lines 225-248 shows no validation for empty 'chars' array and no adjustment of 'end' based on 'chars.length'."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "The fix is primarily about adding missing validation checks (Checking) rather than changing the core logic of the random character selection algorithm itself."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The ArrayIndexOutOfBoundsException occurs because the code attempts to access the 'chars' array using an index derived from 'start' and 'gap' (where gap = end - start) without validating that the 'chars' array is not empty or that the calculated index is within the bounds of the 'chars' array. Specifically, when 'chars' is provided but empty, or when 'start' and 'end' are not correctly initialized relative to the 'chars' array length, the index calculation 'random.nextInt(gap) + start' produces an invalid index.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The source code will show that there is no validation check for 'chars.length == 0' before the array access at line 248, and that 'start' and 'end' are not being correctly initialized based on the 'chars' array length when 'chars' is provided.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.lang3.RandomStringUtils#random"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang3.RandomStringUtils\",\n  \"total_lines\": 324,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"     68:     public static String random(int count) {\\n*    69:         return random(count, false, false);\\n     70:     }\\n\\n    142:     public static String random(int count, boolean letters, boolean numbers) {\\n*   143:         return random(count, 0, 0, letters, numbers);\\n    144:     }\\n\\n    162:     public static String random(int count, int start, int end, boolean letters, boolean numbers) {\\n*   163:         return random(count, start, end, letters, numbers, null, RANDOM);\\n    164:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 688,
+      "duration_seconds": 2.254
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "return random(count, start, end, letters, numbers, null, RANDOM);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The RandomStringUtils.random method fails because it lacks validation for empty character arrays and fails to correctly initialize the 'start' and 'end' bounds when a character array is provided, leading to an ArrayIndexOutOfBoundsException during random index generation.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The full implementation of the 'random' method (specifically the version taking the 'chars' array) will show that 'start' and 'end' are not adjusted to the 'chars' array length when 'chars' is non-null, and there is no check for 'chars.length == 0'.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.lang3.RandomStringUtils:220-260"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang3.RandomStringUtils\",\n  \"total_lines\": 324,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    220:      * @throws IllegalArgumentException if {@code count} &lt; 0 or the provided chars array is empty.\\n    221:      * @since 2.0\\n    222:      */\\n    223:     public static String random(int count, int start, int end, boolean letters, boolean numbers,\\n    224:                                 char[] chars, Random random) {\\n*   225:         if (count == 0) {\\n    226:             return \\\"\\\";\\n*   227:         } else if (count < 0) {\\n*   228:             throw new IllegalArgumentException(\\\"Requested random string length \\\" + count + \\\" is less than 0.\\\");\\n    229:         }\\n    230: \\n*   231:         if (start == 0 && end == 0) {\\n*   232:                 if (!letters && !numbers) {\\n*   233:                     end = Integer.MAX_VALUE;\\n    234:                 } else {\\n    235:                     end = 'z' + 1;\\n    236:                     start = ' ';                \\n    237:                 }\\n    238:         }\\n    239: \\n*   240:         char[] buffer = new char[count];\\n*   241:         int gap = end - start;\\n    242: \\n*   243:         while (count-- != 0) {\\n    244:             char ch;\\n*   245:             if (chars == null) {\\n    246:                 ch = (char) (random.nextInt(gap) + start);\\n    247:             } else {\\n*   248:                 ch = chars[random.nextInt(gap) + start];\\n    249:             }\\n    250:             if (letters && Character.isLetter(ch)\\n    251:                     || numbers && Character.isDigit(ch)\\n    252:                     || !letters && !numbers) {\\n    253:                 if(ch >= 56320 && ch <= 57343) {\\n    254:                     if(count == 0) {\\n    255:                         count++;\\n    256:                     } else {\\n    257:                         // low surrogate, insert high surrogate afte",
+      "observation_truncated": true,
+      "observation_chars": 2203,
+      "duration_seconds": 2.658
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "if (chars == null) { ch = (char) (random.nextInt(gap) + start); } else { ch = chars[random.nextInt(gap) + start]; }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The RandomStringUtils.random method fails because it lacks validation for empty character arrays and fails to correctly initialize the 'start' and 'end' bounds when a character array is provided, leading to an ArrayIndexOutOfBoundsException during random index generation.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The fix will involve adding a check for 'chars != null && chars.length == 0' and ensuring 'end' is set to 'chars.length' when 'chars' is provided.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Add a check for 'chars != null && chars.length == 0' to throw an IllegalArgumentException, and update the 'start == 0 && end == 0' block to set 'end = chars.length' if 'chars' is not null.",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 3.311
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 8.223,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Add a check for 'chars != null && chars.length == 0' to throw an IllegalArgumentException, and update the 'start == 0 && end == 0' block to set 'end = chars.length' if 'chars' is not null.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The code lacks validation for empty character arrays and fails to correctly initialize the 'start' and 'end' bounds when a character array is provided, leading to an ArrayIndexOutOfBoundsException during random index generation.\", \"hypothesis\": \"The RandomStringUtils.random method fails because it lacks validation for empty character arrays and fails to correctly initialize the 'start' and 'end' bounds when a character array is provided, leading to an ArrayIndexOutOfBoundsException during random index generation.\", \"prediction\": \"The fix will involve adding a check for 'chars != null && chars.length == 0' and ensuring 'end' is set to 'chars.length' when 'chars' is provided.\", \"experiment_rationale\": \"The source code confirms that the method does not validate the 'chars' array length and does not adjust 'end' based on the 'chars' array length, directly causing the observed ArrayIndexOutOfBoundsException.\", \"reasoning_summary\": \"The bug is a classic missing validation error. The code assumes that if 'chars' is provided, the 'start' and 'end' parameters (which default to 0) are valid indices for that array, which is not guaranteed. The fix adds the necessary checks to validate the input parameters and the state of the 'chars' array.\", \"evidence_used\": [\"The source code at lines 225-248 shows no validation for empty 'chars' array and no adjustment of 'end' based on 'chars.length'.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"The fix is primarily about adding missing validation checks (Checking) rather than changing the core logic of the random character selection algorithm itself.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

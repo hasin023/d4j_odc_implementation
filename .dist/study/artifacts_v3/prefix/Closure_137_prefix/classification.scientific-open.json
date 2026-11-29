@@ -1,0 +1,129 @@
+{
+  "project_id": "Closure",
+  "bug_id": 137,
+  "version_id": "137b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-29T10:55:16+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The `MakeDeclaredNamesUnique` class uses a `nameStack` to manage renamers. Both `enterScope` and `shouldTraverse` (for `FUNCTION` and `CATCH` nodes) push to this stack. However, `exitScope` only pops if `!t.inGlobalScope()`, and `visit` pops for `FUNCTION` and `CATCH` nodes. This creates an inconsistent stack state where the number of pushes and pops does not match the scope structure, leading to incorrect renamer usage.",
+  "hypothesis": "The `nameStack` management is flawed because it pushes renamers in both `enterScope` and `shouldTraverse` without a consistent popping mechanism, leading to stack misalignment.",
+  "prediction": "The stack will be misaligned, causing the wrong renamer to be used for name replacement.",
+  "experiment_rationale": "The code analysis of `enterScope`, `shouldTraverse`, `exitScope`, and `visit` shows that the `nameStack` is pushed in multiple places (`enterScope`, `shouldTraverse`) and popped in others (`exitScope`, `visit`), but the logic for when to push/pop is not symmetric, leading to stack corruption.",
+  "reasoning_summary": "The bug is an algorithmic error in how the compiler tracks nested scopes for variable renaming. The stack-based management of `Renamer` objects is incorrectly implemented, causing the compiler to use the wrong renamer (and thus the wrong name mapping) for variables in nested scopes.",
+  "evidence_used": [
+    "The source code of `MakeDeclaredNamesUnique` shows `nameStack.push` in `enterScope` (line 94) and `shouldTraverse` (lines 121, 132), and `nameStack.pop` in `exitScope` (line 100) and `visit` (lines 158, 163). The logic is inconsistent."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Relationship",
+      "why_not_primary": "While the stack management relates to the structure of the code, the root cause is the incorrect implementation of the scope-tracking algorithm itself, not a missing or incorrect association between existing structures."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The compiler's name-uniquing logic (MakeDeclaredNamesUnique) is failing to correctly handle nested scopes or variable shadowing, leading to incorrect variable renaming that causes name collisions or incorrect variable references.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Relationship",
+      "prediction": "The source code for MakeDeclaredNamesUnique will show an incorrect implementation of the scope-traversal or name-renaming algorithm when encountering nested functions or variables.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "MakeDeclaredNamesUnique"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.MakeDeclaredNamesUnique\",\n  \"total_lines\": 498,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 59,\n      \"end_line\": 61,\n      \"signature\": \"static CompilerPass getContextualRenameInverter(AbstractCompiler compiler) {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 64,\n      \"end_line\": 95,\n      \"signature\": \"public void enterScope(NodeTraversal t) {\",\n      \"executed_lines\": 16\n    },\n    {\n      \"line\": 98,\n      \"end_line\": 102,\n      \"signature\": \"public void exitScope(NodeTraversal t) {\",\n      \"executed_lines\": 3\n    },\n    {\n      \"line\": 105,\n      \"end_line\": 138,\n      \"signature\": \"public boolean shouldTraverse(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 12\n    },\n    {\n      \"line\": 141,\n      \"end_line\": 166,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 12\n    },\n    {\n      \"line\": 172,\n      \"end_line\": 180,\n      \"signature\": \"private String getReplacementName(String oldName) {\",\n      \"executed_lines\": 6\n    },\n    {\n      \"line\": 186,\n      \"end_line\": 203,\n      \"signature\": \"private void findDeclaredNames(Node n, Node parent, Renamer renamer) {\",\n      \"executed_lines\": 11\n    },\n    {\n      \"line\": 213,\n      \"end_line\": 213,\n      \"signature\": \"void addDeclaredName(String name);\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 219,\n      \"end_line\": 219,\n      \"signature\": \"String getReplacementName(String oldName);\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 224,\n      \"end_line\": 224,\n      \"signature\": \"boolean stripConstIfReplaced();\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 229,\n      \"end_line\": 229,\n      \"signature\": \"Renamer forChildScope();\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 246,\n      \"end_line\": 248,\n      \"signature\": \"private ContextualRenameInverter(AbstractCompiler compiler) {\",",
+      "observation_truncated": true,
+      "observation_chars": 5156,
+      "duration_seconds": 2.809
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "public void enterScope(NodeTraversal t) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The `MakeDeclaredNamesUnique` class, specifically its `enterScope` and `visit` methods, fails to correctly manage the stack of renamers when entering and exiting nested scopes. This leads to incorrect name mapping (e.g., using the wrong suffix or failing to reset the name counter) when a variable is shadowed in a nested function, causing the observed name collisions or incorrect renaming.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Relationship",
+      "prediction": "Examining the `enterScope` and `exitScope` methods in `MakeDeclaredNamesUnique` will reveal that the renamer stack is not being correctly pushed/popped or that the `Renamer` state is not properly isolated between nested scopes.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "MakeDeclaredNamesUnique:64-166"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.MakeDeclaredNamesUnique\",\n  \"total_lines\": 498,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"     64:   public void enterScope(NodeTraversal t) {\\n*    65:     Node declarationRoot = t.getScopeRoot();\\n     66:     Renamer renamer;\\n*    67:     if (nameStack.isEmpty()) {\\n     68:       // If the contextual renamer is being used the starting context can not\\n     69:       // be a function.\\n*    70:       Preconditions.checkState(\\n*    71:           declarationRoot.getType() != Token.FUNCTION ||\\n     72:           !(rootRenamer instanceof ContextualRenamer));\\n*    73:       Preconditions.checkState(t.inGlobalScope());\\n*    74:       renamer = rootRenamer;\\n     75:     } else {\\n*    76:       renamer = nameStack.peek().forChildScope();\\n     77:     }\\n     78: \\n*    79:     if (declarationRoot.getType() == Token.FUNCTION) {\\n     80:       // Add the function parameters\\n*    81:       Node fnParams = declarationRoot.getFirstChild().getNext();\\n*    82:       for (Node c = fnParams.getFirstChild(); c != null; c = c.getNext()) {\\n     83:         String name = c.getString();\\n     84:         renamer.addDeclaredName(name);\\n     85:       }\\n     86: \\n     87:       // Add the function body declarations\\n*    88:       Node functionBody = declarationRoot.getLastChild();\\n*    89:       findDeclaredNames(functionBody, null, renamer);\\n*    90:     } else {\\n     91:       // Add the block declarations\\n*    92:       findDeclaredNames(declarationRoot, null, renamer);\\n     93:     }\\n*    94:     nameStack.push(renamer);\\n*    95:   }\\n     96: \\n     97:   @Override\\n     98:   public void exitScope(NodeTraversal t) {\\n*    99:     if (!t.inGlobalScope()) {\\n*   100:       nameStack.pop();\\n    101:     }\\n*   102:   }\\n    103: \\n    104:   @Override\\n    105:   public boolean shouldTraverse(NodeTraversal t, Node n, Node parent) {\\n    106: \\n*   107:     switc",
+      "observation_truncated": true,
+      "observation_chars": 4277,
+      "duration_seconds": 2.897
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "nameStack.push(renamer);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The `MakeDeclaredNamesUnique` class incorrectly manages the `nameStack` when entering scopes. Specifically, `enterScope` pushes a new `Renamer` onto the stack, but `shouldTraverse` also pushes a `Renamer` onto the stack for `FUNCTION` and `CATCH` nodes. This leads to an unbalanced stack where `exitScope` and `visit` (which pops the stack) do not correctly correspond to the scopes pushed, causing the renamer state to be misaligned with the actual scope depth.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Relationship",
+      "prediction": "The `nameStack` will contain more `Renamer` objects than the actual scope depth, and the `exitScope` method will fail to pop the correct number of `Renamer` objects, leading to the observed incorrect name resolution.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Ensure that `enterScope` and `shouldTraverse` do not both push to the `nameStack` for the same scope, or ensure that `exitScope` and `visit` correctly balance the stack by only popping when the corresponding scope is exited.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 7.142
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 12.849,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Ensure that `enterScope` and `shouldTraverse` do not both push to the `nameStack` for the same scope, or ensure that `exitScope` and `visit` correctly balance the stack by only popping when the corresponding scope is exited.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The `MakeDeclaredNamesUnique` class uses a `nameStack` to manage renamers. Both `enterScope` and `shouldTraverse` (for `FUNCTION` and `CATCH` nodes) push to this stack. However, `exitScope` only pops if `!t.inGlobalScope()`, and `visit` pops for `FUNCTION` and `CATCH` nodes. This creates an inconsistent stack state where the number of pushes and pops does not match the scope structure, leading to incorrect renamer usage.\", \"hypothesis\": \"The `nameStack` management is flawed because it pushes renamers in both `enterScope` and `shouldTraverse` without a consistent popping mechanism, leading to stack misalignment.\", \"prediction\": \"The stack will be misaligned, causing the wrong renamer to be used for name replacement.\", \"experiment_rationale\": \"The code analysis of `enterScope`, `shouldTraverse`, `exitScope`, and `visit` shows that the `nameStack` is pushed in multiple places (`enterScope`, `shouldTraverse`) and popped in others (`exitScope`, `visit`), but the logic for when to push/pop is not symmetric, leading to stack corruption.\", \"reasoning_summary\": \"The bug is an algorithmic error in how the compiler tracks nested scopes for variable renaming. The stack-based management of `Renamer` objects is incorrectly implemented, causing the compiler to use the wrong renamer (and thus the wrong name mapping) for variables in nested scopes.\", \"evidence_used\": [\"The source code of `MakeDeclaredNamesUnique` shows `nameStack.push` in `enterScope` (line 94) and `shouldTraverse` (lines 121, 132), and `nameStack.pop` in `exitScope` (line 100) and `visit` (lines 158, 163). The logic is inconsistent.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Relationship\", \"why_not_primary\": \"While the stack management relates to the structure of the code, the root cause is the incorrect implementation of the scope-tracking algorithm itself, not a missing or incorrect association between existing structures.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

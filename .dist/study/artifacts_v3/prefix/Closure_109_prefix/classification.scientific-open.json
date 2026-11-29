@@ -1,0 +1,100 @@
+{
+  "project_id": "Closure",
+  "bug_id": 109,
+  "version_id": "109b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T17:18:12+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The parser method parseContextTypeExpression, used for 'new:' and 'this:' types, directly calls parseTypeName, which is too restrictive and does not support special types like '?' or '*'.",
+  "hypothesis": "The parser logic for context types is incomplete because it delegates to a method (parseTypeName) that only handles named types, ignoring the broader set of types supported by parseBasicTypeExpression.",
+  "prediction": "Updating the method to use the more general parseBasicTypeExpression will resolve the parsing failure.",
+  "experiment_rationale": "The source code probe confirmed that parseContextTypeExpression is a simple wrapper around parseTypeName, which explains why it fails to handle tokens that parseTypeName does not recognize.",
+  "reasoning_summary": "The bug is a failure to correctly parse valid JSDoc type expressions in a specific context. The fix involves changing the parsing logic to use a more comprehensive method that already exists and handles the required tokens. This is a classic Algorithm/Method fix as it corrects the procedure for parsing a specific language construct.",
+  "evidence_used": [
+    "Observation #1"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix involves changing a call, the root cause is the incorrect choice of parsing method (the algorithm) for the given context, not a missing validation check."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The JsDocInfoParser fails to parse '?' or '*' as valid type expressions when they appear in a constructor context (e.g., 'new:?' or 'new:*'), because the parser logic for 'new:' expects a specific type expression that does not include these special types.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The parser will show a missing check or an overly restrictive condition in 'parseContextTypeExpression' or 'parseBasicTypeExpression' that prevents '?' or '*' from being accepted in the 'new:' context.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "JsDocInfoParser#parseContextTypeExpression"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.parsing.JsDocInfoParser\",\n  \"total_lines\": 2579,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"   1907:   private Node parseContextTypeExpression(JsDocToken token) {\\n*  1908:           return parseTypeName(token);\\n   1909:   }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 327,
+      "duration_seconds": 10.591
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "return parseTypeName(token);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method parseContextTypeExpression only calls parseTypeName, which does not handle the '?' or '*' tokens. These tokens are handled in parseBasicTypeExpression, but parseContextTypeExpression bypasses it, causing the syntax error when 'new:?' or 'new:*' is encountered.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "Changing parseContextTypeExpression to call parseBasicTypeExpression instead of parseTypeName will allow the parser to correctly recognize '?' and '*' as valid types in the constructor context.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Change parseContextTypeExpression to call parseBasicTypeExpression(token) instead of parseTypeName(token).",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 261.775
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 272.367,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Change parseContextTypeExpression to call parseBasicTypeExpression(token) instead of parseTypeName(token).",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The parser method parseContextTypeExpression, used for 'new:' and 'this:' types, directly calls parseTypeName, which is too restrictive and does not support special types like '?' or '*'.\", \"hypothesis\": \"The parser logic for context types is incomplete because it delegates to a method (parseTypeName) that only handles named types, ignoring the broader set of types supported by parseBasicTypeExpression.\", \"prediction\": \"Updating the method to use the more general parseBasicTypeExpression will resolve the parsing failure.\", \"experiment_rationale\": \"The source code probe confirmed that parseContextTypeExpression is a simple wrapper around parseTypeName, which explains why it fails to handle tokens that parseTypeName does not recognize.\", \"reasoning_summary\": \"The bug is a failure to correctly parse valid JSDoc type expressions in a specific context. The fix involves changing the parsing logic to use a more comprehensive method that already exists and handles the required tokens. This is a classic Algorithm/Method fix as it corrects the procedure for parsing a specific language construct.\", \"evidence_used\": [\"Observation #1\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix involves changing a call, the root cause is the incorrect choice of parsing method (the algorithm) for the given context, not a missing validation check.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

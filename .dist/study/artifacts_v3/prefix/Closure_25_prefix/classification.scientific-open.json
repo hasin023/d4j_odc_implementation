@@ -1,0 +1,129 @@
+{
+  "project_id": "Closure",
+  "bug_id": 25,
+  "version_id": "25b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T11:56:08+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 0.9,
+  "needs_human_review": false,
+  "observation_summary": "The `traverseNew` method correctly identifies the constructor and its instance type, but it only performs a standard `traverse` on the arguments. It lacks the logic to perform backwards inference or property type matching for arguments against the constructor's formal parameter types, which is necessary for inferring the types of properties within an object literal passed to a constructor.",
+  "hypothesis": "The `traverseNew` method fails to propagate constructor parameter constraints to the arguments, specifically for object literals.",
+  "prediction": "Implementing parameter-to-argument type matching in `traverseNew` will fix the inference failure.",
+  "experiment_rationale": "The source code of `traverseNew` shows it simply traverses arguments without any attempt to match them against the constructor's expected parameter types, confirming the algorithm is missing the necessary logic.",
+  "reasoning_summary": "The bug is an algorithmic deficiency in the type inference engine. The engine correctly identifies the constructor but fails to use the constructor's signature to refine the types of the arguments passed to it. This is a classic case of missing logic in a procedure, fitting the Algorithm/Method ODC type.",
+  "evidence_used": [
+    "com.google.javascript.jscomp.TypeInference:1035-1063"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "The issue is not a missing validation check, but a missing implementation of a type propagation algorithm."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The type inference engine fails to correctly propagate the expected type of a constructor parameter when the constructor is invoked with an object literal, specifically when some properties are optional (e.g., (number|undefined)). This suggests a missing or incorrect check in the type inference logic during constructor calls.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The TypeInference class will show a missing check or incorrect handling of constructor parameters when inferring types for object literals, likely in the code path that handles 'new' expressions.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.TypeInference"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.TypeInference\",\n  \"total_lines\": 1400,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 115,\n      \"end_line\": 117,\n      \"signature\": \"FlowScope createInitialEstimateLattice() {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 120,\n      \"end_line\": 122,\n      \"signature\": \"FlowScope createEntryLattice() {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 125,\n      \"end_line\": 135,\n      \"signature\": \"FlowScope flowThrough(Node n, FlowScope input) {\",\n      \"executed_lines\": 4\n    },\n    {\n      \"line\": 139,\n      \"end_line\": 249,\n      \"signature\": \"List<FlowScope> branchedFlowThrough(Node source, FlowScope input) {\",\n      \"executed_lines\": 13\n    },\n    {\n      \"line\": 251,\n      \"end_line\": 414,\n      \"signature\": \"private FlowScope traverse(Node n, FlowScope scope) {\",\n      \"executed_lines\": 15\n    },\n    {\n      \"line\": 419,\n      \"end_line\": 434,\n      \"signature\": \"private FlowScope traverseReturn(Node n, FlowScope scope) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 440,\n      \"end_line\": 446,\n      \"signature\": \"private FlowScope traverseCatch(Node n, FlowScope scope) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 448,\n      \"end_line\": 459,\n      \"signature\": \"private FlowScope traverseAssign(Node n, FlowScope scope) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 465,\n      \"end_line\": 508,\n      \"signature\": \"private void updateScopeForTypeChange(\",\n      \"executed_lines\": 15\n    },\n    {\n      \"line\": 513,\n      \"end_line\": 558,\n      \"signature\": \"private void ensurePropertyDefined(Node getprop, JSType rightType) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 567,\n      \"end_line\": 573,\n      \"signature\": \"private void ensurePropertyDeclared(Node getprop) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 579,\n      \"end_line\": 598,\n      \"signature\": \"private boolean ensureProper",
+      "observation_truncated": true,
+      "observation_chars": 7530,
+      "duration_seconds": 12.204
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "private FlowScope traverseNew(Node n, FlowScope scope) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The `traverseNew` method in `TypeInference` is responsible for handling constructor calls. The failure to infer the correct type for the object literal passed to the constructor suggests that `traverseNew` does not correctly trigger the backwards inference or property type matching for the constructor's parameters when an object literal is provided.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The `traverseNew` method will be missing a call to `inferPropertyTypesToMatchConstraint` or a similar mechanism that propagates the expected constructor parameter type (the object literal type) to the actual argument.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.TypeInference:1035-1063"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.TypeInference\",\n  \"total_lines\": 1400,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"   1035:   private FlowScope traverseNew(Node n, FlowScope scope) {\\n   1036: \\n*  1037:     Node constructor = n.getFirstChild();\\n*  1038:     scope = traverse(constructor, scope);\\n*  1039:     JSType constructorType = constructor.getJSType();\\n*  1040:     JSType type = null;\\n*  1041:     if (constructorType != null) {\\n*  1042:       constructorType = constructorType.restrictByNotNullOrUndefined();\\n*  1043:       if (constructorType.isUnknownType()) {\\n   1044:         type = getNativeType(UNKNOWN_TYPE);\\n   1045:       } else {\\n*  1046:         FunctionType ct = constructorType.toMaybeFunctionType();\\n*  1047:         if (ct == null && constructorType instanceof FunctionType) {\\n   1048:           // If constructorType is a NoObjectType, then toMaybeFunctionType will\\n   1049:           // return null. But NoObjectType implements the FunctionType\\n   1050:           // interface, precisely because it can validly construct objects.\\n   1051:           ct = (FunctionType) constructorType;\\n   1052:         }\\n*  1053:         if (ct != null && ct.isConstructor()) {\\n*  1054:           type = ct.getInstanceType();\\n   1055:         }\\n   1056:       }\\n   1057:     }\\n*  1058:     n.setJSType(type);\\n*  1059:     for (Node arg = constructor.getNext(); arg != null; arg = arg.getNext()) {\\n*  1060:       scope = traverse(arg, scope);\\n   1061:     }\\n*  1062:     return scope;\\n   1063:   }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1601,
+      "duration_seconds": 8.859
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "for (Node arg = constructor.getNext(); arg != null; arg = arg.getNext()) { scope = traverse(arg, scope); }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The `traverseNew` method iterates through arguments and calls `traverse` on them, but it fails to perform backwards inference or property type matching for the arguments against the constructor's formal parameter types. Specifically, it does not use the constructor's parameter information to constrain the types of the arguments (like the object literal passed to the constructor).",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "Adding a call to `inferPropertyTypesToMatchConstraint` or similar logic within the argument traversal loop in `traverseNew` will correctly propagate the expected type to the object literal argument.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Inside the loop in `traverseNew` (lines 1059-1061), add logic to retrieve the formal parameter type from the constructor function and call `inferPropertyTypesToMatchConstraint` on the argument node if it is an object literal.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 12.37
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 33.433,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Inside the loop in `traverseNew` (lines 1059-1061), add logic to retrieve the formal parameter type from the constructor function and call `inferPropertyTypesToMatchConstraint` on the argument node if it is an object literal.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 0.9, \"needs_human_review\": false, \"observation_summary\": \"The `traverseNew` method correctly identifies the constructor and its instance type, but it only performs a standard `traverse` on the arguments. It lacks the logic to perform backwards inference or property type matching for arguments against the constructor's formal parameter types, which is necessary for inferring the types of properties within an object literal passed to a constructor.\", \"hypothesis\": \"The `traverseNew` method fails to propagate constructor parameter constraints to the arguments, specifically for object literals.\", \"prediction\": \"Implementing parameter-to-argument type matching in `traverseNew` will fix the inference failure.\", \"experiment_rationale\": \"The source code of `traverseNew` shows it simply traverses arguments without any attempt to match them against the constructor's expected parameter types, confirming the algorithm is missing the necessary logic.\", \"reasoning_summary\": \"The bug is an algorithmic deficiency in the type inference engine. The engine correctly identifies the constructor but fails to use the constructor's signature to refine the types of the arguments passed to it. This is a classic case of missing logic in a procedure, fitting the Algorithm/Method ODC type.\", \"evidence_used\": [\"com.google.javascript.jscomp.TypeInference:1035-1063\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"The issue is not a missing validation check, but a missing implementation of a type propagation algorithm.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

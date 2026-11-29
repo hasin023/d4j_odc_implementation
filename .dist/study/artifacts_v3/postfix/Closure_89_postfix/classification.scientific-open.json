@@ -1,0 +1,130 @@
+{
+  "project_id": "Closure",
+  "bug_id": 89,
+  "version_id": "89b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T15:02:32+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The code in GlobalNamespace.java explicitly prevented collapsing properties of functions when aliased, which was identified as the root cause of the incorrect property removal. The fix removes this restriction and adds a specific check in CollapseProperties to handle function-specific property collapsing.",
+  "hypothesis": "The compiler's property collapsing logic incorrectly assumes that all functions can have their properties collapsed into global variables, failing to distinguish between constructor functions (where this is often safe) and ordinary functions (where properties might be accessed dynamically or via aliases).",
+  "prediction": "The fix will remove the 'type != Type.FUNCTION' check in GlobalNamespace, and add a new check in CollapseProperties to handle function-specific property collapsing logic.",
+  "experiment_rationale": "The source code inspection confirmed the existence of the problematic condition in GlobalNamespace.java, which directly matches the fix described in the oracle.",
+  "reasoning_summary": "The bug was caused by an overly aggressive property collapsing algorithm that treated all functions as safe to collapse. The fix involved modifying the algorithm to be more selective about which functions are collapsed, which is a classic Algorithm/Method defect.",
+  "evidence_used": [
+    "The buggy code in GlobalNamespace.java (lines 920-922) explicitly excludes functions from being protected from collapsing when aliased.",
+    "The fix diff shows the removal of 'type != Type.FUNCTION' in GlobalNamespace and the addition of a function-specific check in CollapseProperties."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix involves adding a check, the core issue is the logic of the collapsing algorithm itself, not just a missing validation of input parameters."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The compiler's property collapsing logic incorrectly assumes that all functions can have their properties collapsed into global variables, failing to distinguish between constructor functions (where this is often safe) and ordinary functions (where properties might be accessed dynamically or via aliases). The fix in GlobalNamespace removes the restriction that only non-functions can be protected from collapsing when aliased, and the fix in CollapseProperties adds a check to prevent collapsing properties of functions that might be problematic.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code of GlobalNamespace.java will show a condition that explicitly excludes functions from being protected from collapsing when aliased, and the fix will remove this exclusion, thereby allowing functions to be correctly identified as uncollapsible.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.GlobalNamespace"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.GlobalNamespace\",\n  \"total_lines\": 1080,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 86,\n      \"end_line\": 91,\n      \"signature\": \"List<Name> getNameForest() {\",\n      \"executed_lines\": 3\n    },\n    {\n      \"line\": 97,\n      \"end_line\": 102,\n      \"signature\": \"Map<String, Name> getNameIndex() {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 110,\n      \"end_line\": 114,\n      \"signature\": \"void scanNewNodes(Scope scope, Set<Node> newNodes) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 127,\n      \"end_line\": 142,\n      \"signature\": \"public boolean apply(Node n) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 148,\n      \"end_line\": 157,\n      \"signature\": \"private void process() {\",\n      \"executed_lines\": 5\n    },\n    {\n      \"line\": 167,\n      \"end_line\": 170,\n      \"signature\": \"private boolean isGlobalNameReference(String name, Scope s) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 178,\n      \"end_line\": 181,\n      \"signature\": \"private String getTopVarName(String name) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 191,\n      \"end_line\": 197,\n      \"signature\": \"private boolean isGlobalVarReference(String name, Scope s) {\",\n      \"executed_lines\": 3\n    },\n    {\n      \"line\": 205,\n      \"end_line\": 207,\n      \"signature\": \"private boolean isGlobalScope(Scope s) {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 231,\n      \"end_line\": 323,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 341,\n      \"end_line\": 394,\n      \"signature\": \"String getNameForObjLitKey(Node n) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 402,\n      \"end_line\": 424,\n      \"signature\": \"Name.Type getValueType(Node n) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 438,\n      \"end_line\": 457,\n      \"signature\": \"void h",
+      "observation_truncated": true,
+      "observation_chars": 6447,
+      "duration_seconds": 517.864
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "if (type != Type.FUNCTION && aliasingGets > 0) {",
+      "quote_verified": true,
+      "quote_matched": "class_file",
+      "hypothesis": "The compiler's property collapsing logic incorrectly assumes that all functions can have their properties collapsed into global variables, failing to distinguish between constructor functions (where this is often safe) and ordinary functions (where properties might be accessed dynamically or via aliases). The fix in GlobalNamespace removes the restriction that only non-functions can be protected from collapsing when aliased, and the fix in CollapseProperties adds a check to prevent collapsing properties of functions that might be problematic.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code of GlobalNamespace.java will show a condition that explicitly excludes functions from being protected from collapsing when aliased, and the fix will remove this exclusion, thereby allowing functions to be correctly identified as uncollapsible.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.GlobalNamespace:896-925"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.GlobalNamespace\",\n  \"total_lines\": 1080,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    896:     boolean canCollapseUnannotatedChildNames() {\\n    897:       if (type == Type.OTHER || globalSets != 1 || localSets != 0) {\\n    898:         return false;\\n    899:       }\\n    900: \\n    901:       // Don't try to collapse if the one global set is a twin reference.\\n    902:       // We could theoretically handle this case in CollapseProperties, but\\n    903:       // it's probably not worth the effort.\\n    904:       Preconditions.checkNotNull(declaration);\\n    905:       if (declaration.getTwin() != null) {\\n    906:         return false;\\n    907:       }\\n    908: \\n    909:       if (isClassOrEnum) {\\n    910:         return true;\\n    911:       }\\n    912: \\n    913:       // If this is a key of an aliased object literal, then it will be aliased\\n    914:       // later. So we won't be able to collapse its properties.\\n    915:       if (parent != null && parent.shouldKeepKeys()) {\\n    916:         return false;\\n    917:       }\\n    918: \\n    919:       // If this is aliased, then its properties can't be collapsed either.\\n    920:       if (type != Type.FUNCTION && aliasingGets > 0) {\\n    921:         return false;\\n    922:       }\\n    923: \\n    924:       return (parent == null || parent.canCollapseUnannotatedChildNames());\\n    925:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1480,
+      "duration_seconds": 262.632
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "if (type != Type.FUNCTION && aliasingGets > 0) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The compiler's property collapsing logic incorrectly assumes that all functions can have their properties collapsed into global variables, failing to distinguish between constructor functions (where this is often safe) and ordinary functions (where properties might be accessed dynamically or via aliases). The fix in GlobalNamespace removes the restriction that only non-functions can be protected from collapsing when aliased, and the fix in CollapseProperties adds a check to prevent collapsing properties of functions that might be problematic.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will remove the 'type != Type.FUNCTION' check in GlobalNamespace, and add a new check in CollapseProperties to handle function-specific property collapsing logic.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "In GlobalNamespace.java, change 'if (type != Type.FUNCTION && aliasingGets > 0)' to 'if (aliasingGets > 0)'. In CollapseProperties.java, add a call to 'checkForHosedThisReferences' for function nodes.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 5.84
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 786.337,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "In GlobalNamespace.java, change 'if (type != Type.FUNCTION && aliasingGets > 0)' to 'if (aliasingGets > 0)'. In CollapseProperties.java, add a call to 'checkForHosedThisReferences' for function nodes.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The code in GlobalNamespace.java explicitly prevented collapsing properties of functions when aliased, which was identified as the root cause of the incorrect property removal. The fix removes this restriction and adds a specific check in CollapseProperties to handle function-specific property collapsing.\", \"hypothesis\": \"The compiler's property collapsing logic incorrectly assumes that all functions can have their properties collapsed into global variables, failing to distinguish between constructor functions (where this is often safe) and ordinary functions (where properties might be accessed dynamically or via aliases).\", \"prediction\": \"The fix will remove the 'type != Type.FUNCTION' check in GlobalNamespace, and add a new check in CollapseProperties to handle function-specific property collapsing logic.\", \"experiment_rationale\": \"The source code inspection confirmed the existence of the problematic condition in GlobalNamespace.java, which directly matches the fix described in the oracle.\", \"reasoning_summary\": \"The bug was caused by an overly aggressive property collapsing algorithm that treated all functions as safe to collapse. The fix involved modifying the algorithm to be more selective about which functions are collapsed, which is a classic Algorithm/Method defect.\", \"evidence_used\": [\"The buggy code in GlobalNamespace.java (lines 920-922) explicitly excludes functions from being protected from collapsing when aliased.\", \"The fix diff shows the removal of 'type != Type.FUNCTION' in GlobalNamespace and the addition of a function-specific check in CollapseProperties.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix involves adding a check, the core issue is the logic of the collapsing algorithm itself, not just a missing validation of input parameters.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

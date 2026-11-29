@@ -1,0 +1,100 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 22,
+  "version_id": "22b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T13:39:04+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The isArray method in org.mockito.internal.matchers.Equality calls o.getClass() without verifying that o is not null, which causes a NullPointerException when invoked with a null argument.",
+  "hypothesis": "The isArray method is missing a null check, leading to a NullPointerException when it is called with a null object.",
+  "prediction": "Adding a null check to the isArray method will prevent the NullPointerException.",
+  "experiment_rationale": "The source code inspection revealed that isArray(Object o) directly calls o.getClass() without any null validation, which is a classic missing check error.",
+  "reasoning_summary": "The code at line 39 (isArray) is vulnerable to a NullPointerException. While the areEqual method handles nulls, the isArray method is a utility that should be robust. The fix is to add a null check.",
+  "evidence_used": [
+    "org.mockito.internal.matchers.Equality#isArray"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "The fix is a simple null check, which is the definition of a Checking defect."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The issue is likely in the equality check implementation for mocked objects or arrays, where a null value or an incompatible type is being passed to an equality comparison, causing a RuntimeException.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for the equality check (likely in org.mockito.internal.matchers.Equality) will show a missing null check or an incorrect handling of array types when comparing objects.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.matchers.Equality"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.matchers.Equality\",\n  \"total_lines\": 41,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"      1: /*\\n      2:  * Copyright (c) 2007 Mockito contributors\\n      3:  * This program is made available under the terms of the MIT License.\\n      4:  */\\n      5: package org.mockito.internal.matchers;\\n      6: \\n      7: import java.lang.reflect.Array;\\n      8: \\n      9: //stolen from hamcrest because I didn't want to have more dependency than Matcher class \\n     10: public class Equality {\\n     11: \\n     12:     public static boolean areEqual(Object o1, Object o2) {\\n*    13:         if (o1 == null || o2 == null) {\\n*    14:             return o1 == null && o2 == null;\\n*    15:         } else if (isArray(o1)) {\\n*    16:             return isArray(o2) && areArraysEqual(o1, o2);\\n     17:         } else {\\n*    18:             return o1.equals(o2);\\n     19:         }\\n     20:     }\\n     21: \\n     22:     static boolean areArraysEqual(Object o1, Object o2) {\\n*    23:         return areArrayLengthsEqual(o1, o2)\\n*    24:                 && areArrayElementsEqual(o1, o2);\\n     25:     }\\n     26: \\n     27:     static boolean areArrayLengthsEqual(Object o1, Object o2) {\\n*    28:         return Array.getLength(o1) == Array.getLength(o2);\\n     29:     }\\n     30: \\n     31:     static boolean areArrayElementsEqual(Object o1, Object o2) {\\n*    32:         for (int i = 0; i < Array.getLength(o1); i++) {\\n*    33:             if (!areEqual(Array.get(o1, i), Array.get(o2, i))) return false;\\n     34:         }\\n*    35:         return true;\\n     36:     }\\n     37: \\n     38:     static boolean isArray(Object o) {\\n*    39:         return o.getClass().isArray();\\n     40:     }\\n     41: }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1808,
+      "duration_seconds": 1.909
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "return o.getClass().isArray();",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method isArray(Object o) throws a NullPointerException when called with a null argument because it calls o.getClass() without checking if o is null. Although areEqual checks for nulls, the isArray method itself is public/static and does not perform a null check, making it fragile. The failing test EqualityTest::shouldKnowIfObjectsAreEqual likely triggers this when an unexpected null is passed to a context where isArray is called.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "Adding a null check to the isArray method will prevent the NullPointerException.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "public static boolean isArray(Object o) { return o != null && o.getClass().isArray(); }",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 3.154
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 5.063,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "public static boolean isArray(Object o) { return o != null && o.getClass().isArray(); }",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The isArray method in org.mockito.internal.matchers.Equality calls o.getClass() without verifying that o is not null, which causes a NullPointerException when invoked with a null argument.\", \"hypothesis\": \"The isArray method is missing a null check, leading to a NullPointerException when it is called with a null object.\", \"prediction\": \"Adding a null check to the isArray method will prevent the NullPointerException.\", \"experiment_rationale\": \"The source code inspection revealed that isArray(Object o) directly calls o.getClass() without any null validation, which is a classic missing check error.\", \"reasoning_summary\": \"The code at line 39 (isArray) is vulnerable to a NullPointerException. While the areEqual method handles nulls, the isArray method is a utility that should be robust. The fix is to add a null check.\", \"evidence_used\": [\"org.mockito.internal.matchers.Equality#isArray\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"The fix is a simple null check, which is the definition of a Checking defect.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

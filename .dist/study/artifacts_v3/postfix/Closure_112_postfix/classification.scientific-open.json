@@ -1,0 +1,100 @@
+{
+  "project_id": "Closure",
+  "bug_id": 112,
+  "version_id": "112b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T17:55:26+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The code in TypeInference.java was inferring template types for all available templates, including those not applicable to the current function scope. The fix filters these inferred types to only include those relevant to the current function's template keys.",
+  "hypothesis": "The bug is that inferTemplateTypesFromParameters returns inferred types for all template keys, including those not defined for the current function (e.g., class-level templates). The fix is to filter the inferred map to only include keys that are actually defined for the current function (the 'keys' variable).",
+  "prediction": "The fix will involve wrapping the result of inferTemplateTypesFromParameters in a filter that checks if the key is contained in the 'keys' list, which is already available in the scope.",
+  "experiment_rationale": "The source code confirmed that the 'keys' variable (the relevant template keys) is available in the scope where 'inferred' is calculated, and the fix (as seen in the oracle) uses this to filter the map.",
+  "reasoning_summary": "The defect is an incorrect implementation of the template inference algorithm, which was too broad. The fix is a local change to the algorithm (adding a filter) to correctly restrict the scope of inferred types. This fits the definition of Algorithm/Method.",
+  "evidence_used": [
+    "The source code of TypeInference.java shows the 'keys' variable is available and the 'inferred' map is calculated without filtering."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "The fix is not adding a validation check to prevent an error, but rather correcting the logic of the inference algorithm itself to produce the correct set of types."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The bug is in TypeInference.java where template type inference incorrectly includes template types that are not defined for the current function scope (e.g., class-level templates), leading to incorrect type mismatches. The fix filters the inferred template types to only include those present in the current function's template keys.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code of TypeInference.java around line 1189 will show that inferTemplateTypesFromParameters returns a map of all inferred template types, and the fix will introduce a filter to restrict this map to only the keys relevant to the current function.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.TypeInference:1180-1200"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.TypeInference\",\n  \"total_lines\": 1606,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"   1180:    * inference will set the type of this on a function literal argument to the\\n   1181:    * the actual type of T.\\n   1182:    */\\n   1183:   private boolean inferTemplatedTypesForCall(\\n   1184:       Node n, FunctionType fnType) {\\n*  1185:     final ImmutableList<TemplateType> keys = fnType.getTemplateTypeMap()\\n*  1186:         .getTemplateKeys();\\n*  1187:     if (keys.isEmpty()) {\\n   1188:       return false;\\n   1189:     }\\n   1190: \\n   1191:     // Try to infer the template types\\n*  1192:     Map<TemplateType, JSType> inferred = \\n*  1193:         inferTemplateTypesFromParameters(fnType, n);\\n   1194: \\n   1195: \\n   1196:     // Replace all template types. If we couldn't find a replacement, we\\n   1197:     // replace it with UNKNOWN.\\n*  1198:     TemplateTypeReplacer replacer = new TemplateTypeReplacer(\\n   1199:         registry, inferred);\\n*  1200:     Node callTarget = n.getFirstChild();\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1114,
+      "duration_seconds": 262.3
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "Map<TemplateType, JSType> inferred = \n        inferTemplateTypesFromParameters(fnType, n);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The bug is that inferTemplateTypesFromParameters returns inferred types for all template keys, including those not defined for the current function (e.g., class-level templates). The fix is to filter the inferred map to only include keys that are actually defined for the current function (the 'keys' variable).",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve wrapping the result of inferTemplateTypesFromParameters in a filter that checks if the key is contained in the 'keys' list, which is already available in the scope.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Map<TemplateType, JSType> inferred = Maps.filterKeys(inferTemplateTypesFromParameters(fnType, n), new Predicate<TemplateType>() { @Override public boolean apply(TemplateType key) { return keys.contains(key); } });",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 9.46
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 271.759,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Map<TemplateType, JSType> inferred = Maps.filterKeys(inferTemplateTypesFromParameters(fnType, n), new Predicate<TemplateType>() { @Override public boolean apply(TemplateType key) { return keys.contains(key); } });",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The code in TypeInference.java was inferring template types for all available templates, including those not applicable to the current function scope. The fix filters these inferred types to only include those relevant to the current function's template keys.\", \"hypothesis\": \"The bug is that inferTemplateTypesFromParameters returns inferred types for all template keys, including those not defined for the current function (e.g., class-level templates). The fix is to filter the inferred map to only include keys that are actually defined for the current function (the 'keys' variable).\", \"prediction\": \"The fix will involve wrapping the result of inferTemplateTypesFromParameters in a filter that checks if the key is contained in the 'keys' list, which is already available in the scope.\", \"experiment_rationale\": \"The source code confirmed that the 'keys' variable (the relevant template keys) is available in the scope where 'inferred' is calculated, and the fix (as seen in the oracle) uses this to filter the map.\", \"reasoning_summary\": \"The defect is an incorrect implementation of the template inference algorithm, which was too broad. The fix is a local change to the algorithm (adding a filter) to correctly restrict the scope of inferred types. This fits the definition of Algorithm/Method.\", \"evidence_used\": [\"The source code of TypeInference.java shows the 'keys' variable is available and the 'inferred' map is calculated without filtering.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"The fix is not adding a validation check to prevent an error, but rather correcting the logic of the inference algorithm itself to produce the correct set of types.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

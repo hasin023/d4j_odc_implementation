@@ -1,0 +1,100 @@
+{
+  "project_id": "Math",
+  "bug_id": 81,
+  "version_id": "81b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T03:44:38+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The code at line 1544 accesses 'work[nn - 13]' and 'work[nn - 15]' without verifying that 'nn' is large enough to accommodate these indices, causing an ArrayIndexOutOfBoundsException when 'nn' is small.",
+  "hypothesis": "The ArrayIndexOutOfBoundsException occurs because the code in computeShiftIncrement assumes that the 'work' array has sufficient elements to access indices up to 'nn - 15' without checking if 'nn' is large enough. In the failing test case, the matrix is small, leading to a negative index when 'nn' is small.",
+  "prediction": "Adding a check to ensure 'nn' is large enough before accessing 'work[nn - 13]' and 'work[nn - 15]' will prevent the ArrayIndexOutOfBoundsException.",
+  "experiment_rationale": "The source code inspection confirmed that the code performs array access with fixed offsets from 'nn' without any bounds checking, which is a classic 'Checking' defect.",
+  "reasoning_summary": "The stack trace points directly to line 1544, where the array access occurs. The source code shows this access is unconditional, despite the variable 'nn' being derived from the matrix size. This is a missing validation of the array index bounds.",
+  "evidence_used": [
+    "Observation #1"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "The fix is to add a check, not to change the underlying algorithm or the way the shift is calculated."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The ArrayIndexOutOfBoundsException occurs because the index calculation in computeShiftIncrement (specifically accessing work[nn-13] and work[nn-15]) assumes a minimum size for the 'work' array that is not guaranteed by the current state of the decomposition, leading to a negative index when the block size is small.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The probe will show that the 'work' array indices (nn-13, nn-15) are accessed without verifying that 'nn' is large enough to support these offsets, and that the failing test case has a small matrix size that triggers this condition.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "EigenDecompositionImpl#computeShiftIncrement"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math.linear.EigenDecompositionImpl\",\n  \"total_lines\": 1842,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"   1430:     private void computeShiftIncrement(final int start, final int end, final int deflated) {\\n   1431: \\n*  1432:         final double cnst1 = 0.563;\\n*  1433:         final double cnst2 = 1.010;\\n*  1434:         final double cnst3 = 1.05;\\n   1435: \\n   1436:         // a negative dMin forces the shift to take that absolute value\\n   1437:         // tType records the type of shift.\\n*  1438:         if (dMin <= 0.0) {\\n   1439:             tau = -dMin;\\n   1440:             tType = -1;\\n   1441:             return;\\n   1442:         }\\n   1443: \\n*  1444:         int nn = 4 * end + pingPong - 1;\\n*  1445:         switch (deflated) {\\n   1446: \\n   1447:         case 0 : // no realEigenvalues deflated.\\n*  1448:             if (dMin == dN || dMin == dN1) {\\n   1449: \\n*  1450:                 double b1 = Math.sqrt(work[nn - 3]) * Math.sqrt(work[nn - 5]);\\n*  1451:                 double b2 = Math.sqrt(work[nn - 7]) * Math.sqrt(work[nn - 9]);\\n*  1452:                 double a2 = work[nn - 7] + work[nn - 5];\\n   1453: \\n*  1454:                 if (dMin == dN && dMin1 == dN1) {\\n   1455:                     // cases 2 and 3.\\n*  1456:                     final double gap2 = dMin2 - a2 - dMin2 * 0.25;\\n*  1457:                     final double gap1 = a2 - dN - ((gap2 > 0.0 && gap2 > b2) ? (b2 / gap2) * b2 : (b1 + b2));\\n*  1458:                     if (gap1 > 0.0 && gap1 > b1) {\\n*  1459:                         tau   = Math.max(dN - (b1 / gap1) * b1, 0.5 * dMin);\\n*  1460:                         tType = -2;\\n   1461:                     } else {\\n   1462:                         double s = 0.0;\\n   1463:                         if (dN > b1) {\\n   1464:                             s = dN - b1;\\n   1465:                         }\\n   1466:                         if (a",
+      "observation_truncated": true,
+      "observation_chars": 7353,
+      "duration_seconds": 6.776
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "b2 = work[nn - 13] / work[nn - 15];",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The ArrayIndexOutOfBoundsException occurs because the code in computeShiftIncrement assumes that the 'work' array has sufficient elements to access indices up to 'nn - 15' without checking if 'nn' is large enough. In the failing test case, the matrix is small, leading to a negative index when 'nn' is small.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "Adding a check to ensure 'nn' is large enough before accessing 'work[nn - 13]' and 'work[nn - 15]' will prevent the ArrayIndexOutOfBoundsException.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Add a conditional check (e.g., if (nn >= 15)) before accessing work[nn - 13] and work[nn - 15] in the computeShiftIncrement method.",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 5.691
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 12.468,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Add a conditional check (e.g., if (nn >= 15)) before accessing work[nn - 13] and work[nn - 15] in the computeShiftIncrement method.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The code at line 1544 accesses 'work[nn - 13]' and 'work[nn - 15]' without verifying that 'nn' is large enough to accommodate these indices, causing an ArrayIndexOutOfBoundsException when 'nn' is small.\", \"hypothesis\": \"The ArrayIndexOutOfBoundsException occurs because the code in computeShiftIncrement assumes that the 'work' array has sufficient elements to access indices up to 'nn - 15' without checking if 'nn' is large enough. In the failing test case, the matrix is small, leading to a negative index when 'nn' is small.\", \"prediction\": \"Adding a check to ensure 'nn' is large enough before accessing 'work[nn - 13]' and 'work[nn - 15]' will prevent the ArrayIndexOutOfBoundsException.\", \"experiment_rationale\": \"The source code inspection confirmed that the code performs array access with fixed offsets from 'nn' without any bounds checking, which is a classic 'Checking' defect.\", \"reasoning_summary\": \"The stack trace points directly to line 1544, where the array access occurs. The source code shows this access is unconditional, despite the variable 'nn' being derived from the matrix size. This is a missing validation of the array index bounds.\", \"evidence_used\": [\"Observation #1\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"The fix is to add a check, not to change the underlying algorithm or the way the shift is calculated.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

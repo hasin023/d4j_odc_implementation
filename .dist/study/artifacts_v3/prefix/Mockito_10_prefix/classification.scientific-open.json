@@ -1,0 +1,129 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 10,
+  "version_id": "10b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T12:42:27+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The method 'withSettingsUsing' in 'ReturnsDeepStubs' unconditionally calls '.serializable()' on the mock settings for nested mocks, which triggers a validation error when the nested type is not serializable.",
+  "hypothesis": "The method 'withSettingsUsing' in 'ReturnsDeepStubs' unconditionally calls '.serializable()' on the mock settings for nested mocks, which triggers a validation error when the nested type is not serializable. The fix is to only call '.serializable()' if the parent mock was configured to be serializable.",
+  "prediction": "The fix will involve checking the parent mock's settings for the serializable flag before applying it to the nested mock.",
+  "experiment_rationale": "The source code confirmed that '.serializable()' is called unconditionally on line 99, which directly causes the reported exception when the nested type is not serializable.",
+  "reasoning_summary": "The bug is caused by an incorrect validation check (or rather, an incorrect application of a setting that triggers validation) in 'ReturnsDeepStubs'. The code unconditionally forces serialization on nested mocks, which is a violation of the expected behavior when the user has not requested it. This fits the 'Checking' ODC type as it involves an incorrect conditional application of a setting.",
+  "evidence_used": [
+    "The source code of 'ReturnsDeepStubs' at lines 94-101 shows the unconditional call to '.serializable()'."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "The fix is not about changing the algorithm itself, but about correctly applying a configuration setting (serialization) based on the state of the parent mock, which is a form of validation/checking."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The RETURNS_DEEP_STUBS setting is incorrectly forcing the serializable flag on all nested mocks, even when the user did not explicitly request serialization for those nested objects, leading to an unnecessary validation check that fails for non-serializable types.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The code responsible for creating deep stubs will show an unconditional application of the serializable setting to nested mocks, which can be fixed by checking if the original mock was explicitly configured to be serializable before applying that setting to its children.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.stubbing.defaultanswers.ReturnsDeepStubs"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.stubbing.defaultanswers.ReturnsDeepStubs\",\n  \"total_lines\": 162,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 46,\n      \"end_line\": 56,\n      \"signature\": \"public Object answer(InvocationOnMock invocation) throws Throwable {\",\n      \"executed_lines\": 5\n    },\n    {\n      \"line\": 58,\n      \"end_line\": 74,\n      \"signature\": \"private Object deepStub(InvocationOnMock invocation, GenericMetadataSupport returnTypeGenericMetadata) throws Throwable {\",\n      \"executed_lines\": 5\n    },\n    {\n      \"line\": 87,\n      \"end_line\": 92,\n      \"signature\": \"private Object newDeepStubMock(GenericMetadataSupport returnTypeGenericMetadata) {\",\n      \"executed_lines\": 3\n    },\n    {\n      \"line\": 94,\n      \"end_line\": 101,\n      \"signature\": \"private MockSettings withSettingsUsing(GenericMetadataSupport returnTypeGenericMetadata) {\",\n      \"executed_lines\": 4\n    },\n    {\n      \"line\": 104,\n      \"end_line\": 106,\n      \"signature\": \"private ReturnsDeepStubs returnsDeepStubsAnswerUsing(final GenericMetadataSupport returnTypeGenericMetadata) {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 108,\n      \"end_line\": 111,\n      \"signature\": \"private Object recordDeepStubAnswer(final Object mock, InvocationContainerImpl container) throws Throwable {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 113,\n      \"end_line\": 116,\n      \"signature\": \"protected GenericMetadataSupport actualParameterizedType(Object mock) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 123,\n      \"end_line\": 125,\n      \"signature\": \"public ReturnsDeepStubsSerializationFallback(GenericMetadataSupport returnTypeGenericMetadata) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 128,\n      \"end_line\": 130,\n      \"signature\": \"protected GenericMetadataSupport actualParameterizedType(Object mock) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 131,\n      \"end_line\": 133,\n      ",
+      "observation_truncated": true,
+      "observation_chars": 2668,
+      "duration_seconds": 258.729
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "private MockSettings withSettingsUsing(GenericMetadataSupport returnTypeGenericMetadata) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method 'withSettingsUsing' in 'ReturnsDeepStubs' is unconditionally applying '.serializable()' to the mock settings for nested mocks, regardless of whether the parent mock was configured to be serializable. This causes the validation error when the nested type is not serializable.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The implementation of 'withSettingsUsing' will show a call to '.serializable()' that is not guarded by a check of the parent mock's serialization configuration.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.stubbing.defaultanswers.ReturnsDeepStubs:94-101"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.stubbing.defaultanswers.ReturnsDeepStubs\",\n  \"total_lines\": 162,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"     94:     private MockSettings withSettingsUsing(GenericMetadataSupport returnTypeGenericMetadata) {\\n*    95:         MockSettings mockSettings = returnTypeGenericMetadata.hasRawExtraInterfaces() ?\\n     96:                 withSettings().extraInterfaces(returnTypeGenericMetadata.rawExtraInterfaces())\\n*    97:                 : withSettings();\\n     98: \\n*    99:         return mockSettings.serializable()\\n*   100:                 .defaultAnswer(returnsDeepStubsAnswerUsing(returnTypeGenericMetadata));\\n    101:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 730,
+      "duration_seconds": 2.191
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "return mockSettings.serializable()",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method 'withSettingsUsing' in 'ReturnsDeepStubs' unconditionally calls '.serializable()' on the mock settings for nested mocks, which triggers a validation error when the nested type is not serializable. The fix is to only call '.serializable()' if the parent mock was configured to be serializable.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The fix will involve checking the parent mock's settings for the serializable flag before applying it to the nested mock.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify withSettingsUsing to check if the parent mock is serializable before calling .serializable() on the new mock settings.",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 306.785
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 567.705,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify withSettingsUsing to check if the parent mock is serializable before calling .serializable() on the new mock settings.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The method 'withSettingsUsing' in 'ReturnsDeepStubs' unconditionally calls '.serializable()' on the mock settings for nested mocks, which triggers a validation error when the nested type is not serializable.\", \"hypothesis\": \"The method 'withSettingsUsing' in 'ReturnsDeepStubs' unconditionally calls '.serializable()' on the mock settings for nested mocks, which triggers a validation error when the nested type is not serializable. The fix is to only call '.serializable()' if the parent mock was configured to be serializable.\", \"prediction\": \"The fix will involve checking the parent mock's settings for the serializable flag before applying it to the nested mock.\", \"experiment_rationale\": \"The source code confirmed that '.serializable()' is called unconditionally on line 99, which directly causes the reported exception when the nested type is not serializable.\", \"reasoning_summary\": \"The bug is caused by an incorrect validation check (or rather, an incorrect application of a setting that triggers validation) in 'ReturnsDeepStubs'. The code unconditionally forces serialization on nested mocks, which is a violation of the expected behavior when the user has not requested it. This fits the 'Checking' ODC type as it involves an incorrect conditional application of a setting.\", \"evidence_used\": [\"The source code of 'ReturnsDeepStubs' at lines 94-101 shows the unconditional call to '.serializable()'.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"The fix is not about changing the algorithm itself, but about correctly applying a configuration setting (serialization) based on the state of the parent mock, which is a form of validation/checking.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

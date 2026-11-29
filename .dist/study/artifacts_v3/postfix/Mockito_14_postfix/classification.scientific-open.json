@@ -1,0 +1,100 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 14,
+  "version_id": "14b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T13:07:26+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The MockHandler executes verification logic whenever a verification mode is present, without verifying if the current mock is the one intended for verification. This leads to incorrect verification attempts when nested mock calls occur.",
+  "hypothesis": "The bug is caused by the lack of a check to ensure that the verification mode is being applied to the correct mock object. When multiple mocks are involved in a single line (e.g., verify(mockTwo).simpleMethod(mock.otherMethod())), the verification mode for mockTwo is pulled, but the invocation of mock.otherMethod() triggers the MockHandler for 'mock', which then incorrectly attempts to verify that invocation using the verification mode intended for 'mockTwo'. The fix is to add a check that the mock associated with the verification mode matches the mock being handled.",
+  "prediction": "The fix will involve adding a conditional check (e.g., `if (verificationMode instanceof MockAwareVerificationMode && ((MockAwareVerificationMode) verificationMode).getMock() == invocation.getMock())`) before calling `verificationMode.verify(data)` in `MockHandler.java`.",
+  "experiment_rationale": "The source code of MockHandler confirms that the verification logic is executed unconditionally if `verificationMode != null`, which directly explains why the test fails when an extra mock call is present in the same line.",
+  "reasoning_summary": "The bug is a classic 'Checking' defect where a validation (is this the correct mock for this verification mode?) is missing. The fix adds this check, preventing the verification logic from running on the wrong mock.",
+  "evidence_used": [
+    "The source code of MockHandler shows that verification is performed if `verificationMode != null` without checking if the mock matches."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Interface/O-O Messages",
+      "why_not_primary": "While the fix involves a new class (MockAwareVerificationMode) to pass the mock information, the root cause is the missing check in the handler, which is a classic 'Checking' defect."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The bug occurs because Mockito's verification process does not correctly associate the verification mode with the specific mock being verified when multiple mocks are involved in a single line of code. The fix introduces a MockAwareVerificationMode to bind the mock to the verification mode, ensuring that verification only proceeds if the invocation matches the intended mock.",
+      "leading_type": "Checking",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "The source code of MockHandler will show that the verification logic currently proceeds without checking if the invocation's mock matches the mock associated with the verification mode, leading to incorrect verification attempts.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.MockHandler"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.MockHandler\",\n  \"total_lines\": 119,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"      1: /*\\n      2:  * Copyright (c) 2007 Mockito contributors\\n      3:  * This program is made available under the terms of the MIT License.\\n      4:  */\\n      5: package org.mockito.internal;\\n      6: \\n      7: import java.util.List;\\n      8: \\n      9: import org.mockito.internal.creation.MockSettingsImpl;\\n     10: import org.mockito.internal.invocation.Invocation;\\n     11: import org.mockito.internal.invocation.InvocationMatcher;\\n     12: import org.mockito.internal.invocation.MatchersBinder;\\n     13: import org.mockito.internal.progress.MockingProgress;\\n     14: import org.mockito.internal.progress.ThreadSafeMockingProgress;\\n     15: import org.mockito.internal.stubbing.InvocationContainer;\\n     16: import org.mockito.internal.stubbing.InvocationContainerImpl;\\n     17: import org.mockito.internal.stubbing.OngoingStubbingImpl;\\n     18: import org.mockito.internal.stubbing.StubbedInvocationMatcher;\\n     19: import org.mockito.internal.stubbing.VoidMethodStubbableImpl;\\n     20: import org.mockito.internal.verification.VerificationDataImpl;\\n     21: import org.mockito.stubbing.Answer;\\n     22: import org.mockito.stubbing.VoidMethodStubbable;\\n     23: import org.mockito.verification.VerificationMode;\\n     24: \\n     25: /**\\n     26:  * Invocation handler set on mock objects.\\n     27:  * \\n     28:  * @param <T>\\n     29:  *            type of mock object to handle\\n     30:  */\\n     31: public class MockHandler<T> implements MockitoInvocationHandler, MockHandlerInterface<T> {\\n     32: \\n     33:     private static final long serialVersionUID = -2917871070982574165L;\\n     34: \\n     35:     InvocationContainerImpl invocationContainerImpl;\\n*    36:     MatchersBinder matchersBinder = new MatchersBinder();\\n*    37:     MockingProgress mockingProgress = new ThreadSafeMockin",
+      "observation_truncated": true,
+      "observation_chars": 6217,
+      "duration_seconds": 1.71
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "if (verificationMode != null) {\n            //We need to check if verification was started on the correct mock \n            // - see VerifyingWithAnExtraCallToADifferentMockTest\n                VerificationDataImpl data = new VerificationDataImpl(invocationContainerImpl.getInvocations(), invocationMatcher);            \n                verificationMode.verify(data);\n                return null;\n        }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The bug is caused by the lack of a check to ensure that the verification mode is being applied to the correct mock object. When multiple mocks are involved in a single line (e.g., verify(mockTwo).simpleMethod(mock.otherMethod())), the verification mode for mockTwo is pulled, but the invocation of mock.otherMethod() triggers the MockHandler for 'mock', which then incorrectly attempts to verify that invocation using the verification mode intended for 'mockTwo'. The fix is to add a check that the mock associated with the verification mode matches the mock being handled.",
+      "leading_type": "Checking",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "The fix will involve adding a conditional check (e.g., `if (verificationMode instanceof MockAwareVerificationMode && ((MockAwareVerificationMode) verificationMode).getMock() == invocation.getMock())`) before calling `verificationMode.verify(data)` in `MockHandler.java`.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "In MockHandler.java, wrap the verification logic in an if-statement that checks if the mock associated with the verification mode matches the current invocation's mock.",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 3.375
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 5.085,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "In MockHandler.java, wrap the verification logic in an if-statement that checks if the mock associated with the verification mode matches the current invocation's mock.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The MockHandler executes verification logic whenever a verification mode is present, without verifying if the current mock is the one intended for verification. This leads to incorrect verification attempts when nested mock calls occur.\", \"hypothesis\": \"The bug is caused by the lack of a check to ensure that the verification mode is being applied to the correct mock object. When multiple mocks are involved in a single line (e.g., verify(mockTwo).simpleMethod(mock.otherMethod())), the verification mode for mockTwo is pulled, but the invocation of mock.otherMethod() triggers the MockHandler for 'mock', which then incorrectly attempts to verify that invocation using the verification mode intended for 'mockTwo'. The fix is to add a check that the mock associated with the verification mode matches the mock being handled.\", \"prediction\": \"The fix will involve adding a conditional check (e.g., `if (verificationMode instanceof MockAwareVerificationMode && ((MockAwareVerificationMode) verificationMode).getMock() == invocation.getMock())`) before calling `verificationMode.verify(data)` in `MockHandler.java`.\", \"experiment_rationale\": \"The source code of MockHandler confirms that the verification logic is executed unconditionally if `verificationMode != null`, which directly explains why the test fails when an extra mock call is present in the same line.\", \"reasoning_summary\": \"The bug is a classic 'Checking' defect where a validation (is this the correct mock for this verification mode?) is missing. The fix adds this check, preventing the verification logic from running on the wrong mock.\", \"evidence_used\": [\"The source code of MockHandler shows that verification is performed if `verificationMode != null` without checking if the mock matches.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Interface/O-O Messages\", \"why_not_primary\": \"While the fix involves a new class (MockAwareVerificationMode) to pass the mock information, the root cause is the missing check in the handler, which is a classic 'Checking' defect.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

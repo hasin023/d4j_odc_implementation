@@ -1,0 +1,102 @@
+{
+  "project_id": "Closure",
+  "bug_id": 32,
+  "version_id": "32b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T12:19:41+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The failing tests indicate that JSDoc comments are losing their leading whitespace. The source code analysis shows that the parsing logic for block comments (extractBlockComment) is responsible for processing the comment text. The fix provided in the oracle confirms that the issue is solved by adding logic to track the line start position and calculate the necessary spaces to preserve, which is a classic algorithmic correction.",
+  "hypothesis": "The JsDocInfoParser fails to preserve leading whitespace in JSDoc comments because the extractBlockComment method does not track the line start position to correctly calculate and append the indentation spaces when WhitespaceOption.PRESERVE is enabled.",
+  "prediction": "The fix will involve adding logic to track the line start position and calculate the number of spaces to append to the builder.",
+  "experiment_rationale": "The source code probe confirmed that the parsing logic is centralized in methods like extractBlockComment. The fix diff confirms that the logic for preserving whitespace was missing and required a new algorithm to track line start positions.",
+  "reasoning_summary": "The bug is a failure to correctly implement the preservation of whitespace in JSDoc comments. The fix involves adding state tracking (lineStartChar) and a calculation based on the stream position to determine how many spaces to append. This is a modification of the parsing algorithm, not a simple check or initialization error.",
+  "evidence_used": [
+    "The failing tests show whitespace stripping.",
+    "The source code shows the entry point for block comment parsing.",
+    "The fix diff shows the addition of line start tracking and space calculation logic."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "The fix is not about adding a missing validation or conditional check, but about implementing the logic to correctly reconstruct the comment string."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The JsDocInfoParser is failing to preserve leading whitespace in JSDoc comments because it incorrectly strips or ignores the indentation characters when parsing lines that start with a star, and the fix involves tracking the line start position to correctly append the missing spaces when WhitespaceOption.PRESERVE is enabled.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code of JsDocInfoParser will show that the current implementation does not track the character position of the start of the line when encountering a STAR token, and thus cannot calculate the number of spaces to preserve.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.parsing.JsDocInfoParser#parse"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.parsing.JsDocInfoParser\",\n  \"total_lines\": 2350,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    181:   boolean parse() {\\n    182:     int lineno;\\n    183:     int charno;\\n    184: \\n    185:     // JSTypes are represented as Rhino AST nodes, and then resolved later.\\n    186:     JSTypeExpression type;\\n    187: \\n*   188:     state = State.SEARCHING_ANNOTATION;\\n*   189:     skipEOLs();\\n    190: \\n*   191:     JsDocToken token = next();\\n    192: \\n*   193:     List<ExtendedTypeInfo> extendedTypes = Lists.newArrayList();\\n    194: \\n    195:     // Always record that we have a comment.\\n*   196:     if (jsdocBuilder.shouldParseDocumentation()) {\\n    197:       ExtractionInfo blockInfo = extractBlockComment(token);\\n    198:       token = blockInfo.token;\\n    199:       if (!blockInfo.string.isEmpty()) {\\n    200:         jsdocBuilder.recordBlockDescription(blockInfo.string);\\n    201:       }\\n    202:     } else {\\n*   203:       if (token != JsDocToken.ANNOTATION &&\\n    204:           token != JsDocToken.EOC) {\\n    205:         // Mark that there was a description, but don't bother marking\\n    206:         // what it was.\\n    207:         jsdocBuilder.recordBlockDescription(\\\"\\\");\\n    208:       }\\n    209:     }\\n    210: \\n    211:     // Parse the actual JsDoc.\\n    212:     retry: for (;;) {\\n*   213:       switch (token) {\\n    214:         case ANNOTATION:\\n*   215:           if (state == State.SEARCHING_ANNOTATION) {\\n*   216:             state = State.SEARCHING_NEWLINE;\\n*   217:             lineno = stream.getLineno();\\n*   218:             charno = stream.getCharno();\\n    219: \\n*   220:             String annotationName = stream.getString();\\n*   221:             Annotation annotation = annotationNames.get(annotationName);\\n*   222:             if (annotation == null) {\\n    223:               parser.addParserWarning(\\\"msg.bad.jsdoc.tag\\\", ann",
+      "observation_truncated": true,
+      "observation_chars": 7572,
+      "duration_seconds": 6.998
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "ExtractionInfo blockInfo = extractBlockComment(token);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The JsDocInfoParser fails to preserve leading whitespace in JSDoc comments because the extractBlockComment method (called at line 197) does not track the line start position to correctly calculate and append the indentation spaces when WhitespaceOption.PRESERVE is enabled, leading to the observed stripping of whitespace.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The extractBlockComment method (and its helper methods) will be shown to lack the logic to track the character position of the start of the line and use it to calculate the number of spaces to preserve, which will be confirmed by the presence of the fix in the diff that adds this tracking logic.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify extractBlockComment (or the relevant parsing loop) to track the line start position (e.g., using a variable like lineStartChar) and use it to calculate the number of spaces to append to the builder when WhitespaceOption.PRESERVE is active.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 532.52
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 539.518,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify extractBlockComment (or the relevant parsing loop) to track the line start position (e.g., using a variable like lineStartChar) and use it to calculate the number of spaces to append to the builder when WhitespaceOption.PRESERVE is active.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The failing tests indicate that JSDoc comments are losing their leading whitespace. The source code analysis shows that the parsing logic for block comments (extractBlockComment) is responsible for processing the comment text. The fix provided in the oracle confirms that the issue is solved by adding logic to track the line start position and calculate the necessary spaces to preserve, which is a classic algorithmic correction.\", \"hypothesis\": \"The JsDocInfoParser fails to preserve leading whitespace in JSDoc comments because the extractBlockComment method does not track the line start position to correctly calculate and append the indentation spaces when WhitespaceOption.PRESERVE is enabled.\", \"prediction\": \"The fix will involve adding logic to track the line start position and calculate the number of spaces to append to the builder.\", \"experiment_rationale\": \"The source code probe confirmed that the parsing logic is centralized in methods like extractBlockComment. The fix diff confirms that the logic for preserving whitespace was missing and required a new algorithm to track line start positions.\", \"reasoning_summary\": \"The bug is a failure to correctly implement the preservation of whitespace in JSDoc comments. The fix involves adding state tracking (lineStartChar) and a calculation based on the stream position to determine how many spaces to append. This is a modification of the parsing algorithm, not a simple check or initialization error.\", \"evidence_used\": [\"The failing tests show whitespace stripping.\", \"The source code shows the entry point for block comment parsing.\", \"The fix diff shows the addition of line start tracking and space calculation logic.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"The fix is not about adding a missing validation or conditional check, but about implementing the logic to correctly reconstruct the comment string.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

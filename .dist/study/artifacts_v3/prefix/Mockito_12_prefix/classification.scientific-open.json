@@ -1,0 +1,101 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 12,
+  "version_id": "12b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T12:51:57+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The code at line 20 performs an unconditional cast of 'actual' (a Type) to Class, which fails when 'actual' is a ParameterizedTypeImpl.",
+  "hypothesis": "The method getGenericType performs an unsafe cast of a Type object (which can be a ParameterizedTypeImpl) to a Class at line 20, causing a ClassCastException when the field's generic type is nested or complex.",
+  "prediction": "The fix will involve checking if 'actual' is an instance of Class before casting, or handling ParameterizedType by extracting its raw type.",
+  "experiment_rationale": "The source code confirms the unsafe cast at line 20, which directly matches the ClassCastException observed in the stack trace.",
+  "reasoning_summary": "The bug is a failure to correctly handle the Type hierarchy in Java reflection. The code assumes that the first actual type argument of a ParameterizedType is always a Class, which is not true for nested generics. This is an algorithmic error in the implementation of the type-extraction logic.",
+  "evidence_used": [
+    "The source code of GenericMaster shows the cast at line 20.",
+    "The stack trace shows a ClassCastException when casting ParameterizedTypeImpl to Class."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While a check is missing, the primary issue is the incorrect implementation of the type-extraction algorithm, which fails to account for the structure of nested generics."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The code is attempting to cast a Type (specifically a ParameterizedTypeImpl) to a Class, which fails when dealing with generic types. This likely occurs in a utility method that inspects field types.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code will show a direct cast of a Type object to Class, without checking if the Type is an instance of Class.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.util.reflection.GenericMaster"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.util.reflection.GenericMaster\",\n  \"total_lines\": 26,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"      1: package org.mockito.internal.util.reflection;\\n      2: \\n      3: import java.lang.reflect.Field;\\n      4: import java.lang.reflect.ParameterizedType;\\n      5: import java.lang.reflect.Type;\\n      6: \\n      7: @SuppressWarnings(\\\"unchecked\\\")\\n*     8: public class GenericMaster {\\n      9: \\n     10:     /**\\n     11:      * Finds the generic type (parametrized type) of the field. If the field is not generic it returns Object.class. \\n     12:      * \\n     13:      * @param field\\n     14:      * @return\\n     15:      */\\n     16:     public Class getGenericType(Field field) {        \\n*    17:         Type generic = field.getGenericType();\\n*    18:         if (generic != null && generic instanceof ParameterizedType) {\\n*    19:             Type actual = ((ParameterizedType) generic).getActualTypeArguments()[0];\\n*    20:                 return (Class) actual;\\n     21:                 //in case of nested generics we don't go deep\\n     22:         }\\n     23:         \\n*    24:         return Object.class;\\n     25:     }\\n     26: }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1258,
+      "duration_seconds": 1.686
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "return (Class) actual;",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method getGenericType performs an unsafe cast of a Type object (which can be a ParameterizedTypeImpl) to a Class at line 20, causing a ClassCastException when the field's generic type is nested or complex.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve checking if 'actual' is an instance of Class before casting, or handling ParameterizedType by extracting its raw type.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "if (actual instanceof Class) { return (Class) actual; }",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 3.65
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 5.336,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "if (actual instanceof Class) { return (Class) actual; }",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The code at line 20 performs an unconditional cast of 'actual' (a Type) to Class, which fails when 'actual' is a ParameterizedTypeImpl.\", \"hypothesis\": \"The method getGenericType performs an unsafe cast of a Type object (which can be a ParameterizedTypeImpl) to a Class at line 20, causing a ClassCastException when the field's generic type is nested or complex.\", \"prediction\": \"The fix will involve checking if 'actual' is an instance of Class before casting, or handling ParameterizedType by extracting its raw type.\", \"experiment_rationale\": \"The source code confirms the unsafe cast at line 20, which directly matches the ClassCastException observed in the stack trace.\", \"reasoning_summary\": \"The bug is a failure to correctly handle the Type hierarchy in Java reflection. The code assumes that the first actual type argument of a ParameterizedType is always a Class, which is not true for nested generics. This is an algorithmic error in the implementation of the type-extraction logic.\", \"evidence_used\": [\"The source code of GenericMaster shows the cast at line 20.\", \"The stack trace shows a ClassCastException when casting ParameterizedTypeImpl to Class.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While a check is missing, the primary issue is the incorrect implementation of the type-extraction algorithm, which fails to account for the structure of nested generics.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

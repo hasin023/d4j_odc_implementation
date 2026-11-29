@@ -1,0 +1,123 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 33,
+  "version_id": "33b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T14:20:37+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The method 'hasSameMethod' in 'InvocationMatcher' uses 'm1.equals(m2)' to compare methods, which fails for polymorphic calls where different Method objects represent the same method signature. The fix replaces this with a manual comparison of method names and parameter types.",
+  "hypothesis": "The bug is caused by an overly strict equality check between two Method objects in InvocationMatcher.hasSameMethod(). When dealing with inherited generics or polymorphic calls, the Method objects might not be identical (m1.equals(m2) returns false) even if they represent the same method signature, causing Mockito to fail to match the stubbed or verified call.",
+  "prediction": "Replacing the m1.equals(m2) check with a manual comparison of method names and parameter types will resolve the issue.",
+  "experiment_rationale": "The source code confirmed that 'hasSameMethod' uses 'm1.equals(m2)', which is explicitly noted as problematic in the code comments for cases involving generics. This confirms the root cause is an incorrect algorithm for method comparison.",
+  "reasoning_summary": "The bug is a classic case of an incorrect algorithm for comparing method signatures. The existing implementation relied on 'Method.equals()', which is not reliable for polymorphic methods. The fix implements a manual comparison of method names and parameter types, which is a local algorithmic change.",
+  "evidence_used": [
+    "The source code of 'hasSameMethod' shows 'return m1.equals(m2);' at line 99, which is the exact point of failure for polymorphic method matching."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Interface/O-O Messages",
+      "why_not_primary": "The fix does not change the interface or the way objects communicate; it changes the internal logic of how a method is identified as 'the same' during matching."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The bug is caused by an overly strict equality check between two Method objects in InvocationMatcher.matchesMethod(). When dealing with inherited generics or polymorphic calls, the Method objects might not be identical (m1.equals(m2) returns false) even if they represent the same method signature, causing Mockito to fail to match the stubbed or verified call.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "The source code of org.mockito.internal.invocation.InvocationMatcher#matchesMethod will show a simple m1.equals(m2) check that fails to account for method signature equivalence in polymorphic scenarios.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.invocation.InvocationMatcher#matchesMethod"
+      },
+      "observation_number": 1,
+      "observation_summary": "no method 'matchesMethod' in org.mockito.internal.invocation.InvocationMatcher",
+      "observation": "{\n  \"error\": \"no method 'matchesMethod' in org.mockito.internal.invocation.InvocationMatcher\",\n  \"methods\": [\n    \"hasSimilarMethod\",\n    \"InvocationMatcher\",\n    \"matches\",\n    \"hasSameMethod\",\n    \"captureArgumentsFrom\",\n    \"getMethod\",\n    \"getInvocation\",\n    \"getMatchers\",\n    \"toString\",\n    \"safelyArgumentsMatch\",\n    \"getLocation\",\n    \"createFrom\"\n  ]\n}",
+      "observation_truncated": false,
+      "observation_chars": 365,
+      "duration_seconds": 5.209
+    },
+    {
+      "turn": 2,
+      "verdict": "refuted",
+      "evidence_quote": "no method 'matchesMethod' in org.mockito.internal.invocation.InvocationMatcher",
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The method responsible for checking method equality is likely 'hasSameMethod' instead of 'matchesMethod'. The bug is that this method uses a strict equality check (m1.equals(m2)) which fails for polymorphic calls where the same method is represented by different Method objects.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "The source code of org.mockito.internal.invocation.InvocationMatcher#hasSameMethod will show a simple m1.equals(m2) check.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.invocation.InvocationMatcher#hasSameMethod"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.invocation.InvocationMatcher\",\n  \"total_lines\": 129,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"     92:     public boolean hasSameMethod(Invocation candidate) {        \\n     93:         //not using method.equals() for 1 good reason:\\n     94:         //sometimes java generates forwarding methods when generics are in play see JavaGenericsForwardingMethodsTest\\n*    95:         Method m1 = invocation.getMethod();\\n*    96:         Method m2 = candidate.getMethod();\\n     97:         \\n     98:         \\t/* Avoid unnecessary cloning */\\n*    99:         return m1.equals(m2);\\n    100:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 690,
+      "duration_seconds": 260.464
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "99:         return m1.equals(m2);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method hasSameMethod uses a strict equality check (m1.equals(m2)) which is insufficient when dealing with polymorphic calls or inherited generics, as the JVM may generate different Method objects for the same logical method. The fix is to implement a more robust comparison that checks method name and parameter types instead of relying on Method.equals().",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "Replacing the m1.equals(m2) check with a manual comparison of method names and parameter types will resolve the issue.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Replace 'return m1.equals(m2);' with a check that compares method names and parameter types (as shown in the provided diff).",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 3.06
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 268.734,
+  "probe_misses": 1,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Replace 'return m1.equals(m2);' with a check that compares method names and parameter types (as shown in the provided diff).",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The method 'hasSameMethod' in 'InvocationMatcher' uses 'm1.equals(m2)' to compare methods, which fails for polymorphic calls where different Method objects represent the same method signature. The fix replaces this with a manual comparison of method names and parameter types.\", \"hypothesis\": \"The bug is caused by an overly strict equality check between two Method objects in InvocationMatcher.hasSameMethod(). When dealing with inherited generics or polymorphic calls, the Method objects might not be identical (m1.equals(m2) returns false) even if they represent the same method signature, causing Mockito to fail to match the stubbed or verified call.\", \"prediction\": \"Replacing the m1.equals(m2) check with a manual comparison of method names and parameter types will resolve the issue.\", \"experiment_rationale\": \"The source code confirmed that 'hasSameMethod' uses 'm1.equals(m2)', which is explicitly noted as problematic in the code comments for cases involving generics. This confirms the root cause is an incorrect algorithm for method comparison.\", \"reasoning_summary\": \"The bug is a classic case of an incorrect algorithm for comparing method signatures. The existing implementation relied on 'Method.equals()', which is not reliable for polymorphic methods. The fix implements a manual comparison of method names and parameter types, which is a local algorithmic change.\", \"evidence_used\": [\"The source code of 'hasSameMethod' shows 'return m1.equals(m2);' at line 99, which is the exact point of failure for polymorphic method matching.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Interface/O-O Messages\", \"why_not_primary\": \"The fix does not change the interface or the way objects communicate; it changes the internal logic of how a method is identified as 'the same' during matching.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

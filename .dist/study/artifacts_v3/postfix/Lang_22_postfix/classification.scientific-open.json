@@ -1,0 +1,100 @@
+{
+  "project_id": "Lang",
+  "bug_id": 22,
+  "version_id": "22b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T17:34:32+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The method greatestCommonDivisor uses Math.abs() on inputs, which fails for Integer.MIN_VALUE because it remains negative. The existing check 'Math.abs(u) <= 1' is insufficient for this edge case.",
+  "hypothesis": "The greatestCommonDivisor method fails for Integer.MIN_VALUE because Math.abs(Integer.MIN_VALUE) returns Integer.MIN_VALUE (which is negative), causing the check 'Math.abs(u) <= 1' to incorrectly evaluate to false, and subsequent logic to fail or overflow when processing the value.",
+  "prediction": "The fix will introduce a check for zero or Integer.MIN_VALUE before the Math.abs() call, or modify the condition to correctly handle the edge case of Integer.MIN_VALUE.",
+  "experiment_rationale": "The source code confirms that the method relies on Math.abs() and lacks specific handling for Integer.MIN_VALUE, which is a classic boundary condition error in integer arithmetic.",
+  "reasoning_summary": "The bug is caused by an incorrect validation of input values (specifically Integer.MIN_VALUE) in a conditional statement. The fix involves adding a check to handle these edge cases before proceeding with the algorithm.",
+  "evidence_used": [
+    "The source code shows the use of Math.abs(u) <= 1 at line 584, which is the first point of failure for Integer.MIN_VALUE."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "While the algorithm is affected, the root cause is the missing validation of the input range (Integer.MIN_VALUE) before applying the algorithm's logic."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The greatestCommonDivisor method fails to handle Integer.MIN_VALUE correctly because it does not account for the fact that Math.abs(Integer.MIN_VALUE) is still Integer.MIN_VALUE (negative), leading to incorrect GCD calculations or overflows when processing inputs like (Integer.MIN_VALUE, 2).",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for greatestCommonDivisor will show that it relies on Math.abs() or similar operations that do not handle Integer.MIN_VALUE correctly, and the fix will involve adding explicit checks for zero or Integer.MIN_VALUE to avoid these edge cases.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.lang3.math.Fraction#greatestCommonDivisor"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang3.math.Fraction\",\n  \"total_lines\": 958,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    581:     private static int greatestCommonDivisor(int u, int v) {\\n    582:         // From Commons Math:\\n    583:         //if either operand is abs 1, return 1:\\n*   584:         if (Math.abs(u) <= 1 || Math.abs(v) <= 1) {\\n*   585:             return 1;\\n    586:         }\\n    587:         // keep u and v negative, as negative integers range down to\\n    588:         // -2^31, while positive numbers can only be as large as 2^31-1\\n    589:         // (i.e. we can't necessarily negate a negative number without\\n    590:         // overflow)\\n*   591:         if (u>0) { u=-u; } // make u negative\\n*   592:         if (v>0) { v=-v; } // make v negative\\n    593:         // B1. [Find power of 2]\\n*   594:         int k=0;\\n*   595:         while ((u&1)==0 && (v&1)==0 && k<31) { // while u and v are both even...\\n*   596:             u/=2; v/=2; k++; // cast out twos.\\n    597:         }\\n*   598:         if (k==31) {\\n    599:             throw new ArithmeticException(\\\"overflow: gcd is 2^31\\\");\\n    600:         }\\n    601:         // B2. Initialize: u and v have been divided by 2^k and at least\\n    602:         //     one is odd.\\n*   603:         int t = ((u&1)==1) ? v : -(u/2)/*B3*/;\\n    604:         // t negative: u was odd, v may be even (t replaces v)\\n    605:         // t positive: u was even, v is odd (t replaces u)\\n    606:         do {\\n    607:             /* assert u<0 && v<0; */\\n    608:             // B4/B3: cast out twos from t.\\n*   609:             while ((t&1)==0) { // while t is even..\\n*   610:                 t/=2; // cast out twos\\n    611:             }\\n    612:             // B5 [reset max(u,v)]\\n*   613:             if (t>0) {\\n*   614:                 u = -t;\\n    615:             } else {\\n*   616:                 v = t;\\n    617:             }\\n    618: ",
+      "observation_truncated": true,
+      "observation_chars": 2325,
+      "duration_seconds": 2.031
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "if (Math.abs(u) <= 1 || Math.abs(v) <= 1) { return 1; }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The greatestCommonDivisor method fails for Integer.MIN_VALUE because Math.abs(Integer.MIN_VALUE) returns Integer.MIN_VALUE (which is negative), causing the check 'Math.abs(u) <= 1' to incorrectly evaluate to false, and subsequent logic to fail or overflow when processing the value.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The fix will introduce a check for zero or Integer.MIN_VALUE before the Math.abs() call, or modify the condition to correctly handle the edge case of Integer.MIN_VALUE.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Add a check for (u == 0 || v == 0) and handle Integer.MIN_VALUE explicitly, and change the condition 'Math.abs(u) <= 1' to 'Math.abs(u) == 1'.",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 2.954
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 4.985,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Add a check for (u == 0 || v == 0) and handle Integer.MIN_VALUE explicitly, and change the condition 'Math.abs(u) <= 1' to 'Math.abs(u) == 1'.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The method greatestCommonDivisor uses Math.abs() on inputs, which fails for Integer.MIN_VALUE because it remains negative. The existing check 'Math.abs(u) <= 1' is insufficient for this edge case.\", \"hypothesis\": \"The greatestCommonDivisor method fails for Integer.MIN_VALUE because Math.abs(Integer.MIN_VALUE) returns Integer.MIN_VALUE (which is negative), causing the check 'Math.abs(u) <= 1' to incorrectly evaluate to false, and subsequent logic to fail or overflow when processing the value.\", \"prediction\": \"The fix will introduce a check for zero or Integer.MIN_VALUE before the Math.abs() call, or modify the condition to correctly handle the edge case of Integer.MIN_VALUE.\", \"experiment_rationale\": \"The source code confirms that the method relies on Math.abs() and lacks specific handling for Integer.MIN_VALUE, which is a classic boundary condition error in integer arithmetic.\", \"reasoning_summary\": \"The bug is caused by an incorrect validation of input values (specifically Integer.MIN_VALUE) in a conditional statement. The fix involves adding a check to handle these edge cases before proceeding with the algorithm.\", \"evidence_used\": [\"The source code shows the use of Math.abs(u) <= 1 at line 584, which is the first point of failure for Integer.MIN_VALUE.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"While the algorithm is affected, the root cause is the missing validation of the input range (Integer.MIN_VALUE) before applying the algorithm's logic.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

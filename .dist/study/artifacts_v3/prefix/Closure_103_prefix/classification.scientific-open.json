@@ -1,0 +1,129 @@
+{
+  "project_id": "Closure",
+  "bug_id": 103,
+  "version_id": "103b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T16:04:03+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The method 'mayThrowException' in 'ControlFlowAnalysis' uses a switch statement to identify nodes that can throw exceptions. It lacks a case for 'Token.INSTANCEOF', which is a known source of exceptions in JavaScript (e.g., when the right-hand side is not a function).",
+  "hypothesis": "The 'mayThrowException' method fails to account for 'instanceof' expressions, leading to an incomplete control flow graph.",
+  "prediction": "Adding 'Token.INSTANCEOF' to the switch statement will correctly identify the node as potentially throwing, allowing the CFG to include the necessary edge to the catch block.",
+  "experiment_rationale": "The source code inspection confirmed that 'mayThrowException' is the mechanism responsible for identifying nodes that can throw exceptions, and it explicitly lists node types in a switch statement that does not include 'INSTANCEOF'.",
+  "reasoning_summary": "The bug is a classic missing case in a switch-based classification algorithm. The compiler incorrectly flags code as unreachable because it doesn't realize an 'instanceof' operation can throw, thus failing to connect the 'try' block to the 'catch' block in the CFG.",
+  "evidence_used": [
+    "com.google.javascript.jscomp.ControlFlowAnalysis:884-904"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix involves adding a check, the root cause is the algorithm's failure to correctly classify the 'instanceof' node type within the control flow analysis logic, which is a procedural/algorithmic issue."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The ControlFlowAnalysis class fails to correctly identify that an 'instanceof' operator can throw an exception, leading to an incorrect assumption that the code following the 'try' block is unreachable or that the 'catch' block is unreachable.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The ControlFlowAnalysis class will lack the logic to mark 'instanceof' as a potential source of exceptions in the control flow graph, causing the CFG to miss the edge from the 'try' block to the 'catch' block.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.ControlFlowAnalysis"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.ControlFlowAnalysis\",\n  \"total_lines\": 995,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 74,\n      \"end_line\": 77,\n      \"signature\": \"public int compare(\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 141,\n      \"end_line\": 143,\n      \"signature\": \"ControlFlowGraph<Node> getCfg() {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 146,\n      \"end_line\": 186,\n      \"signature\": \"public void process(Node externs, Node root) {\",\n      \"executed_lines\": 21\n    },\n    {\n      \"line\": 192,\n      \"end_line\": 211,\n      \"signature\": \"private void prioritizeFromEntryNode(DiGraphNode<Node, Branch> entry) {\",\n      \"executed_lines\": 14\n    },\n    {\n      \"line\": 214,\n      \"end_line\": 288,\n      \"signature\": \"public boolean shouldTraverse(\",\n      \"executed_lines\": 18\n    },\n    {\n      \"line\": 291,\n      \"end_line\": 351,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 17\n    },\n    {\n      \"line\": 353,\n      \"end_line\": 366,\n      \"signature\": \"private void handleIf(Node node) {\",\n      \"executed_lines\": 9\n    },\n    {\n      \"line\": 368,\n      \"end_line\": 378,\n      \"signature\": \"private void handleWhile(Node node) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 380,\n      \"end_line\": 389,\n      \"signature\": \"private void handleDo(Node node) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 391,\n      \"end_line\": 426,\n      \"signature\": \"private void handleFor(Node forNode) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 428,\n      \"end_line\": 443,\n      \"signature\": \"private void handleSwitch(Node node) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 445,\n      \"end_line\": 465,\n      \"signature\": \"private void handleCase(Node node) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 467,\n      \"end_line\": 470,\n      \"signature\": \"private void handleDef",
+      "observation_truncated": true,
+      "observation_chars": 6336,
+      "duration_seconds": 42.414
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "private static boolean mayThrowException(Node n) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The ControlFlowAnalysis class's mayThrowException method does not account for the fact that the 'instanceof' operator can throw an exception in JavaScript, causing the CFG to incorrectly omit the edge to the catch block.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The mayThrowException method will return false for nodes of type Token.INSTANCEOF, even though they can throw exceptions.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.ControlFlowAnalysis:884-904"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.ControlFlowAnalysis\",\n  \"total_lines\": 995,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    884:   private static boolean mayThrowException(Node n) {\\n*   885:     switch (n.getType()) {\\n    886:       case Token.CALL:\\n    887:       case Token.GETPROP:\\n    888:       case Token.GETELEM:\\n    889:       case Token.THROW:\\n    890:       case Token.NEW:\\n    891:       case Token.ASSIGN:\\n    892:       case Token.INC:\\n    893:       case Token.DEC:\\n*   894:         return true;\\n    895:       case Token.FUNCTION:\\n    896:         return false;\\n    897:     }\\n*   898:     for (Node c = n.getFirstChild(); c != null; c = c.getNext()) {\\n*   899:       if (!ControlFlowGraph.isEnteringNewCfgNode(c) && mayThrowException(c)) {\\n*   900:         return true;\\n    901:       }\\n    902:     }\\n*   903:     return false;\\n    904:   }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 946,
+      "duration_seconds": 4.358
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "switch (n.getType()) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The mayThrowException method in ControlFlowAnalysis is missing a case for Token.INSTANCEOF, which can throw an exception in JavaScript. This causes the control flow analysis to incorrectly assume that an 'instanceof' expression cannot throw, leading to missing edges in the CFG and false 'unreachable code' warnings.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "Adding 'case Token.INSTANCEOF:' to the switch statement in mayThrowException will cause it to return true, correctly identifying that the expression can throw, and thus fixing the failing tests.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Add 'case Token.INSTANCEOF:' to the switch statement in ControlFlowAnalysis.mayThrowException.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 3.835
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 50.607,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Add 'case Token.INSTANCEOF:' to the switch statement in ControlFlowAnalysis.mayThrowException.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The method 'mayThrowException' in 'ControlFlowAnalysis' uses a switch statement to identify nodes that can throw exceptions. It lacks a case for 'Token.INSTANCEOF', which is a known source of exceptions in JavaScript (e.g., when the right-hand side is not a function).\", \"hypothesis\": \"The 'mayThrowException' method fails to account for 'instanceof' expressions, leading to an incomplete control flow graph.\", \"prediction\": \"Adding 'Token.INSTANCEOF' to the switch statement will correctly identify the node as potentially throwing, allowing the CFG to include the necessary edge to the catch block.\", \"experiment_rationale\": \"The source code inspection confirmed that 'mayThrowException' is the mechanism responsible for identifying nodes that can throw exceptions, and it explicitly lists node types in a switch statement that does not include 'INSTANCEOF'.\", \"reasoning_summary\": \"The bug is a classic missing case in a switch-based classification algorithm. The compiler incorrectly flags code as unreachable because it doesn't realize an 'instanceof' operation can throw, thus failing to connect the 'try' block to the 'catch' block in the CFG.\", \"evidence_used\": [\"com.google.javascript.jscomp.ControlFlowAnalysis:884-904\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix involves adding a check, the root cause is the algorithm's failure to correctly classify the 'instanceof' node type within the control flow analysis logic, which is a procedural/algorithmic issue.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

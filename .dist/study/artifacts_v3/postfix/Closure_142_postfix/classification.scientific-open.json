@@ -1,0 +1,129 @@
+{
+  "project_id": "Closure",
+  "bug_id": 142,
+  "version_id": "142b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-29T02:53:56+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The code in CoalesceVariableNames.enterScope contains a comment describing the exact IE bug reported, but the implementation of the workaround (marking parameters as escaped) is missing in the buggy version.",
+  "hypothesis": "The bug is caused by aggressive variable coalescing in functions that act as sort comparators, which triggers an IE-specific runtime error. The fix is to identify these functions (those with 2 parameters) and mark their parameters as escaped, preventing them from being coalesced.",
+  "prediction": "The fix will add a conditional check in enterScope to verify if the function has 2 parameters and, if so, call liveness.markAllParametersEscaped() before liveness.analyze().",
+  "experiment_rationale": "The source code inspection confirmed that the logic for the workaround was missing, despite the comment being present in the buggy code.",
+  "reasoning_summary": "The fix adds a conditional check (a validation of the function's parameter count) to decide whether to apply a specific behavior (marking parameters as escaped). This fits the ODC definition of 'Checking' as it involves missing validation of data (the function signature) in a conditional statement.",
+  "evidence_used": [
+    "The source code of CoalesceVariableNames#enterScope shows the comment describing the fix but lacks the actual conditional check."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "While the fix changes the behavior of the analysis, it does so by adding a conditional check to validate the function signature, which is the primary mechanism of the fix."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The compiler is incorrectly coalescing variables that are used as parameters in a sort function, which triggers an IE-specific bug. The fix in CoalesceVariableNames adds a check to prevent this coalescing when the function appears to be a sort comparator. The second fix in JsDocInfoParser appears to be a separate issue related to how annotations are parsed within license blocks.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The CoalesceVariableNames class will show that it currently merges variables used as parameters in sort comparators, and the fix will introduce a conditional check to prevent this merging.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.CoalesceVariableNames"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.CoalesceVariableNames\",\n  \"total_lines\": 454,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 70,\n      \"end_line\": 72,\n      \"signature\": \"public int compare(Var v1, Var v2) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 86,\n      \"end_line\": 88,\n      \"signature\": \"public void process(Node externs, Node root) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 91,\n      \"end_line\": 120,\n      \"signature\": \"public void enterScope(NodeTraversal t) {\",\n      \"executed_lines\": 13\n    },\n    {\n      \"line\": 123,\n      \"end_line\": 128,\n      \"signature\": \"public void exitScope(NodeTraversal t) {\",\n      \"executed_lines\": 4\n    },\n    {\n      \"line\": 131,\n      \"end_line\": 193,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 15\n    },\n    {\n      \"line\": 195,\n      \"end_line\": 269,\n      \"signature\": \"private UndiGraph<Var, Void> computeVariableNamesInterferenceGraph(\",\n      \"executed_lines\": 40\n    },\n    {\n      \"line\": 281,\n      \"end_line\": 286,\n      \"signature\": \"private void checkRanges(\",\n      \"executed_lines\": 3\n    },\n    {\n      \"line\": 304,\n      \"end_line\": 310,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 335,\n      \"end_line\": 337,\n      \"signature\": \"public static boolean shouldVisit(Node n) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 340,\n      \"end_line\": 343,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 345,\n      \"end_line\": 351,\n      \"signature\": \"void connectIfCrossed(UndiGraph<Var, Void> interferenceGraph) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 358,\n      \"end_line\": 390,\n      \"signature\": \"private void removeVarDeclaration(Node name) {\",\n      \"executed_line",
+      "observation_truncated": true,
+      "observation_chars": 3014,
+      "duration_seconds": 2.197
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "public void enterScope(NodeTraversal t) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The compiler's variable coalescing logic is too aggressive for functions used as sort comparators, causing IE-specific runtime errors. The fix involves identifying these functions and marking their parameters as 'escaped' to prevent them from being coalesced. The CoalesceVariableNames.enterScope method is the correct place to implement this check.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The source code for CoalesceVariableNames#enterScope will show that it lacks a check for sort comparator functions, and the fix will add a conditional check (likely checking the number of parameters) to mark parameters as escaped.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.CoalesceVariableNames:91-120"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.CoalesceVariableNames\",\n  \"total_lines\": 454,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"     91:   public void enterScope(NodeTraversal t) {\\n     92:     // TODO(user): We CAN do this in the global scope, just need to be\\n     93:     // careful when something is exported. Liveness uses bit-vector for live\\n     94:     // sets so I don't see compilation time will be a problem for running this\\n     95:     // pass in the global scope.\\n*    96:     Scope scope = t.getScope();\\n*    97:     if (scope.isGlobal()) {\\n*    98:       return;\\n     99:     }\\n*   100:     ControlFlowGraph<Node> cfg = t.getControlFlowGraph();\\n    101: \\n*   102:     LiveVariablesAnalysis liveness =\\n    103:         new LiveVariablesAnalysis(cfg, scope, compiler);\\n    104:     // If the function has exactly 2 params, mark them as escaped. This is\\n    105:     // a work-around for an IE bug where it throws an exception if you\\n    106:     // write to the parameters of the callback in a sort(). See:\\n    107:     // http://code.google.com/p/closure-compiler/issues/detail?id=58\\n*   108:     liveness.analyze();\\n    109: \\n*   110:     UndiGraph<Var, Void> interferenceGraph =\\n*   111:         computeVariableNamesInterferenceGraph(\\n*   112:             t, cfg, liveness.getEscapedLocals());\\n    113: \\n*   114:     GraphColoring<Var, Void> coloring =\\n    115:         new GreedyGraphColoring<Var, Void>(interferenceGraph,\\n    116:             coloringTieBreaker);\\n    117: \\n*   118:     coloring.color();\\n*   119:     colorings.push(coloring);\\n*   120:   }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1666,
+      "duration_seconds": 2.323
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "    // If the function has exactly 2 params, mark them as escaped. This is\n    // a work-around for an IE bug where it throws an exception if you\n    // write to the parameters of the callback in a sort(). See:\n    // http://code.google.com/p/closure-compiler/issues/detail?id=58",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The bug is caused by aggressive variable coalescing in functions that act as sort comparators, which triggers an IE-specific runtime error. The fix is to identify these functions (those with 2 parameters) and mark their parameters as escaped, preventing them from being coalesced. The code currently lacks this check, which the fix will implement.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The fix will add a conditional check in enterScope to verify if the function has 2 parameters and, if so, call liveness.markAllParametersEscaped() before liveness.analyze().",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "if (scope.getRootNode().getFirstChild().getNext().getChildCount() == 2) { liveness.markAllParametersEscaped(); }",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 3.43
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 7.951,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "if (scope.getRootNode().getFirstChild().getNext().getChildCount() == 2) { liveness.markAllParametersEscaped(); }",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The code in CoalesceVariableNames.enterScope contains a comment describing the exact IE bug reported, but the implementation of the workaround (marking parameters as escaped) is missing in the buggy version.\", \"hypothesis\": \"The bug is caused by aggressive variable coalescing in functions that act as sort comparators, which triggers an IE-specific runtime error. The fix is to identify these functions (those with 2 parameters) and mark their parameters as escaped, preventing them from being coalesced.\", \"prediction\": \"The fix will add a conditional check in enterScope to verify if the function has 2 parameters and, if so, call liveness.markAllParametersEscaped() before liveness.analyze().\", \"experiment_rationale\": \"The source code inspection confirmed that the logic for the workaround was missing, despite the comment being present in the buggy code.\", \"reasoning_summary\": \"The fix adds a conditional check (a validation of the function's parameter count) to decide whether to apply a specific behavior (marking parameters as escaped). This fits the ODC definition of 'Checking' as it involves missing validation of data (the function signature) in a conditional statement.\", \"evidence_used\": [\"The source code of CoalesceVariableNames#enterScope shows the comment describing the fix but lacks the actual conditional check.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"While the fix changes the behavior of the analysis, it does so by adding a conditional check to validate the function signature, which is the primary mechanism of the fix.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

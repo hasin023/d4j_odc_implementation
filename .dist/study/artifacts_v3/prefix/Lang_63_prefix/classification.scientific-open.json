@@ -1,0 +1,100 @@
+{
+  "project_id": "Lang",
+  "bug_id": 63,
+  "version_id": "63b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T21:07:33+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The method reduceAndCorrect performs a direct modification of the 'end' calendar using 'end.add(field, -1 * difference)' and then attempts to correct it. This logic is flawed for calendar fields like MONTH where subtraction can trigger year changes that are not correctly reversed by the subsequent 'end.add(field, newdiff)' call.",
+  "hypothesis": "The method reduceAndCorrect incorrectly assumes that subtracting the difference from the 'end' calendar will always result in a value that can be corrected by a simple addition if it falls below the 'start' value. When 'field' is Calendar.MONTH, the subtraction can cause the year to change, and the subsequent logic does not account for the fact that the calendar state has been modified in a way that simple addition of the difference cannot reverse correctly, leading to the observed negative result.",
+  "prediction": "The fix will involve changing how the calendar is adjusted or how the difference is calculated, likely by avoiding the direct modification of the 'end' calendar or by handling the month/year rollover explicitly, which is an algorithmic change.",
+  "experiment_rationale": "The source code revealed the exact logic used to adjust the calendar. The logic is a procedural implementation of a correction algorithm that fails to account for calendar field behavior (specifically month/year interaction).",
+  "reasoning_summary": "The bug is in the implementation of the 'reduceAndCorrect' algorithm. It attempts to adjust a calendar field by subtracting a value and then conditionally adding a correction. This approach is fundamentally flawed for calendar arithmetic because it modifies the calendar state in a way that is not easily reversible by simple addition, especially when crossing month/year boundaries. This is a classic algorithmic error in handling stateful data structures.",
+  "evidence_used": [
+    "The source code of reduceAndCorrect shows the flawed procedural logic."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "The error is not in the validation of parameters, but in the core logic of the adjustment algorithm itself."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The method reduceAndCorrect in DurationFormatUtils is intended to adjust the end calendar by subtracting the difference, but the logic in lines 433-439 fails to correctly handle cases where the subtraction results in a negative value or an incorrect calendar state, leading to the observed output of -2 instead of 09.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The method reduceAndCorrect will show that the subtraction logic at line 433 is flawed because it does not account for the calendar's internal state correctly when the difference is large or when the field being adjusted wraps around.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.lang.time.DurationFormatUtils#reduceAndCorrect"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang.time.DurationFormatUtils\",\n  \"total_lines\": 635,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    432:     static int reduceAndCorrect(Calendar start, Calendar end, int field, int difference) {\\n*   433:         end.add( field, -1 * difference );\\n*   434:         int endValue = end.get(field);\\n*   435:         int startValue = start.get(field);\\n*   436:         if (endValue < startValue) {\\n*   437:             int newdiff = startValue - endValue;\\n*   438:             end.add( field, newdiff );\\n*   439:             return newdiff;\\n    440:         } else {\\n*   441:             return 0;\\n    442:         }\\n    443:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 731,
+      "duration_seconds": 3.034
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "end.add( field, -1 * difference );",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method reduceAndCorrect incorrectly assumes that subtracting the difference from the 'end' calendar will always result in a value that can be corrected by a simple addition if it falls below the 'start' value. When 'field' is Calendar.MONTH, the subtraction can cause the year to change, and the subsequent logic does not account for the fact that the calendar state has been modified in a way that simple addition of the difference cannot reverse correctly, leading to the observed negative result.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve changing how the calendar is adjusted or how the difference is calculated, likely by avoiding the direct modification of the 'end' calendar or by handling the month/year rollover explicitly, which is an algorithmic change.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify reduceAndCorrect to calculate the difference without prematurely modifying the 'end' calendar, or adjust the logic to correctly handle the month/year rollover when calculating the difference.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 4.939
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 7.973,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify reduceAndCorrect to calculate the difference without prematurely modifying the 'end' calendar, or adjust the logic to correctly handle the month/year rollover when calculating the difference.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The method reduceAndCorrect performs a direct modification of the 'end' calendar using 'end.add(field, -1 * difference)' and then attempts to correct it. This logic is flawed for calendar fields like MONTH where subtraction can trigger year changes that are not correctly reversed by the subsequent 'end.add(field, newdiff)' call.\", \"hypothesis\": \"The method reduceAndCorrect incorrectly assumes that subtracting the difference from the 'end' calendar will always result in a value that can be corrected by a simple addition if it falls below the 'start' value. When 'field' is Calendar.MONTH, the subtraction can cause the year to change, and the subsequent logic does not account for the fact that the calendar state has been modified in a way that simple addition of the difference cannot reverse correctly, leading to the observed negative result.\", \"prediction\": \"The fix will involve changing how the calendar is adjusted or how the difference is calculated, likely by avoiding the direct modification of the 'end' calendar or by handling the month/year rollover explicitly, which is an algorithmic change.\", \"experiment_rationale\": \"The source code revealed the exact logic used to adjust the calendar. The logic is a procedural implementation of a correction algorithm that fails to account for calendar field behavior (specifically month/year interaction).\", \"reasoning_summary\": \"The bug is in the implementation of the 'reduceAndCorrect' algorithm. It attempts to adjust a calendar field by subtracting a value and then conditionally adding a correction. This approach is fundamentally flawed for calendar arithmetic because it modifies the calendar state in a way that is not easily reversible by simple addition, especially when crossing month/year boundaries. This is a classic algorithmic error in handling stateful data structures.\", \"evidence_used\": [\"The source code of reduceAndCorrect shows the flawed procedural logic.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"The error is not in the validation of parameters, but in the core logic of the adjustment algorithm itself.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

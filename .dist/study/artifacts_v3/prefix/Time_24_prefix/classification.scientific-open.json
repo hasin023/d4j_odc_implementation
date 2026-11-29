@@ -1,0 +1,159 @@
+{
+  "project_id": "Time",
+  "bug_id": 24,
+  "version_id": "24b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T10:01:51+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The computeMillis method in DateTimeParserBucket contains a heuristic to set a default year when parsing dates. This heuristic only considers fields with durations between months and days. When parsing patterns like 'xxxx-MM-ww' (weekyear-month-week), the first field is not within that range, so the default year is not applied, leading to incorrect date calculations.",
+  "hypothesis": "The logic in computeMillis that attempts to set a default year when parsing month/day fields is too restrictive. It only triggers if the first field is between months and days in duration, failing to account for other field combinations like week-of-year, which causes the parser to use an incorrect year when parsing dates that involve weeks.",
+  "prediction": "The condition at line 344 is too narrow. If I modify the condition to include week-based fields (e.g., by checking if the first field is a week-based field), the tests will pass.",
+  "experiment_rationale": "The code at lines 341-347 explicitly handles the default year injection. The failure to parse correctly when weeks are involved is directly linked to this logic not triggering for week-based fields.",
+  "reasoning_summary": "The bug is an algorithmic flaw in the heuristic used to determine when to inject a default year during date parsing. The current implementation only checks for month/day fields, ignoring week-based fields, which causes the parser to fail for patterns involving weeks.",
+  "evidence_used": [
+    "Observation #3"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "The issue is not a missing validation check, but an incorrect implementation of the parsing algorithm's heuristic for default value injection."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The date parsing logic for patterns involving both 'week' and 'month' (e.g., 'xxxx-MM-ww') is incorrectly calculating the date because it fails to properly account for the interaction between the week-of-year and the month-of-year, leading to an off-by-one-year or similar offset error.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The parsing logic in the formatter or the underlying chronology will show an incorrect calculation of the date when both week and month fields are present, likely due to an incorrect sequence of field updates or an incorrect assumption about the relationship between week-of-year and month-of-year.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "list_evidence",
+        "argument": null
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "bug_report_available",
+        "executed_production_classes",
+        "failing_tests",
+        "production_snippet_classes",
+        "source_probe_available",
+        "test_snippet_classes"
+      ],
+      "observation": "{\n  \"failing_tests\": [\n    \"org.joda.time.format.TestDateTimeFormatter::testParseLocalDate_weekyear_month_week_2010\",\n    \"org.joda.time.format.TestDateTimeFormatter::testParseLocalDate_weekyear_month_week_2011\",\n    \"org.joda.time.format.TestDateTimeFormatter::testParseLocalDate_weekyear_month_week_2012\",\n    \"org.joda.time.format.TestDateTimeFormatter::testParseLocalDate_year_month_week_2010\",\n    \"org.joda.time.format.TestDateTimeFormatter::testParseLocalDate_year_month_week_2011\",\n    \"org.joda.time.format.TestDateTimeFormatter::testParseLocalDate_year_month_week_2012\",\n    \"org.joda.time.format.TestDateTimeFormatter::testParseLocalDate_year_month_week_2016\"\n  ],\n  \"production_snippet_classes\": [\n    \"org.joda.time.Chronology\",\n    \"org.joda.time.DateTimeField\",\n    \"org.joda.time.ReadWritableDateTime\",\n    \"org.joda.time.ReadWritableInstant\",\n    \"org.joda.time.ReadWritableInterval\",\n    \"org.joda.time.ReadWritablePeriod\",\n    \"org.joda.time.format.TestDateTimeFormatter\"\n  ],\n  \"test_snippet_classes\": [],\n  \"executed_production_classes\": [\n    {\n      \"class_name\": \"org.joda.time.chrono.BasicChronology\",\n      \"executed_lines\": 163\n    },\n    {\n      \"class_name\": \"org.joda.time.chrono.GJChronology\",\n      \"executed_lines\": 107\n    },\n    {\n      \"class_name\": \"org.joda.time.DateTimeZone\",\n      \"executed_lines\": 103\n    },\n    {\n      \"class_name\": \"org.joda.time.chrono.AssembledChronology\",\n      \"executed_lines\": 95\n    },\n    {\n      \"class_name\": \"org.joda.time.format.ISODateTimeFormat\",\n      \"executed_lines\": 77\n    },\n    {\n      \"class_name\": \"org.joda.time.format.DateTimeFormat\",\n      \"executed_lines\": 73\n    },\n    {\n      \"class_name\": \"org.joda.time.DateTimeFieldType\",\n      \"executed_lines\": 72\n    },\n    {\n      \"class_name\": \"org.joda.time.format.DateTimeFormatterBuilder\",\n      \"executed_lines\": 65\n    },\n    {\n      \"class_name\": \"org.joda.time.chrono.ZonedChronology\",\n      \"executed_lines\": 62\n    },\n    {\n      \"class_name\": \"org.joda.time",
+      "observation_truncated": true,
+      "observation_chars": 5195,
+      "duration_seconds": 2.74
+    },
+    {
+      "turn": 2,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The parsing logic in DateTimeParserBucket is failing to correctly resolve the date when both month and week fields are provided, likely because the order of field application or the calculation of the date from these fields is flawed, causing an incorrect year or week-of-year to be used.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "Examining the source code of org.joda.time.format.DateTimeParserBucket will reveal an incorrect implementation of the computeMillis method or the way fields are stored and applied during parsing, specifically when both month and week are present.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.joda.time.format.DateTimeParserBucket"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.joda.time.format.DateTimeParserBucket\",\n  \"total_lines\": 505,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 86,\n      \"end_line\": 88,\n      \"signature\": \"public DateTimeParserBucket(long instantLocal, Chronology chrono, Locale locale) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 102,\n      \"end_line\": 104,\n      \"signature\": \"public DateTimeParserBucket(long instantLocal, Chronology chrono, Locale locale, Integer pivotYear) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 116,\n      \"end_line\": 126,\n      \"signature\": \"public DateTimeParserBucket(long instantLocal, Chronology chrono,\",\n      \"executed_lines\": 9\n    },\n    {\n      \"line\": 132,\n      \"end_line\": 134,\n      \"signature\": \"public Chronology getChronology() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 142,\n      \"end_line\": 144,\n      \"signature\": \"public Locale getLocale() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 151,\n      \"end_line\": 153,\n      \"signature\": \"public DateTimeZone getZone() {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 161,\n      \"end_line\": 165,\n      \"signature\": \"public void setZone(DateTimeZone zone) {\",\n      \"executed_lines\": 4\n    },\n    {\n      \"line\": 172,\n      \"end_line\": 174,\n      \"signature\": \"public int getOffset() {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 180,\n      \"end_line\": 184,\n      \"signature\": \"public void setOffset(int offset) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 199,\n      \"end_line\": 201,\n      \"signature\": \"public Integer getPivotYear() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 212,\n      \"end_line\": 214,\n      \"signature\": \"public void setPivotYear(Integer pivotYear) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 223,\n      \"end_line\": 225,\n      \"signature\": \"public void saveField(DateTimeField field, int value) {\",\n      \"executed_lines\": 0\n    },\n   ",
+      "observation_truncated": true,
+      "observation_chars": 4095,
+      "duration_seconds": 1.865
+    },
+    {
+      "turn": 3,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The computeMillis(boolean, String) method in DateTimeParserBucket is responsible for resolving the parsed fields into a timestamp. The failure to correctly parse dates with both week and month suggests that the sorting or application order of these fields is incorrect, leading to an invalid date calculation.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The implementation of computeMillis(boolean, String) will show that the fields are sorted and applied in a way that does not correctly handle the dependency between week-of-year and month-of-year, or that the sorting logic itself is flawed for these specific field types.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.joda.time.format.DateTimeParserBucket:331-378"
+      },
+      "observation_number": 3,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.joda.time.format.DateTimeParserBucket\",\n  \"total_lines\": 505,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    331:     public long computeMillis(boolean resetFields, String text) {\\n*   332:         SavedField[] savedFields = iSavedFields;\\n*   333:         int count = iSavedFieldsCount;\\n*   334:         if (iSavedFieldsShared) {\\n    335:             iSavedFields = savedFields = (SavedField[])iSavedFields.clone();\\n    336:             iSavedFieldsShared = false;\\n    337:         }\\n*   338:         sort(savedFields, count);\\n*   339:         if (count > 0) {\\n    340:             // alter base year for parsing if first field is month or day\\n*   341:             DurationField months = DurationFieldType.months().getField(iChrono);\\n*   342:             DurationField days = DurationFieldType.days().getField(iChrono);\\n*   343:             DurationField first = savedFields[0].iField.getDurationField();\\n*   344:             if (compareReverse(first, months) >= 0 && compareReverse(first, days) <= 0) {\\n    345:                 saveField(DateTimeFieldType.year(), iDefaultYear);\\n    346:                 return computeMillis(resetFields, text);\\n    347:             }\\n    348:         }\\n    349: \\n*   350:         long millis = iMillis;\\n    351:         try {\\n*   352:             for (int i = 0; i < count; i++) {\\n*   353:                 millis = savedFields[i].set(millis, resetFields);\\n    354:             }\\n    355:         } catch (IllegalFieldValueException e) {\\n    356:             if (text != null) {\\n    357:                 e.prependMessage(\\\"Cannot parse \\\\\\\"\\\" + text + '\\\"');\\n    358:             }\\n    359:             throw e;\\n*   360:         }\\n    361:         \\n*   362:         if (iZone == null) {\\n*   363:             millis -= iOffset;\\n    364:         } else {\\n    365:             int offset = iZone.getOffsetFromLocal(millis);\\n    366:             millis -= offset",
+      "observation_truncated": true,
+      "observation_chars": 2562,
+      "duration_seconds": 1.678
+    },
+    {
+      "turn": 4,
+      "verdict": "supported",
+      "evidence_quote": "if (compareReverse(first, months) >= 0 && compareReverse(first, days) <= 0) { saveField(DateTimeFieldType.year(), iDefaultYear); return computeMillis(resetFields, text); }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The logic in computeMillis that attempts to set a default year when parsing month/day fields is too restrictive. It only triggers if the first field is between months and days in duration, failing to account for other field combinations like week-of-year, which causes the parser to use an incorrect year when parsing dates that involve weeks.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The condition at line 344 is too narrow. If I modify the condition to include week-based fields (e.g., by checking if the first field is a week-based field), the tests will pass.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify the condition at line 344 to include week-based fields in the check, ensuring the default year is applied correctly when parsing patterns that include week-of-year.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 3,
+      "gate_failure": null,
+      "duration_seconds": 4.281
+    }
+  ],
+  "llm_calls_used": 4,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 10.564,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify the condition at line 344 to include week-based fields in the check, ensuring the default year is applied correctly when parsing patterns that include week-of-year.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The computeMillis method in DateTimeParserBucket contains a heuristic to set a default year when parsing dates. This heuristic only considers fields with durations between months and days. When parsing patterns like 'xxxx-MM-ww' (weekyear-month-week), the first field is not within that range, so the default year is not applied, leading to incorrect date calculations.\", \"hypothesis\": \"The logic in computeMillis that attempts to set a default year when parsing month/day fields is too restrictive. It only triggers if the first field is between months and days in duration, failing to account for other field combinations like week-of-year, which causes the parser to use an incorrect year when parsing dates that involve weeks.\", \"prediction\": \"The condition at line 344 is too narrow. If I modify the condition to include week-based fields (e.g., by checking if the first field is a week-based field), the tests will pass.\", \"experiment_rationale\": \"The code at lines 341-347 explicitly handles the default year injection. The failure to parse correctly when weeks are involved is directly linked to this logic not triggering for week-based fields.\", \"reasoning_summary\": \"The bug is an algorithmic flaw in the heuristic used to determine when to inject a default year during date parsing. The current implementation only checks for month/day fields, ignoring week-based fields, which causes the parser to fail for patterns involving weeks.\", \"evidence_used\": [\"Observation #3\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"The issue is not a missing validation check, but an incorrect implementation of the parsing algorithm's heuristic for default value injection.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

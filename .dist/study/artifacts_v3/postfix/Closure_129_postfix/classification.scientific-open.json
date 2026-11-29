@@ -1,0 +1,129 @@
+{
+  "project_id": "Closure",
+  "bug_id": 129,
+  "version_id": "129b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-29T01:27:02+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The annotateCalls method in PrepareAst incorrectly identifies calls wrapped in CAST nodes as 'free calls' because it does not unwrap the CAST node before checking if the call is a method call (using NodeUtil.isGet).",
+  "hypothesis": "The annotateCalls method fails to account for CAST nodes when determining if a call is a 'free call'. When a function call is wrapped in a CAST node, NodeUtil.isGet(first) returns false (because the first child is a CAST, not a GETPROP/GETELEM), causing the compiler to incorrectly mark the call as a FREE_CALL and subsequently wrap it in a (0, ...) comma operator to preserve the 'this' context.",
+  "prediction": "Adding a loop to unwrap CAST nodes before the NodeUtil.isGet(first) check will correctly identify the call as a method call (if it is one) and prevent the incorrect FREE_CALL marking.",
+  "experiment_rationale": "The source code of annotateCalls confirms that it checks the first child of a call node without unwrapping CAST nodes, which directly leads to the observed behavior of incorrectly flagging method calls as free calls.",
+  "reasoning_summary": "The bug is a logic error in the procedure that determines whether a function call is a 'free call'. The fix involves implementing a simple loop to traverse through CAST nodes to reach the actual expression being called, which is a classic Algorithm/Method fix.",
+  "evidence_used": [
+    "The source code of annotateCalls shows it does not unwrap CAST nodes before calling NodeUtil.isGet(first)."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix involves adding a check (a loop condition), the core issue is the incorrect implementation of the algorithm that determines the 'free call' status of a node, not a missing validation of input data."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The compiler incorrectly treats a CAST node as a valid expression in a function call, leading to the insertion of a (0, ...) comma operator wrapper (which is used to preserve 'this' context for free calls). The fix in PrepareAst should skip over CAST nodes when determining if a call is a 'free call' (i.e., not a method call).",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code of PrepareAst will show that the logic determining whether to set the FREE_CALL property on a CALL node does not account for CAST nodes, causing it to incorrectly identify a method call as a free call.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.PrepareAst"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.PrepareAst\",\n  \"total_lines\": 217,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 48,\n      \"end_line\": 52,\n      \"signature\": \"private void reportChange() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 55,\n      \"end_line\": 72,\n      \"signature\": \"public void process(Node externs, Node root) {\",\n      \"executed_lines\": 5\n    },\n    {\n      \"line\": 77,\n      \"end_line\": 88,\n      \"signature\": \"private void normalizeNodeTypes(Node n) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 93,\n      \"end_line\": 112,\n      \"signature\": \"private void normalizeBlocks(Node n) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 125,\n      \"end_line\": 130,\n      \"signature\": \"public boolean shouldTraverse(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 133,\n      \"end_line\": 143,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 145,\n      \"end_line\": 152,\n      \"signature\": \"private void normalizeObjectLiteralAnnotations(Node objlit) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 158,\n      \"end_line\": 177,\n      \"signature\": \"private void annotateCalls(Node n) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 182,\n      \"end_line\": 191,\n      \"signature\": \"private void annotateDispatchers(Node n, Node parent) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 208,\n      \"end_line\": 215,\n      \"signature\": \"private void normalizeObjectLiteralKeyAnnotations(\",\n      \"executed_lines\": 0\n    }\n  ],\n  \"hint\": \"file is 217 lines; request 'Class#methodName' or 'Class:START-END' (max 150 lines)\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1793,
+      "duration_seconds": 11.343
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "private void annotateCalls(Node n) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The compiler incorrectly treats a CAST node as a valid expression in a function call, leading to the insertion of a (0, ...) comma operator wrapper. The fix in PrepareAst should skip over CAST nodes when determining if a call is a 'free call' (i.e., not a method call) within the annotateCalls method.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The annotateCalls method will show that it checks if the first child of a CALL node is a GETPROP or GETELEM to determine if it's a method call, but it fails to unwrap CAST nodes before this check.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.PrepareAst#annotateCalls"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.PrepareAst\",\n  \"total_lines\": 217,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    158:     private void annotateCalls(Node n) {\\n    159:       Preconditions.checkState(n.isCall());\\n    160: \\n    161:       // Keep track of of the \\\"this\\\" context of a call.  A call without an\\n    162:       // explicit \\\"this\\\" is a free call.\\n    163:       Node first = n.getFirstChild();\\n    164: \\n    165:       // ignore cast nodes.\\n    166: \\n    167:       if (!NodeUtil.isGet(first)) {\\n    168:         n.putBooleanProp(Node.FREE_CALL, true);\\n    169:       }\\n    170: \\n    171:       // Keep track of the context in which eval is called. It is important\\n    172:       // to distinguish between \\\"(0, eval)()\\\" and \\\"eval()\\\".\\n    173:       if (first.isName() &&\\n    174:           \\\"eval\\\".equals(first.getString())) {\\n    175:         first.putBooleanProp(Node.DIRECT_EVAL, true);\\n    176:       }\\n    177:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1029,
+      "duration_seconds": 4.568
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "if (!NodeUtil.isGet(first)) {\n        n.putBooleanProp(Node.FREE_CALL, true);\n      }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The annotateCalls method fails to account for CAST nodes when determining if a call is a 'free call'. When a function call is wrapped in a CAST node, NodeUtil.isGet(first) returns false (because the first child is a CAST, not a GETPROP/GETELEM), causing the compiler to incorrectly mark the call as a FREE_CALL and subsequently wrap it in a (0, ...) comma operator to preserve the 'this' context.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "Adding a loop to unwrap CAST nodes before the NodeUtil.isGet(first) check will correctly identify the call as a method call (if it is one) and prevent the incorrect FREE_CALL marking.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Add a while loop to skip CAST nodes: while (first.isCast()) { first = first.getFirstChild(); }",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 272.127
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 288.039,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Add a while loop to skip CAST nodes: while (first.isCast()) { first = first.getFirstChild(); }",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The annotateCalls method in PrepareAst incorrectly identifies calls wrapped in CAST nodes as 'free calls' because it does not unwrap the CAST node before checking if the call is a method call (using NodeUtil.isGet).\", \"hypothesis\": \"The annotateCalls method fails to account for CAST nodes when determining if a call is a 'free call'. When a function call is wrapped in a CAST node, NodeUtil.isGet(first) returns false (because the first child is a CAST, not a GETPROP/GETELEM), causing the compiler to incorrectly mark the call as a FREE_CALL and subsequently wrap it in a (0, ...) comma operator to preserve the 'this' context.\", \"prediction\": \"Adding a loop to unwrap CAST nodes before the NodeUtil.isGet(first) check will correctly identify the call as a method call (if it is one) and prevent the incorrect FREE_CALL marking.\", \"experiment_rationale\": \"The source code of annotateCalls confirms that it checks the first child of a call node without unwrapping CAST nodes, which directly leads to the observed behavior of incorrectly flagging method calls as free calls.\", \"reasoning_summary\": \"The bug is a logic error in the procedure that determines whether a function call is a 'free call'. The fix involves implementing a simple loop to traverse through CAST nodes to reach the actual expression being called, which is a classic Algorithm/Method fix.\", \"evidence_used\": [\"The source code of annotateCalls shows it does not unwrap CAST nodes before calling NodeUtil.isGet(first).\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix involves adding a check (a loop condition), the core issue is the incorrect implementation of the algorithm that determines the 'free call' status of a node, not a missing validation of input data.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

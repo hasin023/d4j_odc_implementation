@@ -1,0 +1,128 @@
+{
+  "project_id": "Math",
+  "bug_id": 31,
+  "version_id": "31b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T00:24:39+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The continued fraction evaluation algorithm (modified Lentz) throws a ConvergenceException when it encounters NaN or Infinity. The code at line 169 performs a division by q2 without checking if q2 is zero, which leads to NaN when q2 is zero and cN is also zero, or when the scaling logic fails to produce finite values.",
+  "hypothesis": "The algorithm is numerically unstable for certain inputs because it lacks a guard against division by zero or near-zero values for the denominator q2 in the modified Lentz algorithm.",
+  "prediction": "The fix will introduce a guard for q2 to ensure it is not zero before division.",
+  "experiment_rationale": "The source code analysis of the evaluate method clearly shows the division at line 169 without any prior check for q2, which is the standard point of failure for this algorithm when it encounters zero denominators.",
+  "reasoning_summary": "The bug is a classic numerical stability issue in an iterative algorithm. The fix requires modifying the algorithm's internal logic (the update step) to handle zero denominators, which fits the Algorithm/Method definition perfectly.",
+  "evidence_used": [
+    "Observation #2: The code at line 169 performs 'cN / q2 / cPrev' without checking if q2 is zero."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix involves adding a check, the check is an integral part of the algorithm's correctness (the modified Lentz algorithm requires handling zero denominators), not just a parameter validation."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The ContinuedFraction evaluation is failing to converge for large inputs because the algorithm is numerically unstable, leading to NaN or Infinity results. The fix likely involves improving the numerical stability of the continued fraction calculation or adding a more robust convergence check.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code of ContinuedFraction.evaluate will show that the convergence check is too simplistic or that the intermediate values (like hN) are prone to overflow/underflow, and the fix will involve modifying the algorithm to handle these cases more gracefully.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math3.util.ContinuedFraction#evaluate"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math3.util.ContinuedFraction\",\n  \"total_lines\": 201,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"     72:     public double evaluate(double x) {\\n     73:         return evaluate(x, DEFAULT_EPSILON, Integer.MAX_VALUE);\\n     74:     }\\n\\n     83:     public double evaluate(double x, double epsilon) {\\n     84:         return evaluate(x, epsilon, Integer.MAX_VALUE);\\n     85:     }\\n\\n     94:     public double evaluate(double x, int maxIterations) {\\n     95:         return evaluate(x, DEFAULT_EPSILON, maxIterations);\\n     96:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 630,
+      "duration_seconds": 2.185
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "public double evaluate(double x, double epsilon, int maxIterations) {",
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The ContinuedFraction.evaluate method is failing because the iterative algorithm for calculating the continued fraction is not robust enough for large inputs, leading to divergence (NaN/Infinity). The fix requires modifying the algorithm's implementation to handle these cases, likely by adjusting the iteration logic or the convergence criteria.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The full source code of evaluate will reveal a loop that does not correctly handle the case where the continued fraction terms become very large or very small, and the fix will involve changing the loop structure or the update logic for the fraction's components.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math3.util.ContinuedFraction:97-190"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math3.util.ContinuedFraction\",\n  \"total_lines\": 201,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"     97: \\n     98:     /**\\n     99:      * <p>\\n    100:      * Evaluates the continued fraction at the value x.\\n    101:      * </p>\\n    102:      *\\n    103:      * <p>\\n    104:      * The implementation of this method is based on the modified Lentz algorithm as described\\n    105:      * on page 18 ff. in:\\n    106:      * <ul>\\n    107:      * <li>\\n    108:      *   I. J. Thompson,  A. R. Barnett. \\\"Coulomb and Bessel Functions of Complex Arguments and Order.\\\"\\n    109:      *   <a target=\\\"_blank\\\" href=\\\"http://www.fresco.org.uk/papers/Thompson-JCP64p490.pdf\\\">\\n    110:      *   http://www.fresco.org.uk/papers/Thompson-JCP64p490.pdf</a>\\n    111:      * </li>\\n    112:      * </ul>\\n    113:      * Note: the implementation uses the terms a<sub>i</sub> and b<sub>i</sub> as defined in\\n    114:      * <a href=\\\"http://mathworld.wolfram.com/ContinuedFraction.html\\\">Continued Fraction / MathWorld</a>.\\n    115:      * </p>\\n    116:      *\\n    117:      * @param x the evaluation point.\\n    118:      * @param epsilon maximum error allowed.\\n    119:      * @param maxIterations maximum number of convergents\\n    120:      * @return the value of the continued fraction evaluated at x.\\n    121:      * @throws ConvergenceException if the algorithm fails to converge.\\n    122:      */\\n    123:     public double evaluate(double x, double epsilon, int maxIterations) {\\n*   124:         final double small = 1e-50;\\n*   125:         double hPrev = getA(0, x);\\n    126: \\n    127:         // use the value of small as epsilon criteria for zero checks\\n*   128:         if (Precision.equals(hPrev, 0.0, small)) {\\n    129:             hPrev = small;\\n    130:         }\\n    131: \\n*   132:         int n = 1;\\n*   133:         double dPrev = 0.0;\\n*   134:         double p0 = 1.0;\\n*   1",
+      "observation_truncated": true,
+      "observation_chars": 4736,
+      "duration_seconds": 2.339
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "if (Double.isNaN(hN)) { throw new ConvergenceException(LocalizedFormats.CONTINUED_FRACTION_NAN_DIVERGENCE, x); }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The continued fraction evaluation algorithm is failing because the intermediate values (cN, q2) can become zero or extremely small, leading to division by zero or NaN when calculating deltaN = cN / q2 / cPrev. The current implementation does not handle the case where q2 is zero or near-zero, which is a common issue in the modified Lentz algorithm when not properly guarded.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve adding a check for q2 being zero or near-zero before the division, and potentially replacing it with a small value (similar to how hPrev is handled at line 128) to prevent the divergence to NaN.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "In ContinuedFraction.evaluate, add a check for q2 being zero or near-zero before the division at line 169, and replace it with a small value (e.g., 1e-50) if it is, to avoid division by zero and subsequent NaN results.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 3.313
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 7.837,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "In ContinuedFraction.evaluate, add a check for q2 being zero or near-zero before the division at line 169, and replace it with a small value (e.g., 1e-50) if it is, to avoid division by zero and subsequent NaN results.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The continued fraction evaluation algorithm (modified Lentz) throws a ConvergenceException when it encounters NaN or Infinity. The code at line 169 performs a division by q2 without checking if q2 is zero, which leads to NaN when q2 is zero and cN is also zero, or when the scaling logic fails to produce finite values.\", \"hypothesis\": \"The algorithm is numerically unstable for certain inputs because it lacks a guard against division by zero or near-zero values for the denominator q2 in the modified Lentz algorithm.\", \"prediction\": \"The fix will introduce a guard for q2 to ensure it is not zero before division.\", \"experiment_rationale\": \"The source code analysis of the evaluate method clearly shows the division at line 169 without any prior check for q2, which is the standard point of failure for this algorithm when it encounters zero denominators.\", \"reasoning_summary\": \"The bug is a classic numerical stability issue in an iterative algorithm. The fix requires modifying the algorithm's internal logic (the update step) to handle zero denominators, which fits the Algorithm/Method definition perfectly.\", \"evidence_used\": [\"Observation #2: The code at line 169 performs 'cN / q2 / cPrev' without checking if q2 is zero.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix involves adding a check, the check is an integral part of the algorithm's correctness (the modified Lentz algorithm requires handling zero denominators), not just a parameter validation.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

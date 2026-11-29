@@ -1,0 +1,129 @@
+{
+  "project_id": "Closure",
+  "bug_id": 1,
+  "version_id": "1b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T11:07:56+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The 'removeUnreferencedFunctionArgs' method was performing an optimization (removing function parameters) that is unsafe in 'SIMPLE_OPTIMIZATIONS' mode because it breaks 'Function.prototype.length'. The code lacked a check to ensure this optimization only occurred when global variable removal was enabled.",
+  "hypothesis": "The method 'removeUnreferencedFunctionArgs' is called unconditionally, and it lacks a check to see if global variable removal is enabled, causing it to remove function parameters even in 'SIMPLE_OPTIMIZATIONS' mode. The fix is to add a guard clause that returns early if 'removeGlobals' is false.",
+  "prediction": "The fix will add 'if (!removeGlobals) { return; }' at the beginning of 'removeUnreferencedFunctionArgs'.",
+  "experiment_rationale": "The source code inspection confirmed that the method 'removeUnreferencedFunctionArgs' performs the parameter removal without checking if the current compilation configuration allows it (specifically, whether global variable removal is enabled).",
+  "reasoning_summary": "The bug is a missing validation check. The code was performing an optimization that should be gated by a configuration flag ('removeGlobals'). Adding this check prevents the incorrect behavior in 'SIMPLE_OPTIMIZATIONS' mode, which is the definition of a 'Checking' defect.",
+  "evidence_used": [
+    "The source code of 'removeUnreferencedFunctionArgs' shows it proceeds directly to removing arguments without checking 'removeGlobals'."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "The fix does not change the algorithm for removing arguments; it simply adds a conditional check to decide whether to execute the existing logic."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The compiler's 'RemoveUnusedVars' pass is incorrectly removing unused function parameters even when the compilation level is 'SIMPLE_OPTIMIZATIONS', which should preserve function length properties. The fix involves adding a conditional check to ensure that unused function arguments are only removed when global variable removal is enabled, preventing this optimization in simpler modes.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The source code for 'RemoveUnusedVars' will show that 'removeUnreferencedFunctionArgs' is called unconditionally, and the fix will introduce a check (likely on 'removeGlobals') to gate this behavior.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.RemoveUnusedVars"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.RemoveUnusedVars\",\n  \"total_lines\": 995,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 140,\n      \"end_line\": 150,\n      \"signature\": \"public void process(Node externs, Node root) {\",\n      \"executed_lines\": 5\n    },\n    {\n      \"line\": 153,\n      \"end_line\": 163,\n      \"signature\": \"public void process(\",\n      \"executed_lines\": 4\n    },\n    {\n      \"line\": 168,\n      \"end_line\": 181,\n      \"signature\": \"private void traverseAndRemoveUnusedReferences(Node root) {\",\n      \"executed_lines\": 9\n    },\n    {\n      \"line\": 192,\n      \"end_line\": 305,\n      \"signature\": \"private void traverseNode(Node n, Node parent, Scope scope) {\",\n      \"executed_lines\": 39\n    },\n    {\n      \"line\": 307,\n      \"end_line\": 324,\n      \"signature\": \"private boolean isRemovableVar(Var var) {\",\n      \"executed_lines\": 6\n    },\n    {\n      \"line\": 334,\n      \"end_line\": 348,\n      \"signature\": \"private void traverseFunction(Node n, Scope parentScope) {\",\n      \"executed_lines\": 11\n    },\n    {\n      \"line\": 354,\n      \"end_line\": 361,\n      \"signature\": \"private void collectMaybeUnreferencedVars(Scope scope) {\",\n      \"executed_lines\": 6\n    },\n    {\n      \"line\": 369,\n      \"end_line\": 406,\n      \"signature\": \"private void removeUnreferencedFunctionArgs(Scope fnScope) {\",\n      \"executed_lines\": 14\n    },\n    {\n      \"line\": 412,\n      \"end_line\": 414,\n      \"signature\": \"private static Node getFunctionArgList(Node function) {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 429,\n      \"end_line\": 440,\n      \"signature\": \"public void optimize(Scope fnScope, Set<Var> referenced) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 445,\n      \"end_line\": 454,\n      \"signature\": \"public void applyChanges() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 469,\n      \"end_line\": 507,\n      \"signature\": \"private boolean markUnreferencedFunctionArgs(\",\n      \"exec",
+      "observation_truncated": true,
+      "observation_chars": 4379,
+      "duration_seconds": 4.446
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "private void removeUnreferencedFunctionArgs(Scope fnScope) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method 'removeUnreferencedFunctionArgs' is called unconditionally in the 'RemoveUnusedVars' pass, causing it to remove function parameters even when the compilation level is 'SIMPLE_OPTIMIZATIONS'. The fix is to add a check to ensure this optimization only occurs when global variable removal is enabled.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The implementation of 'removeUnreferencedFunctionArgs' (or the code that calls it) will lack a check for 'removeGlobals', and the fix will insert this check.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.RemoveUnusedVars:369-406"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.RemoveUnusedVars\",\n  \"total_lines\": 995,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    369:   private void removeUnreferencedFunctionArgs(Scope fnScope) {\\n    370:     // Notice that removing unreferenced function args breaks\\n    371:     // Function.prototype.length. In advanced mode, we don't really care\\n    372:     // about this: we consider \\\"length\\\" the equivalent of reflecting on\\n    373:     // the function's lexical source.\\n    374:     //\\n    375:     // Rather than create a new option for this, we assume that if the user\\n    376:     // is removing globals, then it's OK to remove unused function args.\\n    377:     //\\n    378:     // See http://code.google.com/p/closure-compiler/issues/detail?id=253\\n    379: \\n*   380:     Node function = fnScope.getRootNode();\\n    381: \\n*   382:     Preconditions.checkState(function.isFunction());\\n*   383:     if (NodeUtil.isGetOrSetKey(function.getParent())) {\\n    384:       // The parameters object literal setters can not be removed.\\n    385:       return;\\n    386:     }\\n    387: \\n*   388:     Node argList = getFunctionArgList(function);\\n*   389:     boolean modifyCallers = modifyCallSites\\n    390:         && callSiteOptimizer.canModifyCallers(function);\\n*   391:     if (!modifyCallers) {\\n    392:       // Strip unreferenced args off the end of the function declaration.\\n    393:       Node lastArg;\\n*   394:       while ((lastArg = argList.getLastChild()) != null) {\\n*   395:         Var var = fnScope.getVar(lastArg.getString());\\n*   396:         if (!referenced.contains(var)) {\\n*   397:           argList.removeChild(lastArg);\\n*   398:           compiler.reportCodeChange();\\n    399:         } else {\\n    400:           break;\\n    401:         }\\n*   402:       }\\n*   403:     } else {\\n    404:       callSiteOptimizer.optimize(fnScope, referenced);\\n    405:     }\\n*   406:   }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1987,
+      "duration_seconds": 2.725
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "private void removeUnreferencedFunctionArgs(Scope fnScope) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method 'removeUnreferencedFunctionArgs' is called unconditionally, and it lacks a check to see if global variable removal is enabled, causing it to remove function parameters even in 'SIMPLE_OPTIMIZATIONS' mode. The fix is to add a guard clause that returns early if 'removeGlobals' is false.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The fix will add 'if (!removeGlobals) { return; }' at the beginning of 'removeUnreferencedFunctionArgs'.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "--- com.google.javascript.jscomp.RemoveUnusedVars (buggy)\n+++ com.google.javascript.jscomp.RemoveUnusedVars (fixed)\n@@ -376,6 +376,9 @@\n     // is removing globals, then it's OK to remove unused function args.\n     //\n     // See http://code.google.com/p/closure-compiler/issues/detail?id=253\n+    if (!removeGlobals) {\n+      return;\n+    }\n \n     Node function = fnScope.getRootNode();",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 4.171
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 11.342,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "--- com.google.javascript.jscomp.RemoveUnusedVars (buggy)\n+++ com.google.javascript.jscomp.RemoveUnusedVars (fixed)\n@@ -376,6 +376,9 @@\n     // is removing globals, then it's OK to remove unused function args.\n     //\n     // See http://code.google.com/p/closure-compiler/issues/detail?id=253\n+    if (!removeGlobals) {\n+      return;\n+    }\n \n     Node function = fnScope.getRootNode();",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The 'removeUnreferencedFunctionArgs' method was performing an optimization (removing function parameters) that is unsafe in 'SIMPLE_OPTIMIZATIONS' mode because it breaks 'Function.prototype.length'. The code lacked a check to ensure this optimization only occurred when global variable removal was enabled.\", \"hypothesis\": \"The method 'removeUnreferencedFunctionArgs' is called unconditionally, and it lacks a check to see if global variable removal is enabled, causing it to remove function parameters even in 'SIMPLE_OPTIMIZATIONS' mode. The fix is to add a guard clause that returns early if 'removeGlobals' is false.\", \"prediction\": \"The fix will add 'if (!removeGlobals) { return; }' at the beginning of 'removeUnreferencedFunctionArgs'.\", \"experiment_rationale\": \"The source code inspection confirmed that the method 'removeUnreferencedFunctionArgs' performs the parameter removal without checking if the current compilation configuration allows it (specifically, whether global variable removal is enabled).\", \"reasoning_summary\": \"The bug is a missing validation check. The code was performing an optimization that should be gated by a configuration flag ('removeGlobals'). Adding this check prevents the incorrect behavior in 'SIMPLE_OPTIMIZATIONS' mode, which is the definition of a 'Checking' defect.\", \"evidence_used\": [\"The source code of 'removeUnreferencedFunctionArgs' shows it proceeds directly to removing arguments without checking 'removeGlobals'.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"The fix does not change the algorithm for removing arguments; it simply adds a conditional check to decide whether to execute the existing logic.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

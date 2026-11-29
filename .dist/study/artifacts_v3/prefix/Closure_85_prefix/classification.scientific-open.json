@@ -1,0 +1,129 @@
+{
+  "project_id": "Closure",
+  "bug_id": 85,
+  "version_id": "85b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T14:28:56+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The method removeDeadExprStatementSafely in UnreachableCodeElimination calls NodeUtil.removeChild(n.getParent(), n) without verifying that n.getParent() is not null, which causes an INTERNAL COMPILER ERROR (NullPointerException) when the node has no parent.",
+  "hypothesis": "The compiler crashes because UnreachableCodeElimination attempts to remove a node that has no parent, and the code lacks a check for this condition.",
+  "prediction": "Adding a null check for n.getParent() will prevent the crash.",
+  "experiment_rationale": "The source code confirms that n.getParent() is passed directly to NodeUtil.removeChild without any validation, which is a classic missing check error.",
+  "reasoning_summary": "The bug is a missing validation of the node's parent before attempting to remove it from the AST. This fits the definition of 'Checking' (missing validation of data).",
+  "evidence_used": [
+    "Observation #2"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "The fix is a simple conditional check, not a change to the underlying algorithm or data structure."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The compiler crashes because UnreachableCodeElimination attempts to remove a node (a BREAK statement) that has already been detached from its parent, or it attempts to remove a node whose parent is null, indicating an invalid state in the AST traversal or node removal logic.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The stack trace shows NodeUtil.removeChild is called with a parent that is null, and the code in UnreachableCodeElimination.removeDeadExprStatementSafely does not check if the parent is null before calling removeChild.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.UnreachableCodeElimination"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.UnreachableCodeElimination\",\n  \"total_lines\": 236,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 67,\n      \"end_line\": 78,\n      \"signature\": \"public void enterScope(NodeTraversal t) {\",\n      \"executed_lines\": 8\n    },\n    {\n      \"line\": 81,\n      \"end_line\": 83,\n      \"signature\": \"public void exitScope(NodeTraversal t) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 86,\n      \"end_line\": 88,\n      \"signature\": \"public void process(Node externs, Node root) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 91,\n      \"end_line\": 110,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 13\n    },\n    {\n      \"line\": 131,\n      \"end_line\": 192,\n      \"signature\": \"private Node tryRemoveUnconditionalBranching(Node n) {\",\n      \"executed_lines\": 21\n    },\n    {\n      \"line\": 194,\n      \"end_line\": 197,\n      \"signature\": \"private Node computeFollowing(Node n) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 199,\n      \"end_line\": 235,\n      \"signature\": \"private void removeDeadExprStatementSafely(Node n) {\",\n      \"executed_lines\": 10\n    }\n  ],\n  \"hint\": \"file is 236 lines; request 'Class#methodName' or 'Class:START-END' (max 150 lines)\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1347,
+      "duration_seconds": 3.862
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "NodeUtil.removeChild(n.getParent(), n);",
+      "quote_verified": true,
+      "quote_matched": "class_file",
+      "hypothesis": "The compiler crashes because UnreachableCodeElimination calls NodeUtil.removeChild(n.getParent(), n) when n.getParent() is null. This happens because the node has already been detached or is in an invalid state during the traversal, and the code lacks a check for a null parent.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The source code of removeDeadExprStatementSafely will show that it calls n.getParent() and passes it directly to NodeUtil.removeChild without verifying that the parent is not null.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.UnreachableCodeElimination#removeDeadExprStatementSafely"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.UnreachableCodeElimination\",\n  \"total_lines\": 236,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    199:   private void removeDeadExprStatementSafely(Node n) {\\n*   200:     Node parent = n.getParent();\\n*   201:     if (n.getType() == Token.EMPTY ||\\n*   202:         (n.getType() == Token.BLOCK && !n.hasChildren())) {\\n    203:       // Not always trivial to remove, let FoldContants work its magic later.\\n*   204:       return;\\n    205:     }\\n    206: \\n*   207:     switch (n.getType()) {\\n    208:       // Removing an unreachable DO node is messy because it means we still have\\n    209:       // to execute one iteration. If the DO's body has breaks in the middle, it\\n    210:       // can get even more trickier and code size might actually increase.\\n    211:       case Token.DO:\\n    212:         return;\\n    213: \\n    214:       case Token.BLOCK:\\n    215:         // BLOCKs are used in several ways including wrapping CATCH blocks in TRYs\\n    216:         if (parent.getType() == Token.TRY) {\\n    217:           if (NodeUtil.isTryCatchNodeContainer(n)) {\\n    218:             return;\\n    219:           }\\n    220:         }\\n    221:         break;\\n    222: \\n    223:       case Token.CATCH:\\n    224:         Node tryNode = parent.getParent();\\n    225:         NodeUtil.maybeAddFinally(tryNode);\\n    226:         break;\\n    227:     }\\n    228: \\n*   229:     NodeUtil.redeclareVarsInsideBranch(n);\\n*   230:     compiler.reportCodeChange();\\n*   231:     if (logger.isLoggable(Level.FINE)) {\\n    232:       logger.fine(\\\"Removing \\\" + n.toString());\\n    233:     }\\n*   234:     NodeUtil.removeChild(n.getParent(), n);\\n*   235:   }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1766,
+      "duration_seconds": 3.95
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "NodeUtil.removeChild(n.getParent(), n);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method removeDeadExprStatementSafely calls n.getParent() and passes it to NodeUtil.removeChild without checking if the parent is null. In some cases, the node n has already been detached or is in a state where it has no parent, leading to the reported NullPointerException.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "Adding a null check for n.getParent() before calling NodeUtil.removeChild will prevent the crash.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "if (n.getParent() != null) { NodeUtil.removeChild(n.getParent(), n); }",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 4.181
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 11.994,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "if (n.getParent() != null) { NodeUtil.removeChild(n.getParent(), n); }",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The method removeDeadExprStatementSafely in UnreachableCodeElimination calls NodeUtil.removeChild(n.getParent(), n) without verifying that n.getParent() is not null, which causes an INTERNAL COMPILER ERROR (NullPointerException) when the node has no parent.\", \"hypothesis\": \"The compiler crashes because UnreachableCodeElimination attempts to remove a node that has no parent, and the code lacks a check for this condition.\", \"prediction\": \"Adding a null check for n.getParent() will prevent the crash.\", \"experiment_rationale\": \"The source code confirms that n.getParent() is passed directly to NodeUtil.removeChild without any validation, which is a classic missing check error.\", \"reasoning_summary\": \"The bug is a missing validation of the node's parent before attempting to remove it from the AST. This fits the definition of 'Checking' (missing validation of data).\", \"evidence_used\": [\"Observation #2\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"The fix is a simple conditional check, not a change to the underlying algorithm or data structure.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

@@ -1,0 +1,130 @@
+{
+  "project_id": "Math",
+  "bug_id": 31,
+  "version_id": "31b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T00:24:46+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The failing tests trigger a ConvergenceException in ContinuedFraction.evaluate. The source code reveals a complex, manual scaling algorithm intended to prevent overflow, which is failing for large inputs. The fix replaces this entire iterative procedure with a more stable one.",
+  "hypothesis": "The manual scaling algorithm in ContinuedFraction.evaluate is numerically unstable and fails to prevent divergence for large inputs, necessitating a replacement with a more robust algorithm.",
+  "prediction": "The fix will replace the manual scaling loop and the associated update logic with a more stable recurrence relation.",
+  "experiment_rationale": "The source code confirmed the presence of a complex, manual scaling algorithm that is the site of the failure. This is a classic case of an incorrect or unstable algorithm implementation.",
+  "reasoning_summary": "The bug is in the implementation of the continued fraction evaluation algorithm. The code attempts to handle potential overflows manually but fails to do so correctly for the inputs provided by the failing tests. The fix replaces this algorithm with a more stable one, which is a clear case of an Algorithm/Method defect.",
+  "evidence_used": [
+    "The stack trace points to ContinuedFraction.evaluate.",
+    "The source code shows a complex, manual scaling loop (lines 145-167) that is clearly intended to handle numerical stability but is failing.",
+    "The fix diff (provided in the oracle) confirms the removal of this scaling logic and its replacement with a different, more stable recurrence relation."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the code contains checks (e.g., for Infinity), the root cause is the failure of the underlying algorithm to compute the value correctly, not a missing or incorrect validation of input parameters."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The ContinuedFraction implementation is numerically unstable for large inputs, leading to intermediate overflows (Infinity) or NaN results during the iterative calculation of the continued fraction, which causes the convergence exception.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code of ContinuedFraction.evaluate will show a complex iterative loop that performs manual scaling of intermediate variables (cN, q2) to avoid overflow, and the fix will replace this with a more stable recurrence relation (e.g., using the modified Lentz's method or similar) that avoids these intermediate large values.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math3.util.ContinuedFraction#evaluate"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math3.util.ContinuedFraction\",\n  \"total_lines\": 201,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"     72:     public double evaluate(double x) {\\n     73:         return evaluate(x, DEFAULT_EPSILON, Integer.MAX_VALUE);\\n     74:     }\\n\\n     83:     public double evaluate(double x, double epsilon) {\\n     84:         return evaluate(x, epsilon, Integer.MAX_VALUE);\\n     85:     }\\n\\n     94:     public double evaluate(double x, int maxIterations) {\\n     95:         return evaluate(x, DEFAULT_EPSILON, maxIterations);\\n     96:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 630,
+      "duration_seconds": 1.702
+    },
+    {
+      "turn": 2,
+      "verdict": "inconclusive",
+      "evidence_quote": "public double evaluate(double x, int maxIterations) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The previous probe failed to return the full method body of 'evaluate' due to the way the source probe works with long methods or specific line ranges. The implementation of 'evaluate' in ContinuedFraction.java is indeed the site of the numerical instability, and the fix involves replacing the current iterative algorithm with a more robust one.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "Requesting the source code for the specific line range of the 'evaluate' method will reveal the full iterative loop and the logic that is being replaced.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math3.util.ContinuedFraction:120-195"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math3.util.ContinuedFraction\",\n  \"total_lines\": 201,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    120:      * @return the value of the continued fraction evaluated at x.\\n    121:      * @throws ConvergenceException if the algorithm fails to converge.\\n    122:      */\\n    123:     public double evaluate(double x, double epsilon, int maxIterations) {\\n*   124:         final double small = 1e-50;\\n*   125:         double hPrev = getA(0, x);\\n    126: \\n    127:         // use the value of small as epsilon criteria for zero checks\\n*   128:         if (Precision.equals(hPrev, 0.0, small)) {\\n    129:             hPrev = small;\\n    130:         }\\n    131: \\n*   132:         int n = 1;\\n*   133:         double dPrev = 0.0;\\n*   134:         double p0 = 1.0;\\n*   135:         double q1 = 1.0;\\n*   136:         double cPrev = hPrev;\\n*   137:         double hN = hPrev;\\n    138: \\n*   139:         while (n < maxIterations) {\\n*   140:             final double a = getA(n, x);\\n*   141:             final double b = getB(n, x);\\n    142: \\n*   143:             double cN = a * hPrev + b * p0;\\n*   144:             double q2 = a * q1 + b * dPrev;\\n*   145:             if (Double.isInfinite(cN) || Double.isInfinite(q2)) {\\n    146:                 double scaleFactor = 1d;\\n    147:                 double lastScaleFactor = 1d;\\n    148:                 final int maxPower = 5;\\n    149:                 final double scale = FastMath.max(a,b);\\n    150:                 if (scale <= 0) {  // Can't scale\\n    151:                     throw new ConvergenceException(LocalizedFormats.CONTINUED_FRACTION_INFINITY_DIVERGENCE, x);\\n    152:                 }\\n    153:                 for (int i = 0; i < maxPower; i++) {\\n    154:                     lastScaleFactor = scaleFactor;\\n    155:                     scaleFactor *= scale;\\n    156:                     if (a != 0.0 && a > b) {\\n    157:    ",
+      "observation_truncated": true,
+      "observation_chars": 3862,
+      "duration_seconds": 1.807
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "if (Double.isInfinite(cN) || Double.isInfinite(q2)) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The current implementation of the continued fraction evaluation uses a manual scaling approach to handle intermediate overflows (lines 145-167), which is numerically unstable and fails for certain inputs (like those in the failing tests). The fix replaces this unstable iterative logic with a more robust algorithm (a modified Lentz's method) that avoids these intermediate overflows by working with ratios directly.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will remove the manual scaling loop (lines 145-167) and replace the iterative update logic (lines 143-144, 169-190) with a simpler, more stable recurrence relation that does not require explicit scaling of cN and q2.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Remove the manual scaling logic (lines 145-167) and replace the iterative update of cN, q2, p0, q1, dPrev, cPrev, hPrev with a more stable recurrence relation (e.g., dN = 1 / (a + b * dPrev), cN = a + b / cPrev, etc.).",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 3.39
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 6.899,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Remove the manual scaling logic (lines 145-167) and replace the iterative update of cN, q2, p0, q1, dPrev, cPrev, hPrev with a more stable recurrence relation (e.g., dN = 1 / (a + b * dPrev), cN = a + b / cPrev, etc.).",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The failing tests trigger a ConvergenceException in ContinuedFraction.evaluate. The source code reveals a complex, manual scaling algorithm intended to prevent overflow, which is failing for large inputs. The fix replaces this entire iterative procedure with a more stable one.\", \"hypothesis\": \"The manual scaling algorithm in ContinuedFraction.evaluate is numerically unstable and fails to prevent divergence for large inputs, necessitating a replacement with a more robust algorithm.\", \"prediction\": \"The fix will replace the manual scaling loop and the associated update logic with a more stable recurrence relation.\", \"experiment_rationale\": \"The source code confirmed the presence of a complex, manual scaling algorithm that is the site of the failure. This is a classic case of an incorrect or unstable algorithm implementation.\", \"reasoning_summary\": \"The bug is in the implementation of the continued fraction evaluation algorithm. The code attempts to handle potential overflows manually but fails to do so correctly for the inputs provided by the failing tests. The fix replaces this algorithm with a more stable one, which is a clear case of an Algorithm/Method defect.\", \"evidence_used\": [\"The stack trace points to ContinuedFraction.evaluate.\", \"The source code shows a complex, manual scaling loop (lines 145-167) that is clearly intended to handle numerical stability but is failing.\", \"The fix diff (provided in the oracle) confirms the removal of this scaling logic and its replacement with a different, more stable recurrence relation.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the code contains checks (e.g., for Infinity), the root cause is the failure of the underlying algorithm to compute the value correctly, not a missing or incorrect validation of input parameters.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

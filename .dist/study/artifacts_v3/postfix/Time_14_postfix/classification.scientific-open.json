@@ -1,0 +1,101 @@
+{
+  "project_id": "Time",
+  "bug_id": 14,
+  "version_id": "14b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T08:39:32+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The `add` method for `ReadablePartial` converts the partial to a full `instant` by setting fields on a default `instant` (year 1970). For a `MonthDay` of February 29th, this `set` operation fails because 1970 is not a leap year, causing an `IllegalFieldValueException`.",
+  "hypothesis": "The bug is caused by the `add` method in `BasicMonthOfYearDateTimeField` converting a `MonthDay` (which lacks a year) into a full `instant` by setting its fields on a default `instant` (which defaults to year 1970). When the `MonthDay` is February 29th, setting the month to 2 and day to 29 on a non-leap year (1970) triggers an `IllegalFieldValueException` during the `set` operation, as February 29th is invalid in 1970. The fix is to handle `MonthDay` arithmetic directly without converting to an `instant`.",
+  "prediction": "The fix will introduce a special case in `add(ReadablePartial, int, int[], int)` that checks if the partial is a `MonthDay` (or similar) and performs the month arithmetic directly on the `values` array, bypassing the `instant` conversion logic.",
+  "experiment_rationale": "The source code confirms that `add` converts the partial to an `instant` using `partial.getFieldType(i).getField(iChronology).set(instant, values[i])`. This confirms the hypothesis that the conversion to `instant` is the root cause of the `IllegalFieldValueException` for February 29th.",
+  "reasoning_summary": "The `add` method for `ReadablePartial` is fundamentally flawed for `MonthDay` objects representing February 29th because it forces them into a non-leap year (1970) during the conversion to `instant`. This is an algorithmic error in how the partial is processed. The fix is to implement a direct arithmetic path for `MonthDay` that avoids this invalid conversion.",
+  "evidence_used": [
+    "The source code of BasicMonthOfYearDateTimeField.add(ReadablePartial, int, int[], int) shows the conversion to `instant` at line 213.",
+    "The stack trace shows the exception occurs at `PreciseDurationDateTimeField.set` (called by `set` at line 213) when validating the day of month."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the error is thrown by a validation check, the root cause is the algorithmic decision to convert the partial to an `instant` in a way that is incompatible with leap days."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The bug occurs because BasicMonthOfYearDateTimeField.add() attempts to perform arithmetic on a MonthDay object by converting it to a full instant (using a default year), which fails when the MonthDay is February 29th because the default year is not a leap year. The fix implements a specialized path for MonthDay that performs month arithmetic directly on the month field without converting to an instant, thus avoiding the invalid date validation.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code of BasicMonthOfYearDateTimeField.add() will show that it currently relies on converting the partial to a long instant, which triggers the validation error when the date is February 29th, and the fix will introduce a new branch that handles month arithmetic for MonthDay objects without this conversion.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.joda.time.chrono.BasicMonthOfYearDateTimeField#add"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.joda.time.chrono.BasicMonthOfYearDateTimeField\",\n  \"total_lines\": 361,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"     91:     public long add(long instant, int months) {\\n*    92:         if (months == 0) {\\n     93:             return instant; // the easy case\\n     94:         }\\n     95:         //\\n     96:         // Save time part first.\\n     97:         //\\n*    98:         long timePart = iChronology.getMillisOfDay(instant);\\n     99:         //\\n    100:         //\\n    101:         // Get this year and month.\\n    102:         //\\n*   103:         int thisYear = iChronology.getYear(instant);\\n*   104:         int thisMonth = iChronology.getMonthOfYear(instant, thisYear);\\n    105:         // ----------------------------------------------------------\\n    106:         //\\n    107:         // Do not refactor without careful consideration.\\n    108:         // Order of calculation is important.\\n    109:         //\\n    110:         int yearToUse;\\n    111:         // Initially, monthToUse is zero-based\\n*   112:         int monthToUse = thisMonth - 1 + months;\\n*   113:         if (monthToUse >= 0) {\\n*   114:             yearToUse = thisYear + (monthToUse / iMax);\\n*   115:             monthToUse = (monthToUse % iMax) + 1;\\n    116:         } else {\\n    117:             yearToUse = thisYear + (monthToUse / iMax) - 1;\\n    118:             monthToUse = Math.abs(monthToUse);\\n    119:             int remMonthToUse = monthToUse % iMax;\\n    120:             // Take care of the boundary condition\\n    121:             if (remMonthToUse == 0) {\\n    122:                 remMonthToUse = iMax;\\n    123:             }\\n    124:             monthToUse = iMax - remMonthToUse + 1;\\n    125:             // Take care of the boundary condition\\n    126:             if (monthToUse == 1) {\\n    127:                 yearToUse += 1;\\n    128:             }\\n    129:         }\\n    130:         // En",
+      "observation_truncated": true,
+      "observation_chars": 6061,
+      "duration_seconds": 1.831
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "instant = partial.getFieldType(i).getField(iChronology).set(instant, values[i]);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The bug is caused by the `add` method in `BasicMonthOfYearDateTimeField` converting a `MonthDay` (which lacks a year) into a full `instant` by setting its fields on a default `instant` (which defaults to year 1970). When the `MonthDay` is February 29th, setting the month to 2 and day to 29 on a non-leap year (1970) triggers an `IllegalFieldValueException` during the `set` operation, as February 29th is invalid in 1970. The fix is to handle `MonthDay` arithmetic directly without converting to an `instant`.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will introduce a special case in `add(ReadablePartial, int, int[], int)` that checks if the partial is a `MonthDay` (or similar) and performs the month arithmetic directly on the `values` array, bypassing the `instant` conversion logic.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "In BasicMonthOfYearDateTimeField.add(ReadablePartial, int, int[], int), add a check for MonthDay (or similar partials) that performs the month addition directly on the values array instead of converting to an instant.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 310.172
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 312.004,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "In BasicMonthOfYearDateTimeField.add(ReadablePartial, int, int[], int), add a check for MonthDay (or similar partials) that performs the month addition directly on the values array instead of converting to an instant.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The `add` method for `ReadablePartial` converts the partial to a full `instant` by setting fields on a default `instant` (year 1970). For a `MonthDay` of February 29th, this `set` operation fails because 1970 is not a leap year, causing an `IllegalFieldValueException`.\", \"hypothesis\": \"The bug is caused by the `add` method in `BasicMonthOfYearDateTimeField` converting a `MonthDay` (which lacks a year) into a full `instant` by setting its fields on a default `instant` (which defaults to year 1970). When the `MonthDay` is February 29th, setting the month to 2 and day to 29 on a non-leap year (1970) triggers an `IllegalFieldValueException` during the `set` operation, as February 29th is invalid in 1970. The fix is to handle `MonthDay` arithmetic directly without converting to an `instant`.\", \"prediction\": \"The fix will introduce a special case in `add(ReadablePartial, int, int[], int)` that checks if the partial is a `MonthDay` (or similar) and performs the month arithmetic directly on the `values` array, bypassing the `instant` conversion logic.\", \"experiment_rationale\": \"The source code confirms that `add` converts the partial to an `instant` using `partial.getFieldType(i).getField(iChronology).set(instant, values[i])`. This confirms the hypothesis that the conversion to `instant` is the root cause of the `IllegalFieldValueException` for February 29th.\", \"reasoning_summary\": \"The `add` method for `ReadablePartial` is fundamentally flawed for `MonthDay` objects representing February 29th because it forces them into a non-leap year (1970) during the conversion to `instant`. This is an algorithmic error in how the partial is processed. The fix is to implement a direct arithmetic path for `MonthDay` that avoids this invalid conversion.\", \"evidence_used\": [\"The source code of BasicMonthOfYearDateTimeField.add(ReadablePartial, int, int[], int) shows the conversion to `instant` at line 213.\", \"The stack trace shows the exception occurs at `PreciseDurationDateTimeField.set` (called by `set` at line 213) when validating the day of month.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the error is thrown by a validation check, the root cause is the algorithmic decision to convert the partial to an `instant` in a way that is incompatible with leap days.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

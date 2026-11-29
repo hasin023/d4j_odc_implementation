@@ -1,0 +1,129 @@
+{
+  "project_id": "Closure",
+  "bug_id": 47,
+  "version_id": "47b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T12:56:33+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The code in SourceMap.java (lines 134-141) explicitly acknowledges that Rhino source lines are one-based while columns are zero-based, and that V3 source maps should be zero-based. However, the implementation (line 141) passes the raw one-based line number to the generator without any adjustment, causing the off-by-one error observed in the tests.",
+  "hypothesis": "The bug is caused by an inconsistency in how source map line numbers are handled between different versions (V1/V2 vs V3) and between the internal representation and the encoded output. The fix requires adjusting the line number to be zero-based for V3 source maps, but the current implementation passes the raw one-based line number from the node to the generator regardless of the version.",
+  "prediction": "The fix will involve adding a conditional check for the generator version (V1/V2 vs V3) and subtracting 1 from the line number if it is a V3 generator.",
+  "experiment_rationale": "The source code confirms the logic error: the code comments state that V3 should be zero-based, but the implementation uses the raw one-based line number from the node.",
+  "reasoning_summary": "The bug is a classic off-by-one error in an algorithm that converts internal representation (one-based lines) to an external format (zero-based lines for V3). The fix is a local change to the mapping logic, which fits the Algorithm/Method ODC type.",
+  "evidence_used": [
+    "Observation #2 (source code of SourceMap.java)"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Assignment/Initialization",
+      "why_not_primary": "The fix is not just assigning a value, but implementing a conditional adjustment based on the generator type, which is a procedural/algorithmic change."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The bug is caused by an inconsistency in how source map line numbers are handled between different versions (V1/V2 vs V3) and between the internal representation and the encoded output. The fix suggests that V3 source maps should use zero-based line numbers, but the current implementation is incorrectly using one-based line numbers or failing to adjust them correctly when generating the map.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The source code for SourceMap.java will show that the line number passed to FilePosition is currently using the raw value from the node (which is 1-based) without adjusting it to 0-based for V3 source maps, while the fix will introduce a conditional adjustment based on the generator version.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.SourceMap"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.SourceMap\",\n  \"total_lines\": 204,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 47,\n      \"end_line\": 50,\n      \"signature\": \"@Override SourceMap getInstance() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 53,\n      \"end_line\": 56,\n      \"signature\": \"@Override SourceMap getInstance() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 59,\n      \"end_line\": 62,\n      \"signature\": \"@Override SourceMap getInstance() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 65,\n      \"end_line\": 68,\n      \"signature\": \"@Override SourceMap getInstance() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 70,\n      \"end_line\": 70,\n      \"signature\": \"abstract SourceMap getInstance();\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 80,\n      \"end_line\": 82,\n      \"signature\": \"@Override public boolean apply(Node node) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 87,\n      \"end_line\": 95,\n      \"signature\": \"@Override public boolean apply(Node node) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 102,\n      \"end_line\": 105,\n      \"signature\": \"public LocationMapping(String prefix, String replacement) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 113,\n      \"end_line\": 115,\n      \"signature\": \"private SourceMap(SourceMapGenerator generator) {\",\n      \"executed_lines\": 3\n    },\n    {\n      \"line\": 117,\n      \"end_line\": 143,\n      \"signature\": \"public void addMapping(\",\n      \"executed_lines\": 7\n    },\n    {\n      \"line\": 149,\n      \"end_line\": 175,\n      \"signature\": \"private String fixupSourceLocation(String sourceFile) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 177,\n      \"end_line\": 179,\n      \"signature\": \"public void appendTo(Appendable out, String name) throws IOException {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 181,\n      \"end_line\": 184,\n      \"signature\": \"public",
+      "observation_truncated": true,
+      "observation_chars": 2798,
+      "duration_seconds": 114.182
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "generator.addMapping(\n        sourceFile, originalName,\n        new FilePosition(node.getLineno(), node.getCharno()),\n        outputStartPosition, outputEndPosition);",
+      "quote_verified": true,
+      "quote_matched": "class_file",
+      "hypothesis": "The bug is caused by an inconsistency in how source map line numbers are handled between different versions (V1/V2 vs V3) and between the internal representation and the encoded output. The fix suggests that V3 source maps should use zero-based line numbers, but the current implementation is incorrectly using one-based line numbers or failing to adjust them correctly when generating the map.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The source code for SourceMap.java will show that the line number passed to FilePosition is currently using the raw value from the node (which is 1-based) without adjusting it to 0-based for V3 source maps, while the fix will introduce a conditional adjustment based on the generator version.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.SourceMap:117-143"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.SourceMap\",\n  \"total_lines\": 204,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    117:   public void addMapping(\\n    118:       Node node,\\n    119:       FilePosition outputStartPosition,\\n    120:       FilePosition outputEndPosition) {\\n*   121:     String sourceFile = node.getSourceFileName();\\n    122: \\n    123:     // If the node does not have an associated source file or\\n    124:     // its line number is -1, then the node does not have sufficient\\n    125:     // information for a mapping to be useful.\\n*   126:     if (sourceFile == null || node.getLineno() < 0) {\\n    127:       return;\\n    128:     }\\n    129: \\n*   130:     sourceFile = fixupSourceLocation(sourceFile);\\n    131: \\n*   132:     String originalName = (String) node.getProp(Node.ORIGINALNAME_PROP);\\n    133: \\n    134:     // Strangely, Rhino source lines are one based but columns are\\n    135:     // zero based.\\n    136:     // We don't change this for the v1 or v2 source maps but for\\n    137:     // v3 we make them both 0 based.\\n    138: \\n*   139:     generator.addMapping(\\n    140:         sourceFile, originalName,\\n*   141:         new FilePosition(node.getLineno(), node.getCharno()),\\n    142:         outputStartPosition, outputEndPosition);\\n*   143:   }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1363,
+      "duration_seconds": 124.93
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "new FilePosition(node.getLineno(), node.getCharno()),",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The bug is caused by an inconsistency in how source map line numbers are handled between different versions (V1/V2 vs V3) and between the internal representation and the encoded output. The fix requires adjusting the line number to be zero-based for V3 source maps, but the current implementation passes the raw one-based line number from the node to the generator regardless of the version.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The fix will involve adding a conditional check for the generator version (V1/V2 vs V3) and subtracting 1 from the line number if it is a V3 generator.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "In SourceMap.java, calculate a lineBaseOffset (1 for V1/V2, 0 for V3) and use it to adjust the line number passed to FilePosition: new FilePosition(node.getLineno() - lineBaseOffset, node.getCharno()).",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 3.844
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 242.957,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "In SourceMap.java, calculate a lineBaseOffset (1 for V1/V2, 0 for V3) and use it to adjust the line number passed to FilePosition: new FilePosition(node.getLineno() - lineBaseOffset, node.getCharno()).",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The code in SourceMap.java (lines 134-141) explicitly acknowledges that Rhino source lines are one-based while columns are zero-based, and that V3 source maps should be zero-based. However, the implementation (line 141) passes the raw one-based line number to the generator without any adjustment, causing the off-by-one error observed in the tests.\", \"hypothesis\": \"The bug is caused by an inconsistency in how source map line numbers are handled between different versions (V1/V2 vs V3) and between the internal representation and the encoded output. The fix requires adjusting the line number to be zero-based for V3 source maps, but the current implementation passes the raw one-based line number from the node to the generator regardless of the version.\", \"prediction\": \"The fix will involve adding a conditional check for the generator version (V1/V2 vs V3) and subtracting 1 from the line number if it is a V3 generator.\", \"experiment_rationale\": \"The source code confirms the logic error: the code comments state that V3 should be zero-based, but the implementation uses the raw one-based line number from the node.\", \"reasoning_summary\": \"The bug is a classic off-by-one error in an algorithm that converts internal representation (one-based lines) to an external format (zero-based lines for V3). The fix is a local change to the mapping logic, which fits the Algorithm/Method ODC type.\", \"evidence_used\": [\"Observation #2 (source code of SourceMap.java)\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Assignment/Initialization\", \"why_not_primary\": \"The fix is not just assigning a value, but implementing a conditional adjustment based on the generator type, which is a procedural/algorithmic change.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

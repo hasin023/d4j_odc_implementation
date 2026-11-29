@@ -1,0 +1,100 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 37,
+  "version_id": "37b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T14:23:39+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The AnswersValidator class validates various Answer types but completely lacks a check for CallsRealMethods, which is the type used when .thenCallRealMethod() is invoked. This allows the invalid operation of calling a real method on an interface to proceed without validation.",
+  "hypothesis": "The bug is a missing validation check for the CallsRealMethods answer type in the AnswersValidator class.",
+  "prediction": "Adding a check for CallsRealMethods in the validate method will allow the validator to catch and report the invalid attempt to call a real method on an interface.",
+  "experiment_rationale": "The source code inspection confirmed that the validate method does not handle CallsRealMethods, which is the missing piece of logic required to prevent the reported failure.",
+  "reasoning_summary": "The bug is a classic missing validation check. The system allows an operation (calling a real method on an interface) that should be prohibited. The fix is to add a conditional check (if answer instanceof CallsRealMethods) and a corresponding validation method, which fits the definition of 'Checking' perfectly.",
+  "evidence_used": [
+    "Observation #1"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "The fix is not about changing an algorithm or computation, but about adding a missing validation branch to enforce a constraint."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The bug is caused by a missing validation check in AnswersValidator.validate() that should prevent calling real methods on interfaces. The current implementation allows this operation, which is invalid, and the fix adds a check to report an error when the method being called belongs to an interface.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The source code of org.mockito.internal.stubbing.answers.AnswersValidator will show that it lacks a check for whether the method being called belongs to an interface when the answer is an instance of CallsRealMethods.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.stubbing.answers.AnswersValidator"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.stubbing.answers.AnswersValidator\",\n  \"total_lines\": 65,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"      1: /*\\n      2:  * Copyright (c) 2007 Mockito contributors\\n      3:  * This program is made available under the terms of the MIT License.\\n      4:  */\\n      5: package org.mockito.internal.stubbing.answers;\\n      6: \\n      7: import org.mockito.exceptions.Reporter;\\n      8: import org.mockito.internal.invocation.Invocation;\\n      9: import org.mockito.stubbing.Answer;\\n     10: \\n*    11: public class AnswersValidator {\\n     12: \\n*    13:     private Reporter reporter = new Reporter();\\n     14:     \\n     15:     public void validate(Answer<?> answer, Invocation invocation) {\\n*    16:         if (answer instanceof ThrowsException) {\\n     17:             validateException((ThrowsException) answer, invocation);\\n     18:         }\\n     19:         \\n*    20:         if (answer instanceof Returns) {\\n     21:             validateReturnValue((Returns) answer, invocation);\\n     22:         }\\n     23:         \\n*    24:         if (answer instanceof DoesNothing) {\\n     25:             validateDoNothing((DoesNothing) answer, invocation);\\n     26:         }\\n     27:         \\n*    28:     }\\n     29: \\n     30: \\n     31:     private void validateDoNothing(DoesNothing answer, Invocation invocation) {\\n     32:         if (!invocation.isVoid()) {\\n     33:             reporter.onlyVoidMethodsCanBeSetToDoNothing();\\n     34:         }\\n     35:     }\\n     36: \\n     37:     private void validateReturnValue(Returns answer, Invocation invocation) {\\n     38:         if (invocation.isVoid()) {\\n     39:             reporter.cannotStubVoidMethodWithAReturnValue();\\n     40:         }\\n     41:         \\n     42:         if (answer.returnsNull() && invocation.returnsPrimitive()) {\\n     43:             reporter.wrongTypeOfReturnValue(invocation.printMethodReturnType(),",
+      "observation_truncated": true,
+      "observation_chars": 3013,
+      "duration_seconds": 9.224
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "public void validate(Answer<?> answer, Invocation invocation) {\n*    16:         if (answer instanceof ThrowsException) {\n     17:             validateException((ThrowsException) answer, invocation);\n     18:         }\n     19:         \n*    20:         if (answer instanceof Returns) {\n     21:             validateReturnValue((Returns) answer, invocation);\n     22:         }\n     23:         \n*    24:         if (answer instanceof DoesNothing) {\n     25:             validateDoNothing((DoesNothing) answer, invocation);\n     26:         }\n     27:         \n*    28:     }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The class AnswersValidator lacks a check for the CallsRealMethods answer type, which is necessary to prevent calling real methods on interfaces. The current implementation only validates ThrowsException, Returns, and DoesNothing.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "Adding a check for CallsRealMethods in the validate method, similar to the existing checks, will resolve the issue by triggering a validation error when an interface method is called.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Add a check for CallsRealMethods in the validate method: if (answer instanceof CallsRealMethods) { validateMockingConcreteClass((CallsRealMethods) answer, invocation); } and implement the validateMockingConcreteClass method to check if the invocation's declaring class is an interface.",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 3.671
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 12.895,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Add a check for CallsRealMethods in the validate method: if (answer instanceof CallsRealMethods) { validateMockingConcreteClass((CallsRealMethods) answer, invocation); } and implement the validateMockingConcreteClass method to check if the invocation's declaring class is an interface.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The AnswersValidator class validates various Answer types but completely lacks a check for CallsRealMethods, which is the type used when .thenCallRealMethod() is invoked. This allows the invalid operation of calling a real method on an interface to proceed without validation.\", \"hypothesis\": \"The bug is a missing validation check for the CallsRealMethods answer type in the AnswersValidator class.\", \"prediction\": \"Adding a check for CallsRealMethods in the validate method will allow the validator to catch and report the invalid attempt to call a real method on an interface.\", \"experiment_rationale\": \"The source code inspection confirmed that the validate method does not handle CallsRealMethods, which is the missing piece of logic required to prevent the reported failure.\", \"reasoning_summary\": \"The bug is a classic missing validation check. The system allows an operation (calling a real method on an interface) that should be prohibited. The fix is to add a conditional check (if answer instanceof CallsRealMethods) and a corresponding validation method, which fits the definition of 'Checking' perfectly.\", \"evidence_used\": [\"Observation #1\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"The fix is not about changing an algorithm or computation, but about adding a missing validation branch to enforce a constraint.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

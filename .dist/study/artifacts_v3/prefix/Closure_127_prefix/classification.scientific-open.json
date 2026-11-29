@@ -1,0 +1,129 @@
+{
+  "project_id": "Closure",
+  "bug_id": 127,
+  "version_id": "127b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-29T00:52:05+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The code in tryRemoveUnconditionalBranching removes control flow statements (break, continue, return) if they are the only outgoing edge and the next node is null or a function. This logic is too aggressive for finally blocks, where these statements are critical for correct control flow.",
+  "hypothesis": "The UnreachableCodeElimination pass incorrectly removes control flow statements (like break, continue, return) within a finally block because it only checks if the next node is null or a function, failing to account for the fact that a finally block's control flow statement might be necessary to exit the try-finally structure correctly.",
+  "prediction": "The fix will involve adding a check to ensure that the control flow statement is not inside a finally block, or that it is not the only way to exit the finally block, preventing its removal.",
+  "experiment_rationale": "The source code analysis of tryRemoveUnconditionalBranching confirms that the removal logic is based on a simple check of the next node and the number of outgoing edges, which is insufficient for the complex control flow of try-finally blocks.",
+  "reasoning_summary": "The bug is caused by an overly simplistic check in the UnreachableCodeElimination pass. The code removes control flow statements that it deems 'unconditional' and 'useless' based on the next node in the CFG. However, it fails to validate if these statements are inside a finally block, where they are essential for correct program execution. This is a classic 'Checking' error where a necessary condition (is this statement inside a finally block?) is missing.",
+  "evidence_used": [
+    "Observation #2"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "While the logic is flawed, the fix is specifically about adding a missing check (a condition) to prevent incorrect removal, rather than changing the fundamental algorithm for unreachable code elimination."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The UnreachableCodeElimination pass incorrectly identifies code following a try-finally block as unreachable when the finally block contains a control flow statement (like break, continue, or return) that transfers control out of the try-finally structure, causing the compiler to prematurely remove code that should remain.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The UnreachableCodeElimination class will have a method that checks if a block is unreachable, and it will fail to account for control flow statements within a finally block that break out of the try-finally scope.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.UnreachableCodeElimination"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.UnreachableCodeElimination\",\n  \"total_lines\": 250,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 65,\n      \"end_line\": 85,\n      \"signature\": \"public void process(Node externs, Node toplevel) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 68,\n      \"end_line\": 83,\n      \"signature\": \"public void visit(AbstractCompiler compiler, Node root) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 89,\n      \"end_line\": 91,\n      \"signature\": \"private EliminationPass(ControlFlowGraph<Node> cfg) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 94,\n      \"end_line\": 108,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 129,\n      \"end_line\": 175,\n      \"signature\": \"private void tryRemoveUnconditionalBranching(Node n) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 178,\n      \"end_line\": 188,\n      \"signature\": \"private Node computeFollowing(Node n) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 190,\n      \"end_line\": 238,\n      \"signature\": \"private void removeDeadExprStatementSafely(Node n) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 240,\n      \"end_line\": 248,\n      \"signature\": \"private void removeNode(Node n) {\",\n      \"executed_lines\": 0\n    }\n  ],\n  \"hint\": \"file is 250 lines; request 'Class#methodName' or 'Class:START-END' (max 150 lines)\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1514,
+      "duration_seconds": 2.727
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "private void tryRemoveUnconditionalBranching(Node n) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The UnreachableCodeElimination pass uses tryRemoveUnconditionalBranching to identify and remove code that is unreachable. The logic fails to correctly handle control flow statements (like break, continue, return) inside a finally block, which should prevent the code following the try-finally block from being considered unreachable.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The method tryRemoveUnconditionalBranching will contain a check that incorrectly assumes that if a finally block is present, the code following the try-finally block is unreachable, without verifying if the finally block itself contains a control flow statement that exits the block.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.UnreachableCodeElimination:129-175"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.UnreachableCodeElimination\",\n  \"total_lines\": 250,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    129:     private void tryRemoveUnconditionalBranching(Node n) {\\n    130:       /*\\n    131:        * For each unconditional branching control flow node, check to see\\n    132:        * if the ControlFlowAnalysis.computeFollowNode of that node is same as\\n    133:        * the branching target. If it is, the branch node is safe to be removed.\\n    134:        *\\n    135:        * This is not as clever as MinimizeExitPoints because it doesn't do any\\n    136:        * if-else conversion but it handles more complicated switch statements\\n    137:        * much more nicely.\\n    138:        */\\n    139: \\n    140:       // If n is null the target is the end of the function, nothing to do.\\n    141:       if (n == null) {\\n    142:          return;\\n    143:       }\\n    144: \\n    145:       DiGraphNode<Node, Branch> gNode = cfg.getDirectedGraphNode(n);\\n    146: \\n    147:       if (gNode == null) {\\n    148:         return;\\n    149:       }\\n    150: \\n    151:       switch (n.getType()) {\\n    152:         case Token.RETURN:\\n    153:           if (n.hasChildren()) {\\n    154:             break;\\n    155:           }\\n    156:         case Token.BREAK:\\n    157:         case Token.CONTINUE:\\n    158:           // We are looking for a control flow changing statement that always\\n    159:           // branches to the same node. If after removing it control still\\n    160:           // branches to the same node, it is safe to remove.\\n    161:           List<DiGraphEdge<Node, Branch>> outEdges = gNode.getOutEdges();\\n    162:           if (outEdges.size() == 1 &&\\n    163:               // If there is a next node, this jump is not useless.\\n    164:               (n.getNext() == null || n.getNext().isFunction())) {\\n    165: \\n    166:             Preconditions.checkState(\\n",
+      "observation_truncated": true,
+      "observation_chars": 2396,
+      "duration_seconds": 287.925
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "if (outEdges.size() == 1 &&\n    163:               // If there is a next node, this jump is not useless.\n    164:               (n.getNext() == null || n.getNext().isFunction())) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The UnreachableCodeElimination pass incorrectly removes control flow statements (like break, continue, return) within a finally block because it only checks if the next node is null or a function, failing to account for the fact that a finally block's control flow statement might be necessary to exit the try-finally structure correctly.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The fix will involve adding a check to ensure that the control flow statement is not inside a finally block, or that it is not the only way to exit the finally block, preventing its removal.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Add a check in tryRemoveUnconditionalBranching to verify if the node n is inside a finally block. If it is, do not remove the control flow statement.",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 302.503
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 593.156,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Add a check in tryRemoveUnconditionalBranching to verify if the node n is inside a finally block. If it is, do not remove the control flow statement.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The code in tryRemoveUnconditionalBranching removes control flow statements (break, continue, return) if they are the only outgoing edge and the next node is null or a function. This logic is too aggressive for finally blocks, where these statements are critical for correct control flow.\", \"hypothesis\": \"The UnreachableCodeElimination pass incorrectly removes control flow statements (like break, continue, return) within a finally block because it only checks if the next node is null or a function, failing to account for the fact that a finally block's control flow statement might be necessary to exit the try-finally structure correctly.\", \"prediction\": \"The fix will involve adding a check to ensure that the control flow statement is not inside a finally block, or that it is not the only way to exit the finally block, preventing its removal.\", \"experiment_rationale\": \"The source code analysis of tryRemoveUnconditionalBranching confirms that the removal logic is based on a simple check of the next node and the number of outgoing edges, which is insufficient for the complex control flow of try-finally blocks.\", \"reasoning_summary\": \"The bug is caused by an overly simplistic check in the UnreachableCodeElimination pass. The code removes control flow statements that it deems 'unconditional' and 'useless' based on the next node in the CFG. However, it fails to validate if these statements are inside a finally block, where they are essential for correct program execution. This is a classic 'Checking' error where a necessary condition (is this statement inside a finally block?) is missing.\", \"evidence_used\": [\"Observation #2\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"While the logic is flawed, the fix is specifically about adding a missing check (a condition) to prevent incorrect removal, rather than changing the fundamental algorithm for unreachable code elimination.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

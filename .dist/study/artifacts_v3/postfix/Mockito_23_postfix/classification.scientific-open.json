@@ -1,0 +1,100 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 23,
+  "version_id": "23b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T13:39:24+00:00",
+  "odc_type": "Relationship",
+  "family": "Structural",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The class ReturnsDeepStubs implements Serializable but contains non-serializable fields (MockitoCore, ReturnsEmptyValues) and anonymous inner classes that do not implement Serializable, causing serialization failures.",
+  "hypothesis": "The NotSerializableException is caused by ReturnsDeepStubs having non-serializable fields (mockitoCore, delegate) and creating non-serializable anonymous inner classes (at lines 104 and 114) while the class itself implements Serializable. The fix requires marking these fields as transient and ensuring the anonymous inner classes are serializable.",
+  "prediction": "The fix will involve marking the fields as transient, adding lazy initialization for them, and making the anonymous inner classes implement Serializable.",
+  "experiment_rationale": "The source code confirms the presence of non-serializable fields in a class that claims to be Serializable, which is a classic structural relationship defect where the object graph's serialization contract is violated.",
+  "reasoning_summary": "The class implements Serializable, but its state includes objects that are not serializable. This violates the contract of the Serializable interface. The fix is to manage these dependencies as transient and ensure all components of the object graph are serializable.",
+  "evidence_used": [
+    "The source code of ReturnsDeepStubs shows it implements Serializable but has non-transient fields of types MockitoCore and ReturnsEmptyValues, and uses anonymous inner classes that do not implement Serializable."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Function/Class/Object",
+      "why_not_primary": "While the fix involves adding methods and changing class structure, the root cause is the violation of the serialization relationship between the class and its fields/inner classes."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The NotSerializableException occurs because ReturnsDeepStubs contains non-serializable fields (MockitoCore and ReturnsEmptyValues) and uses an anonymous inner class (Answer) that is not serializable, which prevents the entire mock object graph from being serialized.",
+      "leading_type": "Relationship",
+      "rival_type": "Function/Class/Object",
+      "prediction": "The source code for ReturnsDeepStubs will show that it implements Serializable but contains non-transient fields that are not serializable, and the anonymous inner class used in addAnswer does not implement Serializable.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.stubbing.defaultanswers.ReturnsDeepStubs"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.stubbing.defaultanswers.ReturnsDeepStubs\",\n  \"total_lines\": 130,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"      1: /*\\n      2:  * Copyright (c) 2007 Mockito contributors\\n      3:  * This program is made available under the terms of the MIT License.\\n      4:  */\\n      5: package org.mockito.internal.stubbing.defaultanswers;\\n      6: \\n      7: import static org.mockito.Mockito.*;\\n      8: \\n      9: import java.io.Serializable;\\n     10: \\n     11: import org.mockito.MockSettings;\\n     12: import org.mockito.internal.InternalMockHandler;\\n     13: import org.mockito.internal.MockitoCore;\\n     14: import org.mockito.internal.creation.settings.CreationSettings;\\n     15: import org.mockito.internal.stubbing.InvocationContainerImpl;\\n     16: import org.mockito.internal.stubbing.StubbedInvocationMatcher;\\n     17: import org.mockito.internal.util.MockUtil;\\n     18: import org.mockito.internal.util.reflection.GenericMetadataSupport;\\n     19: import org.mockito.invocation.InvocationOnMock;\\n     20: import org.mockito.stubbing.Answer;\\n     21: \\n     22: /**\\n     23:  * Returning deep stub implementation.\\n     24:  *\\n     25:  * Will return previously created mock if the invocation matches.\\n     26:  *\\n     27:  * <p>Supports nested generic information, with this answer you can write code like this :\\n     28:  *\\n     29:  * <pre class=\\\"code\\\"><code class=\\\"java\\\">\\n     30:  *     interface GenericsNest&lt;K extends Comparable&lt;K&gt; & Cloneable&gt; extends Map&lt;K, Set&lt;Number&gt;&gt; {}\\n     31:  *\\n     32:  *     GenericsNest&lt;?&gt; mock = mock(GenericsNest.class, new ReturnsGenericDeepStubs());\\n     33:  *     Number number = mock.entrySet().iterator().next().getValue().iterator().next();\\n     34:  * </code></pre>\\n     35:  * </p>\\n     36:  *\\n     37:  * @see org.mockito.Mockito#RETURNS_DEEP_STUBS\\n     38:  * @see org.mockito.Answers#RETURNS_D",
+      "observation_truncated": true,
+      "observation_chars": 6690,
+      "duration_seconds": 1.681
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "private MockitoCore mockitoCore = new MockitoCore();\n    private ReturnsEmptyValues delegate = new ReturnsEmptyValues();",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The NotSerializableException is caused by ReturnsDeepStubs having non-serializable fields (mockitoCore, delegate) and creating non-serializable anonymous inner classes (at lines 104 and 114) while the class itself implements Serializable. The fix requires marking these fields as transient and ensuring the anonymous inner classes are serializable.",
+      "leading_type": "Relationship",
+      "rival_type": "Function/Class/Object",
+      "prediction": "The fix will involve marking the fields as transient, adding lazy initialization for them, and making the anonymous inner classes implement Serializable.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Mark 'mockitoCore' and 'delegate' as 'transient', add lazy initialization methods for them, and make the anonymous inner classes implement 'Serializable'.",
+      "conclusion_odc_type": "Relationship",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 3.307
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 4.988,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Mark 'mockitoCore' and 'delegate' as 'transient', add lazy initialization methods for them, and make the anonymous inner classes implement 'Serializable'.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Relationship\", \"family\": \"Structural\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The class ReturnsDeepStubs implements Serializable but contains non-serializable fields (MockitoCore, ReturnsEmptyValues) and anonymous inner classes that do not implement Serializable, causing serialization failures.\", \"hypothesis\": \"The NotSerializableException is caused by ReturnsDeepStubs having non-serializable fields (mockitoCore, delegate) and creating non-serializable anonymous inner classes (at lines 104 and 114) while the class itself implements Serializable. The fix requires marking these fields as transient and ensuring the anonymous inner classes are serializable.\", \"prediction\": \"The fix will involve marking the fields as transient, adding lazy initialization for them, and making the anonymous inner classes implement Serializable.\", \"experiment_rationale\": \"The source code confirms the presence of non-serializable fields in a class that claims to be Serializable, which is a classic structural relationship defect where the object graph's serialization contract is violated.\", \"reasoning_summary\": \"The class implements Serializable, but its state includes objects that are not serializable. This violates the contract of the Serializable interface. The fix is to manage these dependencies as transient and ensure all components of the object graph are serializable.\", \"evidence_used\": [\"The source code of ReturnsDeepStubs shows it implements Serializable but has non-transient fields of types MockitoCore and ReturnsEmptyValues, and uses anonymous inner classes that do not implement Serializable.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Function/Class/Object\", \"why_not_primary\": \"While the fix involves adding methods and changing class structure, the root cause is the violation of the serialization relationship between the class and its fields/inner classes.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

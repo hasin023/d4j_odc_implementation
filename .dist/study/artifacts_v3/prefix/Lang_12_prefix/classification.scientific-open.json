@@ -1,0 +1,130 @@
+{
+  "project_id": "Lang",
+  "bug_id": 12,
+  "version_id": "12b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T17:30:17+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The method RandomStringUtils.random performs an array access using a random index derived from 'gap' (the length of the provided 'chars' array) without verifying that the array is not empty. This leads to an ArrayIndexOutOfBoundsException when an empty array is passed.",
+  "hypothesis": "The method lacks a validation check for the 'chars' array length, which is a classic 'Checking' defect.",
+  "prediction": "Adding a check for empty 'chars' array will resolve the exception.",
+  "experiment_rationale": "The source code inspection confirmed that the method directly uses the 'chars' array without checking if it is empty, confirming the 'Checking' hypothesis.",
+  "reasoning_summary": "The bug is a missing validation of input data (the 'chars' array). The ODC taxonomy defines 'Checking' as 'Errors caused by missing or incorrect validation of parameters or data in conditional statements'. This fits perfectly.",
+  "evidence_used": [
+    "The source code at line 248 shows the direct access to 'chars' without checking its length.",
+    "The stack trace confirms an ArrayIndexOutOfBoundsException occurs at this line."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "The fix is not about changing the algorithm itself, but about adding a guard clause to validate input, which is the definition of 'Checking'."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The method RandomStringUtils.random(int, int, int, boolean, boolean, char[], Random) fails because it does not validate that the provided 'chars' array is non-empty when 'chars' is not null, leading to an ArrayIndexOutOfBoundsException when attempting to access it.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The source code for RandomStringUtils.random will show that there is no check for 'chars.length == 0' before the code attempts to access the 'chars' array, and the fix will involve adding this validation.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.lang3.RandomStringUtils"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang3.RandomStringUtils\",\n  \"total_lines\": 324,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 53,\n      \"end_line\": 55,\n      \"signature\": \"public RandomStringUtils() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 68,\n      \"end_line\": 70,\n      \"signature\": \"public static String random(int count) {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 82,\n      \"end_line\": 84,\n      \"signature\": \"public static String randomAscii(int count) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 96,\n      \"end_line\": 98,\n      \"signature\": \"public static String randomAlphabetic(int count) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 110,\n      \"end_line\": 112,\n      \"signature\": \"public static String randomAlphanumeric(int count) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 124,\n      \"end_line\": 126,\n      \"signature\": \"public static String randomNumeric(int count) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 142,\n      \"end_line\": 144,\n      \"signature\": \"public static String random(int count, boolean letters, boolean numbers) {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 162,\n      \"end_line\": 164,\n      \"signature\": \"public static String random(int count, int start, int end, boolean letters, boolean numbers) {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 186,\n      \"end_line\": 188,\n      \"signature\": \"public static String random(int count, int start, int end, boolean letters, boolean numbers, char... chars) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 223,\n      \"end_line\": 282,\n      \"signature\": \"public static String random(int count, int start, int end, boolean letters, boolean numbers,\",\n      \"executed_lines\": 11\n    },\n    {\n      \"line\": 298,\n      \"end_line\": 303,\n      \"signature\": \"public static String random(int count, String chars) {\",\n      \"executed_lines\": 0\n    ",
+      "observation_truncated": true,
+      "observation_chars": 2262,
+      "duration_seconds": 7.145
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "public static String random(int count, char... chars) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method RandomStringUtils.random(int, char...) calls the internal random method with 'chars.length' as the 'end' parameter. When 'chars' is empty, 'end' is 0. The internal method then uses 'end' to calculate a range, and if 'chars' is not null, it attempts to access 'chars[random.nextInt(gap) + start]'. If 'chars' is empty, this access is invalid, causing an ArrayIndexOutOfBoundsException. The fix is to add a check for 'chars.length == 0' in the public method or the internal method.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The internal method 'random(int, int, int, boolean, boolean, char[], Random)' will lack a check for 'chars.length == 0' when 'chars' is not null, and the fix will be to add this validation.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.lang3.RandomStringUtils:223-282"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang3.RandomStringUtils\",\n  \"total_lines\": 324,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    223:     public static String random(int count, int start, int end, boolean letters, boolean numbers,\\n    224:                                 char[] chars, Random random) {\\n*   225:         if (count == 0) {\\n    226:             return \\\"\\\";\\n*   227:         } else if (count < 0) {\\n*   228:             throw new IllegalArgumentException(\\\"Requested random string length \\\" + count + \\\" is less than 0.\\\");\\n    229:         }\\n    230: \\n*   231:         if (start == 0 && end == 0) {\\n*   232:                 if (!letters && !numbers) {\\n*   233:                     end = Integer.MAX_VALUE;\\n    234:                 } else {\\n    235:                     end = 'z' + 1;\\n    236:                     start = ' ';                \\n    237:                 }\\n    238:         }\\n    239: \\n*   240:         char[] buffer = new char[count];\\n*   241:         int gap = end - start;\\n    242: \\n*   243:         while (count-- != 0) {\\n    244:             char ch;\\n*   245:             if (chars == null) {\\n    246:                 ch = (char) (random.nextInt(gap) + start);\\n    247:             } else {\\n*   248:                 ch = chars[random.nextInt(gap) + start];\\n    249:             }\\n    250:             if (letters && Character.isLetter(ch)\\n    251:                     || numbers && Character.isDigit(ch)\\n    252:                     || !letters && !numbers) {\\n    253:                 if(ch >= 56320 && ch <= 57343) {\\n    254:                     if(count == 0) {\\n    255:                         count++;\\n    256:                     } else {\\n    257:                         // low surrogate, insert high surrogate after putting it in\\n    258:                         buffer[count] = ch;\\n    259:                         count--;\\n    260:                         buffer[coun",
+      "observation_truncated": true,
+      "observation_chars": 3057,
+      "duration_seconds": 3.14
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "ch = chars[random.nextInt(gap) + start];",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method RandomStringUtils.random(int, int, int, boolean, boolean, char[], Random) fails because it does not validate that the provided 'chars' array is non-empty when 'chars' is not null. Specifically, when 'chars' is provided, 'gap' is calculated as 'end - start' (which is 'chars.length - 0' in the public method), and 'random.nextInt(gap) + start' is used as an index into 'chars'. If 'chars' is empty, 'gap' is 0, 'random.nextInt(0)' throws an IllegalArgumentException, or if 'gap' is positive but 'start' is large, it causes an ArrayIndexOutOfBoundsException. The fix is to add a check for 'chars.length == 0' and throw an IllegalArgumentException.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "Adding a check 'if (chars != null && chars.length == 0) { throw new IllegalArgumentException(...); }' at the beginning of the method will prevent the ArrayIndexOutOfBoundsException.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "if (chars != null && chars.length == 0) { throw new IllegalArgumentException(\"The chars array must not be empty\"); }",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 4.903
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 15.188,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "if (chars != null && chars.length == 0) { throw new IllegalArgumentException(\"The chars array must not be empty\"); }",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The method RandomStringUtils.random performs an array access using a random index derived from 'gap' (the length of the provided 'chars' array) without verifying that the array is not empty. This leads to an ArrayIndexOutOfBoundsException when an empty array is passed.\", \"hypothesis\": \"The method lacks a validation check for the 'chars' array length, which is a classic 'Checking' defect.\", \"prediction\": \"Adding a check for empty 'chars' array will resolve the exception.\", \"experiment_rationale\": \"The source code inspection confirmed that the method directly uses the 'chars' array without checking if it is empty, confirming the 'Checking' hypothesis.\", \"reasoning_summary\": \"The bug is a missing validation of input data (the 'chars' array). The ODC taxonomy defines 'Checking' as 'Errors caused by missing or incorrect validation of parameters or data in conditional statements'. This fits perfectly.\", \"evidence_used\": [\"The source code at line 248 shows the direct access to 'chars' without checking its length.\", \"The stack trace confirms an ArrayIndexOutOfBoundsException occurs at this line.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"The fix is not about changing the algorithm itself, but about adding a guard clause to validate input, which is the definition of 'Checking'.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

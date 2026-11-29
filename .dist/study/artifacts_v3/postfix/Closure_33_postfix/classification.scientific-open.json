@@ -1,0 +1,100 @@
+{
+  "project_id": "Closure",
+  "bug_id": 33,
+  "version_id": "33b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T12:21:28+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The method matchConstraint is documented to only apply to anonymous types, but the implementation lacks a check for this condition, leading to incorrect behavior on named types.",
+  "hypothesis": "The bug is a missing validation check (hasReferenceName) in matchConstraint, which causes it to incorrectly apply constraints to named object types.",
+  "prediction": "The fix adds a guard clause to return early if the object has a reference name.",
+  "experiment_rationale": "The source code confirms the method lacks the check, and the fix provided in the oracle confirms the addition of the missing check.",
+  "reasoning_summary": "The bug is a classic 'missing check' scenario. The code comments explicitly state the intent ('We only want to match contraints on anonymous types'), but the implementation lacks the corresponding validation. Adding the check is a 'Checking' type fix.",
+  "evidence_used": [
+    "Observation #1"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "The fix is not changing the logic of the constraint matching itself, but rather adding a guard to prevent it from running in invalid contexts."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The bug is caused by PrototypeObjectType.matchConstraint incorrectly applying constraints to named object types (types with reference names), which leads to incorrect type inference or type mismatch errors when these objects are used in different contexts. The fix adds a check to return early if the object has a reference name.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code of PrototypeObjectType.matchConstraint will show that it currently proceeds to match constraints even for objects that have a reference name, and the fix will introduce a guard clause to prevent this.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.rhino.jstype.PrototypeObjectType#matchConstraint"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.rhino.jstype.PrototypeObjectType\",\n  \"total_lines\": 581,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    555:   public void matchConstraint(ObjectType constraintObj) {\\n    556:     // We only want to match contraints on anonymous types.\\n    557: \\n    558:     // Handle the case where the constraint object is a record type.\\n    559:     //\\n    560:     // param constraintObj {{prop: (number|undefined)}}\\n    561:     // function f(constraintObj) {}\\n    562:     // f({});\\n    563:     //\\n    564:     // We want to modify the object literal to match the constraint, by\\n    565:     // taking any each property on the record and trying to match\\n    566:     // properties on this object.\\n*   567:     if (constraintObj.isRecordType()) {\\n*   568:       for (String prop : constraintObj.getOwnPropertyNames()) {\\n*   569:         JSType propType = constraintObj.getPropertyType(prop);\\n*   570:         if (!isPropertyTypeDeclared(prop)) {\\n*   571:           JSType typeToInfer = propType;\\n*   572:           if (!hasProperty(prop)) {\\n*   573:             typeToInfer = getNativeType(JSTypeNative.VOID_TYPE)\\n*   574:                 .getLeastSupertype(propType);\\n    575:           }\\n*   576:           defineInferredProperty(prop, typeToInfer, null);\\n    577:         }\\n*   578:       }\\n    579:     }\\n*   580:   }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1431,
+      "duration_seconds": 52.705
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "555:   public void matchConstraint(ObjectType constraintObj) {\n    556:     // We only want to match contraints on anonymous types.",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method matchConstraint in PrototypeObjectType is intended to only operate on anonymous types, but it currently lacks a check to verify this, causing it to incorrectly apply constraints to named object types. The fix is to add a guard clause that returns early if the object has a reference name.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The fix will be to add 'if (hasReferenceName()) { return; }' at the beginning of the matchConstraint method, which confirms that the defect is a missing validation check.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "--- a/src/com/google/javascript/rhino/jstype/PrototypeObjectType.java\n+++ b/src/com/google/javascript/rhino/jstype/PrototypeObjectType.java\n@@ -554,6 +554,9 @@\n   @Override\n   public void matchConstraint(ObjectType constraintObj) {\n     // We only want to match contraints on anonymous types.\n+    if (hasReferenceName()) {\n+      return;\n+    }\n \n     // Handle the case where the constraint object is a record type.",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 43.516
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 96.221,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "--- a/src/com/google/javascript/rhino/jstype/PrototypeObjectType.java\n+++ b/src/com/google/javascript/rhino/jstype/PrototypeObjectType.java\n@@ -554,6 +554,9 @@\n   @Override\n   public void matchConstraint(ObjectType constraintObj) {\n     // We only want to match contraints on anonymous types.\n+    if (hasReferenceName()) {\n+      return;\n+    }\n \n     // Handle the case where the constraint object is a record type.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The method matchConstraint is documented to only apply to anonymous types, but the implementation lacks a check for this condition, leading to incorrect behavior on named types.\", \"hypothesis\": \"The bug is a missing validation check (hasReferenceName) in matchConstraint, which causes it to incorrectly apply constraints to named object types.\", \"prediction\": \"The fix adds a guard clause to return early if the object has a reference name.\", \"experiment_rationale\": \"The source code confirms the method lacks the check, and the fix provided in the oracle confirms the addition of the missing check.\", \"reasoning_summary\": \"The bug is a classic 'missing check' scenario. The code comments explicitly state the intent ('We only want to match contraints on anonymous types'), but the implementation lacks the corresponding validation. Adding the check is a 'Checking' type fix.\", \"evidence_used\": [\"Observation #1\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"The fix is not changing the logic of the constraint matching itself, but rather adding a guard to prevent it from running in invalid contexts.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

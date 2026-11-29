@@ -1,0 +1,101 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 10,
+  "version_id": "10b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T12:50:16+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The source code of ReturnsDeepStubs confirms that withSettingsUsing unconditionally calls .serializable() on every deep-stubbed mock, which is the root cause of the reported exception when the stubbed type is not serializable.",
+  "hypothesis": "The ReturnsDeepStubs class is incorrectly forcing all deep-stubbed mocks to be serializable by unconditionally calling .serializable() in withSettingsUsing, which causes an exception when the deep-stubbed type does not meet serialization requirements. The fix is to propagate the serialization settings from the parent mock instead.",
+  "prediction": "The fix will involve modifying newDeepStubMock to accept the parent mock, retrieving its serialization settings, and passing those settings to withSettingsUsing, which will then use them instead of unconditionally calling .serializable().",
+  "experiment_rationale": "The source code inspection confirmed the unconditional call to .serializable() in the method responsible for creating deep stub settings.",
+  "reasoning_summary": "The bug is caused by an incorrect implementation of the deep stub creation logic, which forces serialization on all sub-mocks. This is a procedural error in how the mock settings are constructed, fitting the Algorithm/Method ODC type.",
+  "evidence_used": [
+    "Observation #1"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Interface/O-O Messages",
+      "why_not_primary": "While the fix involves passing a new parameter (the parent mock), the core issue is the logic that decides whether to enable serialization, which is an internal algorithmic decision within the class."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The ReturnsDeepStubs class is incorrectly forcing all deep-stubbed mocks to be serializable, regardless of whether the parent mock was configured to be serializable. This causes an exception when the deep-stubbed type does not meet the requirements for serialization (e.g., no no-arg constructor). The fix should propagate the serialization settings from the parent mock to the deep-stubbed mock instead of unconditionally calling .serializable().",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "The source code of ReturnsDeepStubs will show that newDeepStubMock calls withSettingsUsing, which unconditionally calls .serializable() on the MockSettings object, without checking the parent mock's serialization configuration.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.stubbing.defaultanswers.ReturnsDeepStubs"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.stubbing.defaultanswers.ReturnsDeepStubs\",\n  \"total_lines\": 162,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 46,\n      \"end_line\": 56,\n      \"signature\": \"public Object answer(InvocationOnMock invocation) throws Throwable {\",\n      \"executed_lines\": 5\n    },\n    {\n      \"line\": 58,\n      \"end_line\": 74,\n      \"signature\": \"private Object deepStub(InvocationOnMock invocation, GenericMetadataSupport returnTypeGenericMetadata) throws Throwable {\",\n      \"executed_lines\": 5\n    },\n    {\n      \"line\": 87,\n      \"end_line\": 92,\n      \"signature\": \"private Object newDeepStubMock(GenericMetadataSupport returnTypeGenericMetadata) {\",\n      \"executed_lines\": 3\n    },\n    {\n      \"line\": 94,\n      \"end_line\": 101,\n      \"signature\": \"private MockSettings withSettingsUsing(GenericMetadataSupport returnTypeGenericMetadata) {\",\n      \"executed_lines\": 4\n    },\n    {\n      \"line\": 104,\n      \"end_line\": 106,\n      \"signature\": \"private ReturnsDeepStubs returnsDeepStubsAnswerUsing(final GenericMetadataSupport returnTypeGenericMetadata) {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 108,\n      \"end_line\": 111,\n      \"signature\": \"private Object recordDeepStubAnswer(final Object mock, InvocationContainerImpl container) throws Throwable {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 113,\n      \"end_line\": 116,\n      \"signature\": \"protected GenericMetadataSupport actualParameterizedType(Object mock) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 123,\n      \"end_line\": 125,\n      \"signature\": \"public ReturnsDeepStubsSerializationFallback(GenericMetadataSupport returnTypeGenericMetadata) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 128,\n      \"end_line\": 130,\n      \"signature\": \"protected GenericMetadataSupport actualParameterizedType(Object mock) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 131,\n      \"end_line\": 133,\n      ",
+      "observation_truncated": true,
+      "observation_chars": 2668,
+      "duration_seconds": 465.164
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "private MockSettings withSettingsUsing(GenericMetadataSupport returnTypeGenericMetadata) {\n        MockSettings mockSettings = returnTypeGenericMetadata.hasRawExtraInterfaces() ?\n                withSettings().extraInterfaces(returnTypeGenericMetadata.rawExtraInterfaces())\n                : withSettings();\n\n        return mockSettings.serializable()\n                .defaultAnswer(returnsDeepStubsAnswerUsing(returnTypeGenericMetadata));\n    }",
+      "quote_verified": true,
+      "quote_matched": "class_file",
+      "hypothesis": "The ReturnsDeepStubs class is incorrectly forcing all deep-stubbed mocks to be serializable by unconditionally calling .serializable() in withSettingsUsing, which causes an exception when the deep-stubbed type does not meet serialization requirements. The fix is to propagate the serialization settings from the parent mock instead.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "The fix will involve modifying newDeepStubMock to accept the parent mock, retrieving its serialization settings, and passing those settings to withSettingsUsing, which will then use them instead of unconditionally calling .serializable().",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify newDeepStubMock to take the parent mock as an argument, retrieve its MockCreationSettings, and pass these settings to withSettingsUsing. Update withSettingsUsing to use these settings to conditionally configure serialization instead of calling .serializable() unconditionally.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 4.013
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 469.177,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify newDeepStubMock to take the parent mock as an argument, retrieve its MockCreationSettings, and pass these settings to withSettingsUsing. Update withSettingsUsing to use these settings to conditionally configure serialization instead of calling .serializable() unconditionally.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The source code of ReturnsDeepStubs confirms that withSettingsUsing unconditionally calls .serializable() on every deep-stubbed mock, which is the root cause of the reported exception when the stubbed type is not serializable.\", \"hypothesis\": \"The ReturnsDeepStubs class is incorrectly forcing all deep-stubbed mocks to be serializable by unconditionally calling .serializable() in withSettingsUsing, which causes an exception when the deep-stubbed type does not meet serialization requirements. The fix is to propagate the serialization settings from the parent mock instead.\", \"prediction\": \"The fix will involve modifying newDeepStubMock to accept the parent mock, retrieving its serialization settings, and passing those settings to withSettingsUsing, which will then use them instead of unconditionally calling .serializable().\", \"experiment_rationale\": \"The source code inspection confirmed the unconditional call to .serializable() in the method responsible for creating deep stub settings.\", \"reasoning_summary\": \"The bug is caused by an incorrect implementation of the deep stub creation logic, which forces serialization on all sub-mocks. This is a procedural error in how the mock settings are constructed, fitting the Algorithm/Method ODC type.\", \"evidence_used\": [\"Observation #1\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Interface/O-O Messages\", \"why_not_primary\": \"While the fix involves passing a new parameter (the parent mock), the core issue is the logic that decides whether to enable serialization, which is an internal algorithmic decision within the class.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

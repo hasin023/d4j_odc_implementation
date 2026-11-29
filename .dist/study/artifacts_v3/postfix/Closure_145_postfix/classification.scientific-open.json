@@ -1,0 +1,100 @@
+{
+  "project_id": "Closure",
+  "bug_id": 145,
+  "version_id": "145b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-29T02:59:14+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The method isOneExactlyFunctionOrDo only checks if a node is a FUNCTION or DO, ignoring LABEL nodes that wrap these statements. This causes the compiler to incorrectly determine that a labeled DO loop or function does not need braces, leading to syntax errors in browsers like IE and Safari.",
+  "hypothesis": "The method isOneExactlyFunctionOrDo fails to account for Token.LABEL nodes, which wrap the actual statement (like a DO loop or FUNCTION). Because it only checks for FUNCTION or DO types directly, it returns false for labeled statements, causing the code generator to omit necessary braces that browsers like IE and Safari require for labeled loops/functions.",
+  "prediction": "The fix will involve updating isOneExactlyFunctionOrDo to recursively check the child of a LABEL node, ensuring that if the labeled statement is a DO or FUNCTION, it correctly identifies it as such.",
+  "experiment_rationale": "The source code confirmed that the method only checks for FUNCTION or DO types, completely ignoring LABEL nodes, which directly explains why labeled statements are not being correctly identified for brace insertion.",
+  "reasoning_summary": "The bug is a failure to correctly identify the structure of labeled statements, which is a procedural logic error in the code generator. The fix requires implementing a recursive check to traverse the label node to find the underlying statement type. This is a classic Algorithm/Method defect as it involves correcting the logic used to classify nodes for code generation.",
+  "evidence_used": [
+    "The source code of isOneExactlyFunctionOrDo shows it only checks for FUNCTION or DO types, ignoring LABEL nodes."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix involves adding a check (if statement), the core issue is the logic used to determine the node type, which is an algorithmic classification problem rather than a simple parameter validation error."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The CodeGenerator fails to correctly identify when a labeled statement (like a labeled DO loop or function) requires curly braces to be valid in certain browsers (IE/Safari). The current implementation of isOneExactlyFunctionOrDo likely does not correctly traverse or inspect the structure of labeled nodes, leading to the omission of necessary blocks.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for CodeGenerator#isOneExactlyFunctionOrDo will show that it does not handle Token.LABEL nodes, causing it to return false for labeled DO loops or functions, which in turn prevents the code generator from adding the required block braces.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.CodeGenerator#isOneExactlyFunctionOrDo"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.CodeGenerator\",\n  \"total_lines\": 1049,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    708:   private boolean isOneExactlyFunctionOrDo(Node n) {\\n    709:         // For labels with block children, we need to ensure that a\\n    710:         // labeled FUNCTION or DO isn't generated when extraneous BLOCKs \\n    711:         // are skipped. \\n    712:           // Either a empty statement or an block with more than one child,\\n    713:           // way it isn't a FUNCTION or DO.\\n*   714:       return (n.getType() == Token.FUNCTION || n.getType() == Token.DO);\\n    715:   }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 679,
+      "duration_seconds": 5.31
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "return (n.getType() == Token.FUNCTION || n.getType() == Token.DO);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method isOneExactlyFunctionOrDo fails to account for Token.LABEL nodes, which wrap the actual statement (like a DO loop or FUNCTION). Because it only checks for FUNCTION or DO types directly, it returns false for labeled statements, causing the code generator to omit necessary braces that browsers like IE and Safari require for labeled loops/functions.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve updating isOneExactlyFunctionOrDo to recursively check the child of a LABEL node, ensuring that if the labeled statement is a DO or FUNCTION, it correctly identifies it as such.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify isOneExactlyFunctionOrDo to handle Token.LABEL by recursively calling itself on the labeled statement (the last child of the label node), while also ensuring that block children are handled correctly.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 265.501
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 270.811,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify isOneExactlyFunctionOrDo to handle Token.LABEL by recursively calling itself on the labeled statement (the last child of the label node), while also ensuring that block children are handled correctly.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The method isOneExactlyFunctionOrDo only checks if a node is a FUNCTION or DO, ignoring LABEL nodes that wrap these statements. This causes the compiler to incorrectly determine that a labeled DO loop or function does not need braces, leading to syntax errors in browsers like IE and Safari.\", \"hypothesis\": \"The method isOneExactlyFunctionOrDo fails to account for Token.LABEL nodes, which wrap the actual statement (like a DO loop or FUNCTION). Because it only checks for FUNCTION or DO types directly, it returns false for labeled statements, causing the code generator to omit necessary braces that browsers like IE and Safari require for labeled loops/functions.\", \"prediction\": \"The fix will involve updating isOneExactlyFunctionOrDo to recursively check the child of a LABEL node, ensuring that if the labeled statement is a DO or FUNCTION, it correctly identifies it as such.\", \"experiment_rationale\": \"The source code confirmed that the method only checks for FUNCTION or DO types, completely ignoring LABEL nodes, which directly explains why labeled statements are not being correctly identified for brace insertion.\", \"reasoning_summary\": \"The bug is a failure to correctly identify the structure of labeled statements, which is a procedural logic error in the code generator. The fix requires implementing a recursive check to traverse the label node to find the underlying statement type. This is a classic Algorithm/Method defect as it involves correcting the logic used to classify nodes for code generation.\", \"evidence_used\": [\"The source code of isOneExactlyFunctionOrDo shows it only checks for FUNCTION or DO types, ignoring LABEL nodes.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix involves adding a check (if statement), the core issue is the logic used to determine the node type, which is an algorithmic classification problem rather than a simple parameter validation error.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

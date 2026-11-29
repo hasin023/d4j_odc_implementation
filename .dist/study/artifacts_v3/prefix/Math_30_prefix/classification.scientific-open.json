@@ -1,0 +1,129 @@
+{
+  "project_id": "Math",
+  "bug_id": 30,
+  "version_id": "30b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T00:24:22+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The method calculateAsymptoticPValue performs intermediate calculations using integer arithmetic (n1 * n2 and n1n2prod * (n1 + n2 + 1)), which overflows for large inputs.",
+  "hypothesis": "The calculation of n1n2prod using integer multiplication (n1 * n2) overflows when n1 and n2 are large (e.g., 1500 * 1500 = 2,250,000, which is fine, but the subsequent calculation n1n2prod * (n1 + n2 + 1) in line 177 also uses integer arithmetic before division, which can easily exceed Integer.MAX_VALUE). The fix is to perform these calculations using double precision.",
+  "prediction": "Changing the type of n1n2prod to double or casting the operands to double will resolve the overflow and fix the test failure.",
+  "experiment_rationale": "The source code confirms that integer arithmetic is used for intermediate values in the Mann-Whitney U test asymptotic p-value calculation, which is the root cause of the overflow reported in the bug description.",
+  "reasoning_summary": "The bug is caused by integer overflow in the calculation of the variance of the U statistic. The fix requires changing the data type of intermediate variables to double to accommodate larger values, which is a classic Algorithm/Method correction.",
+  "evidence_used": [
+    "final int n1n2prod = n1 * n2;"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Assignment/Initialization",
+      "why_not_primary": "While the fix involves changing the type of a variable, the core issue is the choice of arithmetic (integer vs double) for the algorithm's intermediate steps, not just the initialization of a value."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The Mann-Whitney U test calculation for asymptotic p-values uses integer arithmetic for intermediate values (like n1 * n2), which overflows when the input arrays are large (e.g., 1500 elements each, 1500*1500 = 2,250,000, which fits in int, but perhaps the calculation involves larger products or sums that exceed Integer.MAX_VALUE).",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The source code for MannWhitneyUTest.calculateAsymptoticPValue will show integer multiplication or accumulation that should be performed using doubles to avoid overflow.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math3.stat.inference.MannWhitneyUTest"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math3.stat.inference.MannWhitneyUTest\",\n  \"total_lines\": 234,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 44,\n      \"end_line\": 47,\n      \"signature\": \"public MannWhitneyUTest() {\",\n      \"executed_lines\": 3\n    },\n    {\n      \"line\": 58,\n      \"end_line\": 61,\n      \"signature\": \"public MannWhitneyUTest(final NaNStrategy nanStrategy,\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 71,\n      \"end_line\": 82,\n      \"signature\": \"private void ensureDataConformance(final double[] x, final double[] y)\",\n      \"executed_lines\": 3\n    },\n    {\n      \"line\": 89,\n      \"end_line\": 96,\n      \"signature\": \"private double[] concatenateSamples(final double[] x, final double[] y) {\",\n      \"executed_lines\": 4\n    },\n    {\n      \"line\": 126,\n      \"end_line\": 156,\n      \"signature\": \"public double mannWhitneyU(final double[] x, final double[] y)\",\n      \"executed_lines\": 9\n    },\n    {\n      \"line\": 168,\n      \"end_line\": 184,\n      \"signature\": \"private double calculateAsymptoticPValue(final double Umin,\",\n      \"executed_lines\": 6\n    },\n    {\n      \"line\": 218,\n      \"end_line\": 232,\n      \"signature\": \"public double mannWhitneyUTest(final double[] x, final double[] y)\",\n      \"executed_lines\": 4\n    }\n  ],\n  \"hint\": \"file is 234 lines; request 'Class#methodName' or 'Class:START-END' (max 150 lines)\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1426,
+      "duration_seconds": 2.184
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "private double calculateAsymptoticPValue(final double Umin,",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method calculateAsymptoticPValue uses integer arithmetic for intermediate calculations involving n1 and n2, which causes overflow when n1 and n2 are large (e.g., 1500).",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The implementation of calculateAsymptoticPValue will show expressions like (n1 * n2) or similar products using integer types instead of doubles.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math3.stat.inference.MannWhitneyUTest:168-184"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math3.stat.inference.MannWhitneyUTest\",\n  \"total_lines\": 234,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    168:     private double calculateAsymptoticPValue(final double Umin,\\n    169:                                              final int n1,\\n    170:                                              final int n2)\\n    171:         throws ConvergenceException, MaxCountExceededException {\\n    172: \\n*   173:         final int n1n2prod = n1 * n2;\\n    174: \\n    175:         // http://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U#Normal_approximation\\n*   176:         final double EU = n1n2prod / 2.0;\\n*   177:         final double VarU = n1n2prod * (n1 + n2 + 1) / 12.0;\\n    178: \\n*   179:         final double z = (Umin - EU) / FastMath.sqrt(VarU);\\n    180: \\n*   181:         final NormalDistribution standardNormal = new NormalDistribution(0, 1);\\n    182: \\n*   183:         return 2 * standardNormal.cumulativeProbability(z);\\n    184:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1048,
+      "duration_seconds": 2.368
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "final int n1n2prod = n1 * n2;",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The calculation of n1n2prod using integer multiplication (n1 * n2) overflows when n1 and n2 are large (e.g., 1500 * 1500 = 2,250,000, which is fine, but the subsequent calculation n1n2prod * (n1 + n2 + 1) in line 177 also uses integer arithmetic before division, which can easily exceed Integer.MAX_VALUE). The fix is to perform these calculations using double precision.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "Changing the type of n1n2prod to double or casting the operands to double will resolve the overflow and fix the test failure.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Change 'final int n1n2prod = n1 * n2;' to 'final double n1n2prod = (double) n1 * n2;' and ensure subsequent calculations use double precision.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 3.632
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 8.185,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Change 'final int n1n2prod = n1 * n2;' to 'final double n1n2prod = (double) n1 * n2;' and ensure subsequent calculations use double precision.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The method calculateAsymptoticPValue performs intermediate calculations using integer arithmetic (n1 * n2 and n1n2prod * (n1 + n2 + 1)), which overflows for large inputs.\", \"hypothesis\": \"The calculation of n1n2prod using integer multiplication (n1 * n2) overflows when n1 and n2 are large (e.g., 1500 * 1500 = 2,250,000, which is fine, but the subsequent calculation n1n2prod * (n1 + n2 + 1) in line 177 also uses integer arithmetic before division, which can easily exceed Integer.MAX_VALUE). The fix is to perform these calculations using double precision.\", \"prediction\": \"Changing the type of n1n2prod to double or casting the operands to double will resolve the overflow and fix the test failure.\", \"experiment_rationale\": \"The source code confirms that integer arithmetic is used for intermediate values in the Mann-Whitney U test asymptotic p-value calculation, which is the root cause of the overflow reported in the bug description.\", \"reasoning_summary\": \"The bug is caused by integer overflow in the calculation of the variance of the U statistic. The fix requires changing the data type of intermediate variables to double to accommodate larger values, which is a classic Algorithm/Method correction.\", \"evidence_used\": [\"final int n1n2prod = n1 * n2;\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Assignment/Initialization\", \"why_not_primary\": \"While the fix involves changing the type of a variable, the core issue is the choice of arithmetic (integer vs double) for the algorithm's intermediate steps, not just the initialization of a value.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

@@ -1,0 +1,129 @@
+{
+  "project_id": "Time",
+  "bug_id": 23,
+  "version_id": "23b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T10:01:30+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The method getConvertedId contains a hardcoded HashMap that maps legacy time zone IDs to Joda-Time IDs. Line 577 explicitly maps 'WET' to 'Europe/London', which is incorrect and causes the observed test failure.",
+  "hypothesis": "The hardcoded mapping in getConvertedId incorrectly maps the time zone ID 'WET' to 'Europe/London'. This is a data error in the lookup table used for backward compatibility, which should be corrected to map 'WET' to 'WET' or the correct equivalent.",
+  "prediction": "Changing the mapping for 'WET' in the map initialization will resolve the ComparisonFailure in the test.",
+  "experiment_rationale": "The source code inspection confirmed the existence of the incorrect mapping in the static initialization block of the conversion map.",
+  "reasoning_summary": "The bug is a simple incorrect value in a lookup table. While it involves an assignment, it is part of an algorithm (the conversion logic) that provides a service (ID resolution). According to ODC, this is an Algorithm/Method defect because it is a local data structure correction that does not require a design change.",
+  "evidence_used": [
+    "map.put(\"WET\", \"Europe/London\");"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Assignment/Initialization",
+      "why_not_primary": "While it is an assignment, it is part of a larger algorithm for ID conversion. ODC guidelines suggest that if the fix is a simple correction of a value in a table, it can be Algorithm/Method if it's part of a procedure."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The mapping for the time zone ID 'WET' is incorrectly resolved to 'Europe/London' instead of 'WET' due to an incorrect entry in the internal mapping table used by DateTimeZone.forTimeZone.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The source code for DateTimeZone or a related provider class will contain a static map or lookup table where the key 'WET' is associated with the value 'Europe/London' instead of 'WET'.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.joda.time.DateTimeZone"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.joda.time.DateTimeZone\",\n  \"total_lines\": 1277,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 132,\n      \"end_line\": 162,\n      \"signature\": \"public static DateTimeZone getDefault() {\",\n      \"executed_lines\": 16\n    },\n    {\n      \"line\": 173,\n      \"end_line\": 184,\n      \"signature\": \"public static void setDefault(DateTimeZone zone) throws SecurityException {\",\n      \"executed_lines\": 7\n    },\n    {\n      \"line\": 203,\n      \"end_line\": 224,\n      \"signature\": \"public static DateTimeZone forID(String id) {\",\n      \"executed_lines\": 5\n    },\n    {\n      \"line\": 236,\n      \"end_line\": 238,\n      \"signature\": \"public static DateTimeZone forOffsetHours(int hoursOffset) throws IllegalArgumentException {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 253,\n      \"end_line\": 273,\n      \"signature\": \"public static DateTimeZone forOffsetHoursMinutes(int hoursOffset, int minutesOffset) throws IllegalArgumentException {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 281,\n      \"end_line\": 284,\n      \"signature\": \"public static DateTimeZone forOffsetMillis(int millisOffset) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 301,\n      \"end_line\": 338,\n      \"signature\": \"public static DateTimeZone forTimeZone(TimeZone zone) {\",\n      \"executed_lines\": 10\n    },\n    {\n      \"line\": 348,\n      \"end_line\": 366,\n      \"signature\": \"private static synchronized DateTimeZone fixedOffsetZone(String id, int offset) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 373,\n      \"end_line\": 375,\n      \"signature\": \"public static Set<String> getAvailableIDs() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 386,\n      \"end_line\": 388,\n      \"signature\": \"public static Provider getProvider() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 400,\n      \"end_line\": 406,\n      \"signature\": \"public static void setProvider(Provider provider) throws SecurityExcepti",
+      "observation_truncated": true,
+      "observation_chars": 8838,
+      "duration_seconds": 1.785
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "private static synchronized String getConvertedId(String id) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method getConvertedId in DateTimeZone contains a hardcoded mapping table that incorrectly maps 'WET' to 'Europe/London'. This mapping is used during the resolution of time zone IDs, causing the observed failure.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The source code of getConvertedId will reveal a static map or a series of if/else statements where 'WET' is explicitly mapped to 'Europe/London'.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.joda.time.DateTimeZone:558-598"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.joda.time.DateTimeZone\",\n  \"total_lines\": 1277,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    558:     private static synchronized String getConvertedId(String id) {\\n*   559:         Map<String, String> map = cZoneIdConversion;\\n*   560:         if (map == null) {\\n    561:             // Backwards compatibility with TimeZone.\\n*   562:             map = new HashMap<String, String>();\\n*   563:             map.put(\\\"GMT\\\", \\\"UTC\\\");\\n*   564:             map.put(\\\"MIT\\\", \\\"Pacific/Apia\\\");\\n*   565:             map.put(\\\"HST\\\", \\\"Pacific/Honolulu\\\");  // JDK 1.1 compatible\\n*   566:             map.put(\\\"AST\\\", \\\"America/Anchorage\\\");\\n*   567:             map.put(\\\"PST\\\", \\\"America/Los_Angeles\\\");\\n*   568:             map.put(\\\"MST\\\", \\\"America/Denver\\\");  // JDK 1.1 compatible\\n*   569:             map.put(\\\"PNT\\\", \\\"America/Phoenix\\\");\\n*   570:             map.put(\\\"CST\\\", \\\"America/Chicago\\\");\\n*   571:             map.put(\\\"EST\\\", \\\"America/New_York\\\");  // JDK 1.1 compatible\\n*   572:             map.put(\\\"IET\\\", \\\"America/Indianapolis\\\");\\n*   573:             map.put(\\\"PRT\\\", \\\"America/Puerto_Rico\\\");\\n*   574:             map.put(\\\"CNT\\\", \\\"America/St_Johns\\\");\\n*   575:             map.put(\\\"AGT\\\", \\\"America/Buenos_Aires\\\");\\n*   576:             map.put(\\\"BET\\\", \\\"America/Sao_Paulo\\\");\\n*   577:             map.put(\\\"WET\\\", \\\"Europe/London\\\");\\n*   578:             map.put(\\\"ECT\\\", \\\"Europe/Paris\\\");\\n*   579:             map.put(\\\"ART\\\", \\\"Africa/Cairo\\\");\\n*   580:             map.put(\\\"CAT\\\", \\\"Africa/Harare\\\");\\n*   581:             map.put(\\\"EET\\\", \\\"Europe/Bucharest\\\");\\n*   582:             map.put(\\\"EAT\\\", \\\"Africa/Addis_Ababa\\\");\\n*   583:             map.put(\\\"MET\\\", \\\"Asia/Tehran\\\");\\n*   584:             map.put(\\\"NET\\\", \\\"Asia/Yerevan\\\");\\n*   585:             map.put(\\\"PLT\\\", \\\"Asia/Karachi\\\");\\n*   586:             map.put(\\\"IST\\\", \\\"Asia/Calcutta\\\");\\n*   587:   ",
+      "observation_truncated": true,
+      "observation_chars": 2590,
+      "duration_seconds": 1.898
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "map.put(\"WET\", \"Europe/London\");",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The hardcoded mapping in getConvertedId incorrectly maps the time zone ID 'WET' to 'Europe/London'. This is a data error in the lookup table used for backward compatibility, which should be corrected to map 'WET' to 'WET' or the correct equivalent.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "Changing the mapping for 'WET' in the map initialization will resolve the ComparisonFailure in the test.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "map.put(\"WET\", \"WET\");",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 2.638
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 6.32,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "map.put(\"WET\", \"WET\");",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The method getConvertedId contains a hardcoded HashMap that maps legacy time zone IDs to Joda-Time IDs. Line 577 explicitly maps 'WET' to 'Europe/London', which is incorrect and causes the observed test failure.\", \"hypothesis\": \"The hardcoded mapping in getConvertedId incorrectly maps the time zone ID 'WET' to 'Europe/London'. This is a data error in the lookup table used for backward compatibility, which should be corrected to map 'WET' to 'WET' or the correct equivalent.\", \"prediction\": \"Changing the mapping for 'WET' in the map initialization will resolve the ComparisonFailure in the test.\", \"experiment_rationale\": \"The source code inspection confirmed the existence of the incorrect mapping in the static initialization block of the conversion map.\", \"reasoning_summary\": \"The bug is a simple incorrect value in a lookup table. While it involves an assignment, it is part of an algorithm (the conversion logic) that provides a service (ID resolution). According to ODC, this is an Algorithm/Method defect because it is a local data structure correction that does not require a design change.\", \"evidence_used\": [\"map.put(\\\"WET\\\", \\\"Europe/London\\\");\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Assignment/Initialization\", \"why_not_primary\": \"While it is an assignment, it is part of a larger algorithm for ID conversion. ODC guidelines suggest that if the fix is a simple correction of a value in a table, it can be Algorithm/Method if it's part of a procedure.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

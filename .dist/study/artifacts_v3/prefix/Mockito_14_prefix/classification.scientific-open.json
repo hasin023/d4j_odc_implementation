@@ -1,0 +1,126 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 14,
+  "version_id": "14b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T13:07:21+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 0.9,
+  "needs_human_review": false,
+  "observation_summary": "The MockingProgressImpl class maintains a global state for verification. When a nested mock call occurs during a verify() call, the nested call triggers validateState(), which sees the existing verificationMode and clears it, causing the outer verify() to fail.",
+  "hypothesis": "The issue is that when a mock method call is nested inside another method call within a verify() statement, the inner call triggers a validation check (via validateState) that detects the existing verificationMode from the outer verify() call and clears it, causing the outer verify() to lose its state and fail to register the invocation.",
+  "prediction": "The fix will involve modifying the state validation logic to allow nested mock calls during verification, likely by checking if the current state is already in a verification mode before clearing it.",
+  "experiment_rationale": "The source code of MockingProgressImpl confirms that validateState() clears the verificationMode if it is not null. This explains why a nested call (which triggers validation) would destroy the state of the outer verify() call.",
+  "reasoning_summary": "The stack trace shows the failure occurs during verification. The source code of MockingProgressImpl shows that validateState() is called during mock interactions and it unconditionally clears the verificationMode if it exists. This is a classic state management error in the algorithm that tracks mock interactions.",
+  "evidence_used": [
+    "The stack trace shows the failure happens during verification.",
+    "The source code of MockingProgressImpl shows validateState() clears verificationMode."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Interface/O-O Messages",
+      "why_not_primary": "The problem is not the communication between objects, but the internal state management algorithm within the MockingProgress object."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The issue is that when a mock method call is nested inside another method call within a verify() statement, Mockito fails to correctly register the nested call as an interaction, likely because the mocking progress state is not being correctly managed or cleared during the nested invocation.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "The MockingProgressImpl class will show that the state of the current invocation is being overwritten or incorrectly reset when the nested mock call occurs, preventing the outer verify() from seeing the inner call.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "full_stack_trace",
+        "argument": "org.mockitousage.bugs.VerifyingWithAnExtraCallToADifferentMockTest::shouldAllowVerifyingWhenOtherMockCallIsInTheSameLine"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "traces"
+      ],
+      "observation": "{\n  \"traces\": [\n    {\n      \"test_name\": \"org.mockitousage.bugs.VerifyingWithAnExtraCallToADifferentMockTest::shouldAllowVerifyingWhenOtherMockCallIsInTheSameLine\",\n      \"headline\": \"junit.framework.AssertionFailedError:\",\n      \"stack_trace\": [\n        \"junit.framework.AssertionFailedError: \",\n        \"Wanted but not invoked:\",\n        \"mock.otherMethod();\",\n        \"-> at org.mockitousage.bugs.VerifyingWithAnExtraCallToADifferentMockTest.shouldAllowVerifyingWhenOtherMockCallIsInTheSameLine(VerifyingWithAnExtraCallToADifferentMockTest.java:29)\",\n        \"Actually, there were zero interactions with this mock.\",\n        \"\",\n        \"\\tat org.mockito.exceptions.Reporter.wantedButNotInvoked(Reporter.java:257)\",\n        \"\\tat org.mockito.internal.verification.checkers.MissingInvocationChecker.check(MissingInvocationChecker.java:41)\",\n        \"\\tat org.mockito.internal.verification.Times.verify(Times.java:35)\",\n        \"\\tat org.mockito.internal.MockHandler.handle(MockHandler.java:77)\",\n        \"\\tat org.mockito.internal.creation.MethodInterceptorFilter.intercept(MethodInterceptorFilter.java:47)\",\n        \"\\tat org.mockitousage.IMethods$$EnhancerByMockitoWithCGLIB$$e070360c.otherMethod(<generated>)\",\n        \"\\tat org.mockitousage.bugs.VerifyingWithAnExtraCallToADifferentMockTest.shouldAllowVerifyingWhenOtherMockCallIsInTheSameLine(VerifyingWithAnExtraCallToADifferentMockTest.java:29)\",\n        \"\\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\",\n        \"\\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)\",\n        \"\\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\",\n        \"\\tat java.base/java.lang.reflect.Method.invoke(Method.java:566)\",\n        \"\\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:50)\",\n        \"\\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.",
+      "observation_truncated": true,
+      "observation_chars": 5159,
+      "duration_seconds": 113.462
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "Wanted but not invoked: mock.otherMethod();",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The issue is that when a mock method call is nested inside another method call within a verify() statement, Mockito fails to correctly register the nested call as an interaction, because the mocking progress state is not being correctly managed or cleared during the nested invocation, causing the outer verify() to fail to see the inner call.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "The source code for MockingProgressImpl or the invocation handling logic will show that the state of the current invocation is being overwritten or incorrectly reset when the nested mock call occurs, preventing the outer verify() from seeing the inner call.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.progress.MockingProgressImpl"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.progress.MockingProgressImpl\",\n  \"total_lines\": 116,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"      1: /*\\n      2:  * Copyright (c) 2007 Mockito contributors\\n      3:  * This program is made available under the terms of the MIT License.\\n      4:  */\\n      5: package org.mockito.internal.progress;\\n      6: \\n      7: import org.mockito.MockSettings;\\n      8: import org.mockito.exceptions.Reporter;\\n      9: import org.mockito.internal.configuration.GlobalConfiguration;\\n     10: import org.mockito.internal.debugging.Localized;\\n     11: import org.mockito.internal.debugging.Location;\\n     12: import org.mockito.internal.invocation.Invocation;\\n     13: import org.mockito.internal.listeners.MockingProgressListener;\\n     14: import org.mockito.internal.listeners.MockingStartedListener;\\n     15: import org.mockito.verification.VerificationMode;\\n     16: \\n     17: @SuppressWarnings(\\\"unchecked\\\")\\n*    18: public class MockingProgressImpl implements MockingProgress {\\n     19:     \\n*    20:     private final Reporter reporter = new Reporter();\\n*    21:     private final ArgumentMatcherStorage argumentMatcherStorage = new ArgumentMatcherStorageImpl();\\n     22:     \\n     23:     IOngoingStubbing iOngoingStubbing;\\n     24:     private Localized<VerificationMode> verificationMode;\\n*    25:     private Location stubbingInProgress = null;\\n     26:     private MockingProgressListener listener;\\n     27: \\n     28:     public void reportOngoingStubbing(IOngoingStubbing iOngoingStubbing) {\\n*    29:         this.iOngoingStubbing = iOngoingStubbing;\\n*    30:     }\\n     31: \\n     32:     public IOngoingStubbing pullOngoingStubbing() {\\n*    33:         IOngoingStubbing temp = iOngoingStubbing;\\n*    34:         iOngoingStubbing = null;\\n*    35:         return temp;\\n     36:     }\\n     37:     \\n     38:     public void verificationStarted(VerificationMode verify) {\\n",
+      "observation_truncated": true,
+      "observation_chars": 5215,
+      "duration_seconds": 471.99
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "if (verificationMode != null) { Location location = verificationMode.getLocation(); verificationMode = null; reporter.unfinishedVerificationException(location); }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The issue is that when a mock method call is nested inside another method call within a verify() statement, the inner call triggers a validation check (via validateState) that detects the existing verificationMode from the outer verify() call and clears it, causing the outer verify() to lose its state and fail to register the invocation.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "The fix will involve modifying the state validation logic to allow nested mock calls during verification, likely by checking if the current state is already in a verification mode before clearing it.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify MockingProgressImpl.validateState() to not clear the verificationMode if the current call is a nested mock invocation, or adjust how verificationMode is pulled/managed to support nesting.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 3.247
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 588.699,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify MockingProgressImpl.validateState() to not clear the verificationMode if the current call is a nested mock invocation, or adjust how verificationMode is pulled/managed to support nesting.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 0.9, \"needs_human_review\": false, \"observation_summary\": \"The MockingProgressImpl class maintains a global state for verification. When a nested mock call occurs during a verify() call, the nested call triggers validateState(), which sees the existing verificationMode and clears it, causing the outer verify() to fail.\", \"hypothesis\": \"The issue is that when a mock method call is nested inside another method call within a verify() statement, the inner call triggers a validation check (via validateState) that detects the existing verificationMode from the outer verify() call and clears it, causing the outer verify() to lose its state and fail to register the invocation.\", \"prediction\": \"The fix will involve modifying the state validation logic to allow nested mock calls during verification, likely by checking if the current state is already in a verification mode before clearing it.\", \"experiment_rationale\": \"The source code of MockingProgressImpl confirms that validateState() clears the verificationMode if it is not null. This explains why a nested call (which triggers validation) would destroy the state of the outer verify() call.\", \"reasoning_summary\": \"The stack trace shows the failure occurs during verification. The source code of MockingProgressImpl shows that validateState() is called during mock interactions and it unconditionally clears the verificationMode if it exists. This is a classic state management error in the algorithm that tracks mock interactions.\", \"evidence_used\": [\"The stack trace shows the failure happens during verification.\", \"The source code of MockingProgressImpl shows validateState() clears verificationMode.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Interface/O-O Messages\", \"why_not_primary\": \"The problem is not the communication between objects, but the internal state management algorithm within the MockingProgress object.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

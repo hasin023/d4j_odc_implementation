@@ -1,0 +1,129 @@
+{
+  "project_id": "Math",
+  "bug_id": 105,
+  "version_id": "105b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T10:16:46+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The getSumSquaredErrors method performs a direct floating-point calculation that can yield negative results due to precision loss, violating the non-negative requirement of SSE.",
+  "hypothesis": "The calculation of Sum Squared Errors (SSE) is susceptible to floating-point precision errors, which can result in a small negative value when the true value is zero. The current implementation returns this raw result, causing the assertion failure. The fix is to add a check to ensure the returned value is at least 0.0.",
+  "prediction": "The fix will involve wrapping the return statement in a Math.max(0.0, ...) or an if-statement to clamp the result to 0.0.",
+  "experiment_rationale": "The source code confirmed that the method performs a direct calculation without any validation or clamping, confirming the hypothesis that the error is due to missing validation of the result.",
+  "reasoning_summary": "The bug is a classic case of a missing check for a mathematical invariant (non-negativity) in the presence of floating-point inaccuracies. The fix is to add a check (clamping to 0.0), which falls squarely under the ODC 'Checking' category.",
+  "evidence_used": [
+    "return sumYY - sumXY * sumXY / sumXX;"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "While the calculation is an algorithm, the defect is specifically the failure to validate the result against the non-negative constraint, which is the definition of a Checking defect."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The calculation of Sum Squared Errors (SSE) in SimpleRegression involves floating-point arithmetic that can result in a small negative value due to precision errors when the true value is near zero. The current implementation does not account for this, leading to a negative result.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for getSumSquaredErrors will show a direct calculation of SSE without any clamping or rounding to ensure non-negativity.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math.stat.regression.SimpleRegression"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math.stat.regression.SimpleRegression\",\n  \"total_lines\": 519,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 88,\n      \"end_line\": 90,\n      \"signature\": \"public SimpleRegression() {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 105,\n      \"end_line\": 121,\n      \"signature\": \"public void addData(double x, double y) {\",\n      \"executed_lines\": 14\n    },\n    {\n      \"line\": 139,\n      \"end_line\": 143,\n      \"signature\": \"public void addData(double[][] data) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 148,\n      \"end_line\": 155,\n      \"signature\": \"public void clear() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 162,\n      \"end_line\": 164,\n      \"signature\": \"public long getN() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 183,\n      \"end_line\": 186,\n      \"signature\": \"public double predict(double x) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 204,\n      \"end_line\": 206,\n      \"signature\": \"public double getIntercept() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 224,\n      \"end_line\": 232,\n      \"signature\": \"public double getSlope() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 263,\n      \"end_line\": 265,\n      \"signature\": \"public double getSumSquaredErrors() {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 277,\n      \"end_line\": 282,\n      \"signature\": \"public double getTotalSumSquares() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 300,\n      \"end_line\": 302,\n      \"signature\": \"public double getRegressionSumSquares() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 314,\n      \"end_line\": 319,\n      \"signature\": \"public double getMeanSquareError() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 335,\n      \"end_line\": 342,\n      \"signature\": \"public double getR() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 358,\n      \"end_line\": 361",
+      "observation_truncated": true,
+      "observation_chars": 3398,
+      "duration_seconds": 3.891
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "public double getSumSquaredErrors() {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The getSumSquaredErrors method returns a value calculated from floating-point operations that can result in a tiny negative number due to precision loss, which violates the mathematical expectation that SSE must be non-negative. The fix is to return 0.0 if the calculated value is negative.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The implementation of getSumSquaredErrors will return the raw result of a calculation without checking if it is negative.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math.stat.regression.SimpleRegression:263-265"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math.stat.regression.SimpleRegression\",\n  \"total_lines\": 519,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    263:     public double getSumSquaredErrors() {\\n*   264:         return sumYY - sumXY * sumXY / sumXX;\\n    265:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 319,
+      "duration_seconds": 4.293
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "return sumYY - sumXY * sumXY / sumXX;",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The calculation of Sum Squared Errors (SSE) is susceptible to floating-point precision errors, which can result in a small negative value when the true value is zero. The current implementation returns this raw result, causing the assertion failure. The fix is to add a check to ensure the returned value is at least 0.0.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The fix will involve wrapping the return statement in a Math.max(0.0, ...) or an if-statement to clamp the result to 0.0.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "return Math.max(0.0, sumYY - sumXY * sumXY / sumXX);",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 4.414
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 12.599,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "return Math.max(0.0, sumYY - sumXY * sumXY / sumXX);",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The getSumSquaredErrors method performs a direct floating-point calculation that can yield negative results due to precision loss, violating the non-negative requirement of SSE.\", \"hypothesis\": \"The calculation of Sum Squared Errors (SSE) is susceptible to floating-point precision errors, which can result in a small negative value when the true value is zero. The current implementation returns this raw result, causing the assertion failure. The fix is to add a check to ensure the returned value is at least 0.0.\", \"prediction\": \"The fix will involve wrapping the return statement in a Math.max(0.0, ...) or an if-statement to clamp the result to 0.0.\", \"experiment_rationale\": \"The source code confirmed that the method performs a direct calculation without any validation or clamping, confirming the hypothesis that the error is due to missing validation of the result.\", \"reasoning_summary\": \"The bug is a classic case of a missing check for a mathematical invariant (non-negativity) in the presence of floating-point inaccuracies. The fix is to add a check (clamping to 0.0), which falls squarely under the ODC 'Checking' category.\", \"evidence_used\": [\"return sumYY - sumXY * sumXY / sumXX;\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"While the calculation is an algorithm, the defect is specifically the failure to validate the result against the non-negative constraint, which is the definition of a Checking defect.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

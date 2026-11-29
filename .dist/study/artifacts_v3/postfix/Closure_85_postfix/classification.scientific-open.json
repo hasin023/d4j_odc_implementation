@@ -1,0 +1,102 @@
+{
+  "project_id": "Closure",
+  "bug_id": 85,
+  "version_id": "85b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T14:29:05+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The computeFollowing method was found to be a simple wrapper around ControlFlowAnalysis.computeFollowNode(n), which fails to account for BLOCK nodes in the control flow path, leading to incorrect node identification and subsequent compiler crashes during dead code elimination.",
+  "hypothesis": "The computeFollowing method in UnreachableCodeElimination is too simplistic; it relies on ControlFlowAnalysis.computeFollowNode(n) which does not automatically traverse into BLOCK nodes to find the actual next executable statement. This causes the compiler to incorrectly identify the 'fallThrough' node, leading to an invalid removal of code that is actually reachable.",
+  "prediction": "The fix will involve modifying computeFollowing to recursively or iteratively descend into BLOCK nodes until a non-BLOCK node is found, ensuring the correct follow node is returned.",
+  "experiment_rationale": "The source code inspection confirmed that computeFollowing is a trivial wrapper, which is insufficient for the complex AST traversal required for dead code elimination in the presence of blocks.",
+  "reasoning_summary": "The bug is a classic algorithm error where the control flow analysis logic was incomplete. The fix (as seen in the provided diff) implements the missing logic to correctly traverse BLOCK nodes, which is a clear algorithmic correction.",
+  "evidence_used": [
+    "The source code of UnreachableCodeElimination shows computeFollowing is a simple wrapper.",
+    "The stack trace shows an internal compiler error during node removal, consistent with an incorrect follow-node calculation."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "The error is not about missing a validation check, but about an incorrect implementation of the control flow traversal algorithm."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The UnreachableCodeElimination pass is incorrectly identifying nodes as dead or attempting to remove them when they are still part of the control flow, specifically in cases involving switch statements or blocks. The crash in NodeUtil.removeChild (Parent: NULL) suggests that the compiler is trying to remove a node that has already been detached or is not properly linked in the AST, likely due to an incorrect traversal or follow-node computation in UnreachableCodeElimination.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The computeFollowing method in UnreachableCodeElimination is likely failing to correctly resolve the next node in the control flow when encountering BLOCK nodes, leading to an incorrect 'fallThrough' node being identified, which then triggers an invalid removal attempt.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.UnreachableCodeElimination"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.UnreachableCodeElimination\",\n  \"total_lines\": 236,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 67,\n      \"end_line\": 78,\n      \"signature\": \"public void enterScope(NodeTraversal t) {\",\n      \"executed_lines\": 8\n    },\n    {\n      \"line\": 81,\n      \"end_line\": 83,\n      \"signature\": \"public void exitScope(NodeTraversal t) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 86,\n      \"end_line\": 88,\n      \"signature\": \"public void process(Node externs, Node root) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 91,\n      \"end_line\": 110,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 13\n    },\n    {\n      \"line\": 131,\n      \"end_line\": 192,\n      \"signature\": \"private Node tryRemoveUnconditionalBranching(Node n) {\",\n      \"executed_lines\": 21\n    },\n    {\n      \"line\": 194,\n      \"end_line\": 197,\n      \"signature\": \"private Node computeFollowing(Node n) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 199,\n      \"end_line\": 235,\n      \"signature\": \"private void removeDeadExprStatementSafely(Node n) {\",\n      \"executed_lines\": 10\n    }\n  ],\n  \"hint\": \"file is 236 lines; request 'Class#methodName' or 'Class:START-END' (max 150 lines)\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1347,
+      "duration_seconds": 3.61
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "private Node computeFollowing(Node n) { Node next = ControlFlowAnalysis.computeFollowNode(n); return next; }",
+      "quote_verified": true,
+      "quote_matched": "class_file",
+      "hypothesis": "The computeFollowing method in UnreachableCodeElimination is too simplistic; it relies on ControlFlowAnalysis.computeFollowNode(n) which does not automatically traverse into BLOCK nodes to find the actual next executable statement. This causes the compiler to incorrectly identify the 'fallThrough' node, leading to an invalid removal of code that is actually reachable.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve modifying computeFollowing to recursively or iteratively descend into BLOCK nodes until a non-BLOCK node is found, ensuring the correct follow node is returned.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify computeFollowing to include a while loop that checks if the next node is a BLOCK and, if so, descends into its first child or continues searching if the block is empty.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 5.585
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 9.195,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify computeFollowing to include a while loop that checks if the next node is a BLOCK and, if so, descends into its first child or continues searching if the block is empty.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The computeFollowing method was found to be a simple wrapper around ControlFlowAnalysis.computeFollowNode(n), which fails to account for BLOCK nodes in the control flow path, leading to incorrect node identification and subsequent compiler crashes during dead code elimination.\", \"hypothesis\": \"The computeFollowing method in UnreachableCodeElimination is too simplistic; it relies on ControlFlowAnalysis.computeFollowNode(n) which does not automatically traverse into BLOCK nodes to find the actual next executable statement. This causes the compiler to incorrectly identify the 'fallThrough' node, leading to an invalid removal of code that is actually reachable.\", \"prediction\": \"The fix will involve modifying computeFollowing to recursively or iteratively descend into BLOCK nodes until a non-BLOCK node is found, ensuring the correct follow node is returned.\", \"experiment_rationale\": \"The source code inspection confirmed that computeFollowing is a trivial wrapper, which is insufficient for the complex AST traversal required for dead code elimination in the presence of blocks.\", \"reasoning_summary\": \"The bug is a classic algorithm error where the control flow analysis logic was incomplete. The fix (as seen in the provided diff) implements the missing logic to correctly traverse BLOCK nodes, which is a clear algorithmic correction.\", \"evidence_used\": [\"The source code of UnreachableCodeElimination shows computeFollowing is a simple wrapper.\", \"The stack trace shows an internal compiler error during node removal, consistent with an incorrect follow-node calculation.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"The error is not about missing a validation check, but about an incorrect implementation of the control flow traversal algorithm.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

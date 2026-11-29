@@ -1,0 +1,101 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 23,
+  "version_id": "23b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T13:39:19+00:00",
+  "odc_type": "Function/Class/Object",
+  "family": "Structural",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The stack trace points to a NotSerializableException for an anonymous inner class of ReturnsDeepStubs. The source code reveals that returnsDeepStubsAnswerUsing (line 104) creates an anonymous subclass of ReturnsDeepStubs that does not implement Serializable, even though the base class does.",
+  "hypothesis": "The anonymous inner class created in returnsDeepStubsAnswerUsing (line 104) is not serializable, which causes the NotSerializableException when the mock is serialized. The fix is to make this anonymous inner class implement Serializable.",
+  "prediction": "Changing the anonymous inner class to implement Serializable will resolve the NotSerializableException.",
+  "experiment_rationale": "The source code confirmed the existence of an anonymous inner class at line 104 that does not explicitly implement Serializable, while the parent class ReturnsDeepStubs does. This is a classic structural defect where an object's capability (serialization) is missing due to the implementation of its anonymous subclass.",
+  "reasoning_summary": "The bug is a failure to serialize a mock created with deep stubs. The stack trace identifies an anonymous inner class of ReturnsDeepStubs as the culprit. The source code shows this class is created at line 104. Since it is an anonymous class, it does not inherit the Serializable interface of its parent unless explicitly declared or handled. This is a structural issue requiring a change to the class definition.",
+  "evidence_used": [
+    "The stack trace identifies 'org.mockito.internal.stubbing.defaultanswers.ReturnsDeepStubs$2' as the non-serializable class.",
+    "The source code for 'ReturnsDeepStubs' shows the anonymous inner class is instantiated at line 104."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Relationship",
+      "why_not_primary": "While it involves the relationship between the anonymous class and its parent, the primary issue is the missing capability (Serializable) of the object itself, which is a structural definition problem."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The class ReturnsDeepStubs$2 is an anonymous inner class that is not serializable, causing a NotSerializableException when attempting to serialize a mock created with RETURNS_DEEP_STUBS. The fix likely involves making this class or its enclosing class serializable, or changing the implementation to avoid anonymous inner classes that capture non-serializable state.",
+      "leading_type": "Function/Class/Object",
+      "rival_type": "Relationship",
+      "prediction": "The source code for org.mockito.internal.stubbing.defaultanswers.ReturnsDeepStubs will reveal an anonymous inner class (likely named $2) that implements an interface (like Answer) but does not implement Serializable, and this class is used as the default answer for deep stubs.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.stubbing.defaultanswers.ReturnsDeepStubs"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.stubbing.defaultanswers.ReturnsDeepStubs\",\n  \"total_lines\": 130,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"      1: /*\\n      2:  * Copyright (c) 2007 Mockito contributors\\n      3:  * This program is made available under the terms of the MIT License.\\n      4:  */\\n      5: package org.mockito.internal.stubbing.defaultanswers;\\n      6: \\n      7: import static org.mockito.Mockito.*;\\n      8: \\n      9: import java.io.Serializable;\\n     10: \\n     11: import org.mockito.MockSettings;\\n     12: import org.mockito.internal.InternalMockHandler;\\n     13: import org.mockito.internal.MockitoCore;\\n     14: import org.mockito.internal.creation.settings.CreationSettings;\\n     15: import org.mockito.internal.stubbing.InvocationContainerImpl;\\n     16: import org.mockito.internal.stubbing.StubbedInvocationMatcher;\\n     17: import org.mockito.internal.util.MockUtil;\\n     18: import org.mockito.internal.util.reflection.GenericMetadataSupport;\\n     19: import org.mockito.invocation.InvocationOnMock;\\n     20: import org.mockito.stubbing.Answer;\\n     21: \\n     22: /**\\n     23:  * Returning deep stub implementation.\\n     24:  *\\n     25:  * Will return previously created mock if the invocation matches.\\n     26:  *\\n     27:  * <p>Supports nested generic information, with this answer you can write code like this :\\n     28:  *\\n     29:  * <pre class=\\\"code\\\"><code class=\\\"java\\\">\\n     30:  *     interface GenericsNest&lt;K extends Comparable&lt;K&gt; & Cloneable&gt; extends Map&lt;K, Set&lt;Number&gt;&gt; {}\\n     31:  *\\n     32:  *     GenericsNest&lt;?&gt; mock = mock(GenericsNest.class, new ReturnsGenericDeepStubs());\\n     33:  *     Number number = mock.entrySet().iterator().next().getValue().iterator().next();\\n     34:  * </code></pre>\\n     35:  * </p>\\n     36:  *\\n     37:  * @see org.mockito.Mockito#RETURNS_DEEP_STUBS\\n     38:  * @see org.mockito.Answers#RETURNS_D",
+      "observation_truncated": true,
+      "observation_chars": 6690,
+      "duration_seconds": 1.986
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "return new ReturnsDeepStubs() {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The anonymous inner class created in returnsDeepStubsAnswerUsing (line 104) is not serializable, which causes the NotSerializableException when the mock is serialized. The fix is to make this anonymous inner class implement Serializable.",
+      "leading_type": "Function/Class/Object",
+      "rival_type": "Relationship",
+      "prediction": "Changing the anonymous inner class to implement Serializable will resolve the NotSerializableException.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify the anonymous inner class at line 104 to implement Serializable: return new ReturnsDeepStubs() implements Serializable { ... }",
+      "conclusion_odc_type": "Function/Class/Object",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 3.255
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 5.241,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify the anonymous inner class at line 104 to implement Serializable: return new ReturnsDeepStubs() implements Serializable { ... }",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Function/Class/Object\", \"family\": \"Structural\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The stack trace points to a NotSerializableException for an anonymous inner class of ReturnsDeepStubs. The source code reveals that returnsDeepStubsAnswerUsing (line 104) creates an anonymous subclass of ReturnsDeepStubs that does not implement Serializable, even though the base class does.\", \"hypothesis\": \"The anonymous inner class created in returnsDeepStubsAnswerUsing (line 104) is not serializable, which causes the NotSerializableException when the mock is serialized. The fix is to make this anonymous inner class implement Serializable.\", \"prediction\": \"Changing the anonymous inner class to implement Serializable will resolve the NotSerializableException.\", \"experiment_rationale\": \"The source code confirmed the existence of an anonymous inner class at line 104 that does not explicitly implement Serializable, while the parent class ReturnsDeepStubs does. This is a classic structural defect where an object's capability (serialization) is missing due to the implementation of its anonymous subclass.\", \"reasoning_summary\": \"The bug is a failure to serialize a mock created with deep stubs. The stack trace identifies an anonymous inner class of ReturnsDeepStubs as the culprit. The source code shows this class is created at line 104. Since it is an anonymous class, it does not inherit the Serializable interface of its parent unless explicitly declared or handled. This is a structural issue requiring a change to the class definition.\", \"evidence_used\": [\"The stack trace identifies 'org.mockito.internal.stubbing.defaultanswers.ReturnsDeepStubs$2' as the non-serializable class.\", \"The source code for 'ReturnsDeepStubs' shows the anonymous inner class is instantiated at line 104.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Relationship\", \"why_not_primary\": \"While it involves the relationship between the anonymous class and its parent, the primary issue is the missing capability (Serializable) of the object itself, which is a structural definition problem.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

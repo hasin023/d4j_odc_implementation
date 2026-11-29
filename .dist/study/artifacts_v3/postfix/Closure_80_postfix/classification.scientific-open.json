@@ -1,0 +1,100 @@
+{
+  "project_id": "Closure",
+  "bug_id": 80,
+  "version_id": "80b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T14:18:09+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The method NodeUtil.evaluatesToLocalValue uses a switch statement on node types. The 'delete' operator (Token.DELPROP) is not handled, causing the code to fall through to the default case, which throws an IllegalStateException.",
+  "hypothesis": "The method NodeUtil.evaluatesToLocalValue is missing a case for the Token.DELPROP node type, causing it to fall through to the default case and throw an IllegalStateException when it encounters a 'delete' expression.",
+  "prediction": "Adding 'case Token.DELPROP: return true;' to the switch statement in NodeUtil.evaluatesToLocalValue will resolve the IllegalStateException.",
+  "experiment_rationale": "The source code inspection confirmed that Token.DELPROP is missing from the switch statement in NodeUtil.evaluatesToLocalValue, which directly leads to the observed IllegalStateException in the default case.",
+  "reasoning_summary": "The bug is a missing case in a switch statement that validates node types. This is a classic 'Checking' defect where the validation logic is incomplete for a specific input type (Token.DELPROP).",
+  "evidence_used": [
+    "Observation #1 (source code of NodeUtil.evaluatesToLocalValue)"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "The fix is not an algorithmic change but rather an extension of an existing validation/checking mechanism to cover a missing case."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The method NodeUtil.evaluatesToLocalValue is missing a case for the Token.DELPROP node type, causing it to throw an IllegalStateException when it encounters a 'delete' expression during analysis.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The source code of NodeUtil.java will show that Token.DELPROP is not handled in the switch statement within evaluatesToLocalValue, leading to the default case which throws the exception.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.NodeUtil#evaluatesToLocalValue"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.NodeUtil\",\n  \"total_lines\": 2971,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"   2855:   static boolean evaluatesToLocalValue(Node value) {\\n*  2856:     return evaluatesToLocalValue(value, Predicates.<Node>alwaysFalse());\\n   2857:   }\\n\\n   2864:   static boolean evaluatesToLocalValue(Node value, Predicate<Node> locals) {\\n*  2865:     switch (value.getType()) {\\n   2866:       case Token.ASSIGN:\\n   2867:         // A result that is aliased by a non-local name, is the effectively the\\n   2868:         // same as returning a non-local name, but this doesn't matter if the\\n   2869:         // value is immutable.\\n*  2870:         return NodeUtil.isImmutableValue(value.getLastChild())\\n*  2871:             || (locals.apply(value)\\n   2872:                 && evaluatesToLocalValue(value.getLastChild(), locals));\\n   2873:       case Token.COMMA:\\n*  2874:         return evaluatesToLocalValue(value.getLastChild(), locals);\\n   2875:       case Token.AND:\\n   2876:       case Token.OR:\\n*  2877:         return evaluatesToLocalValue(value.getFirstChild(), locals)\\n*  2878:            && evaluatesToLocalValue(value.getLastChild(), locals);\\n   2879:       case Token.HOOK:\\n*  2880:         return evaluatesToLocalValue(value.getFirstChild().getNext(), locals)\\n*  2881:            && evaluatesToLocalValue(value.getLastChild(), locals);\\n   2882:       case Token.INC:\\n   2883:       case Token.DEC:\\n*  2884:         if (value.getBooleanProp(Node.INCRDECR_PROP)) {\\n*  2885:           return evaluatesToLocalValue(value.getFirstChild(), locals);\\n   2886:         } else {\\n*  2887:           return true;\\n   2888:         }\\n   2889:       case Token.THIS:\\n*  2890:         return locals.apply(value);\\n   2891:       case Token.NAME:\\n*  2892:         return isImmutableValue(value) || locals.apply(value);\\n   2893:       case Token.GETELEM:\\n   2894:       case Token.GETPROP:\\n  ",
+      "observation_truncated": true,
+      "observation_chars": 3457,
+      "duration_seconds": 2.25
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "2923:         throw new IllegalStateException(\n   2924:             \"Unexpected expression node\" + value +\n*  2925:             \"\\n parent:\" + value.getParent());",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method NodeUtil.evaluatesToLocalValue is missing a case for the Token.DELPROP node type, causing it to fall through to the default case and throw an IllegalStateException when it encounters a 'delete' expression.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "Adding 'case Token.DELPROP: return true;' to the switch statement in NodeUtil.evaluatesToLocalValue will resolve the IllegalStateException.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Add 'case Token.DELPROP:' to the switch statement in NodeUtil.evaluatesToLocalValue and return true, as the delete operator returns a boolean.",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 3.919
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 6.169,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Add 'case Token.DELPROP:' to the switch statement in NodeUtil.evaluatesToLocalValue and return true, as the delete operator returns a boolean.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The method NodeUtil.evaluatesToLocalValue uses a switch statement on node types. The 'delete' operator (Token.DELPROP) is not handled, causing the code to fall through to the default case, which throws an IllegalStateException.\", \"hypothesis\": \"The method NodeUtil.evaluatesToLocalValue is missing a case for the Token.DELPROP node type, causing it to fall through to the default case and throw an IllegalStateException when it encounters a 'delete' expression.\", \"prediction\": \"Adding 'case Token.DELPROP: return true;' to the switch statement in NodeUtil.evaluatesToLocalValue will resolve the IllegalStateException.\", \"experiment_rationale\": \"The source code inspection confirmed that Token.DELPROP is missing from the switch statement in NodeUtil.evaluatesToLocalValue, which directly leads to the observed IllegalStateException in the default case.\", \"reasoning_summary\": \"The bug is a missing case in a switch statement that validates node types. This is a classic 'Checking' defect where the validation logic is incomplete for a specific input type (Token.DELPROP).\", \"evidence_used\": [\"Observation #1 (source code of NodeUtil.evaluatesToLocalValue)\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"The fix is not an algorithmic change but rather an extension of an existing validation/checking mechanism to cover a missing case.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

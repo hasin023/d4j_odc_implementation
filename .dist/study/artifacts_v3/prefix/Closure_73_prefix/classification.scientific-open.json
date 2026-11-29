@@ -1,0 +1,129 @@
+{
+  "project_id": "Closure",
+  "bug_id": 73,
+  "version_id": "73b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T13:31:18+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The strEscape method in CodeGenerator uses a conditional check 'if (c > 0x1f && c <= 0x7f)' to determine if a character should be passed through raw. This range includes 0x7f (the delete control character), which should be escaped to avoid confusion in downstream encoders.",
+  "hypothesis": "The strEscape method incorrectly includes the U+007f character in the range of characters that are passed through without escaping (c <= 0x7f). Since U+007f is a control character, it should be escaped, but the current condition allows it to pass through.",
+  "prediction": "Changing the condition to 'c > 0x1f && c < 0x7f' will cause U+007f to be caught by the 'else' block and correctly escaped, fixing the reported issue.",
+  "experiment_rationale": "The source code analysis of CodeGenerator.strEscape revealed the exact logic error: the range check for printable characters incorrectly includes 0x7f.",
+  "reasoning_summary": "The bug is a classic off-by-one error in a range check. The code explicitly checks for characters that should be passed through raw, and the upper bound of that range is inclusive of 0x7f, which is a control character that must be escaped. This is an algorithmic error in the string escaping procedure.",
+  "evidence_used": [
+    "com.google.javascript.jscomp.CodeGenerator:988-1058"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix involves changing a conditional statement, the error is in the definition of the algorithm's range for 'printable' characters, not in validating input parameters or data."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The CodeGenerator class is incorrectly handling the U+007f character during string escaping, treating it as a printable character instead of escaping it as \\u007f.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The CodeGenerator source code will show a conditional check that determines whether a character should be escaped, and it will be missing or incorrectly excluding U+007f from the set of characters that require escaping.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.CodeGenerator"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.CodeGenerator\",\n  \"total_lines\": 1193,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 66,\n      \"end_line\": 68,\n      \"signature\": \"public void tagAsStrict() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 70,\n      \"end_line\": 72,\n      \"signature\": \"void add(String str) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 74,\n      \"end_line\": 76,\n      \"signature\": \"private void addIdentifier(String identifier) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 78,\n      \"end_line\": 80,\n      \"signature\": \"void add(Node n) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 82,\n      \"end_line\": 731,\n      \"signature\": \"void add(Node n, Context context) {\",\n      \"executed_lines\": 38\n    },\n    {\n      \"line\": 733,\n      \"end_line\": 742,\n      \"signature\": \"static boolean isSimpleNumber(String s) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 744,\n      \"end_line\": 752,\n      \"signature\": \"static double getSimpleNumber(String s) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 757,\n      \"end_line\": 760,\n      \"signature\": \"private boolean isIndirectEval(Node n) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 769,\n      \"end_line\": 825,\n      \"signature\": \"private void addNonEmptyStatement(\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 831,\n      \"end_line\": 851,\n      \"signature\": \"private boolean isOneExactlyFunctionOrDo(Node n) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 862,\n      \"end_line\": 864,\n      \"signature\": \"void addLeftExpr(Node n, int minPrecedence, Context context) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 866,\n      \"end_line\": 868,\n      \"signature\": \"void addExpr(Node n, int minPrecedence) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 870,\n      \"end_line\": 880,\n      \"signature\": \"private void addExpr(Node n, int minPrecedence, Cont",
+      "observation_truncated": true,
+      "observation_chars": 5153,
+      "duration_seconds": 36.064
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "static String strEscape(String s, char quote,",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The strEscape method in CodeGenerator is responsible for escaping characters in strings, and it fails to correctly identify U+007f as a character that needs to be escaped, likely because it only checks for characters below U+0020 or specific control characters.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The strEscape method will contain a loop or conditional logic that checks if a character is printable or a control character, and it will be missing a check for U+007f (the delete character).",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.CodeGenerator:988-1058"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.CodeGenerator\",\n  \"total_lines\": 1193,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    988:   static String strEscape(String s, char quote,\\n    989:                           String doublequoteEscape,\\n    990:                           String singlequoteEscape,\\n    991:                           String backslashEscape,\\n    992:                           CharsetEncoder outputCharsetEncoder) {\\n*   993:     StringBuilder sb = new StringBuilder(s.length() + 2);\\n*   994:     sb.append(quote);\\n*   995:     for (int i = 0; i < s.length(); i++) {\\n*   996:       char c = s.charAt(i);\\n*   997:       switch (c) {\\n    998:         case '\\\\0': sb.append(\\\"\\\\\\\\0\\\"); break;\\n    999:         case '\\\\n': sb.append(\\\"\\\\\\\\n\\\"); break;\\n   1000:         case '\\\\r': sb.append(\\\"\\\\\\\\r\\\"); break;\\n   1001:         case '\\\\t': sb.append(\\\"\\\\\\\\t\\\"); break;\\n   1002:         case '\\\\\\\\': sb.append(backslashEscape); break;\\n   1003:         case '\\\\\\\"': sb.append(doublequoteEscape); break;\\n   1004:         case '\\\\'': sb.append(singlequoteEscape); break;\\n   1005:         case '>':                       // Break --> into --\\\\> or ]]> into ]]\\\\>\\n   1006:           if (i >= 2 &&\\n   1007:               ((s.charAt(i - 1) == '-' && s.charAt(i - 2) == '-') ||\\n   1008:                (s.charAt(i - 1) == ']' && s.charAt(i - 2) == ']'))) {\\n   1009:             sb.append(\\\"\\\\\\\\>\\\");\\n   1010:           } else {\\n   1011:             sb.append(c);\\n   1012:           }\\n   1013:           break;\\n   1014:         case '<':\\n   1015:           // Break </script into <\\\\/script\\n   1016:           final String END_SCRIPT = \\\"/script\\\";\\n   1017: \\n   1018:           // Break <!-- into <\\\\!--\\n   1019:           final String START_COMMENT = \\\"!--\\\";\\n   1020: \\n   1021:           if (s.regionMatches(true, i + 1, END_SCRIPT, 0,\\n   1022:                               END_SCRIPT.length())) {\\n   ",
+      "observation_truncated": true,
+      "observation_chars": 3731,
+      "duration_seconds": 76.682
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "if (c > 0x1f && c <= 0x7f) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The strEscape method incorrectly includes the U+007f character in the range of characters that are passed through without escaping (c <= 0x7f). Since U+007f is a control character, it should be escaped, but the current condition allows it to pass through.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "Changing the condition to 'c > 0x1f && c < 0x7f' will cause U+007f to be caught by the 'else' block and correctly escaped, fixing the reported issue.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Change line 1045 from 'if (c > 0x1f && c <= 0x7f) {' to 'if (c > 0x1f && c < 0x7f) {'.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 12.771
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 125.517,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Change line 1045 from 'if (c > 0x1f && c <= 0x7f) {' to 'if (c > 0x1f && c < 0x7f) {'.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The strEscape method in CodeGenerator uses a conditional check 'if (c > 0x1f && c <= 0x7f)' to determine if a character should be passed through raw. This range includes 0x7f (the delete control character), which should be escaped to avoid confusion in downstream encoders.\", \"hypothesis\": \"The strEscape method incorrectly includes the U+007f character in the range of characters that are passed through without escaping (c <= 0x7f). Since U+007f is a control character, it should be escaped, but the current condition allows it to pass through.\", \"prediction\": \"Changing the condition to 'c > 0x1f && c < 0x7f' will cause U+007f to be caught by the 'else' block and correctly escaped, fixing the reported issue.\", \"experiment_rationale\": \"The source code analysis of CodeGenerator.strEscape revealed the exact logic error: the range check for printable characters incorrectly includes 0x7f.\", \"reasoning_summary\": \"The bug is a classic off-by-one error in a range check. The code explicitly checks for characters that should be passed through raw, and the upper bound of that range is inclusive of 0x7f, which is a control character that must be escaped. This is an algorithmic error in the string escaping procedure.\", \"evidence_used\": [\"com.google.javascript.jscomp.CodeGenerator:988-1058\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix involves changing a conditional statement, the error is in the definition of the algorithm's range for 'printable' characters, not in validating input parameters or data.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

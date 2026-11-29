@@ -1,0 +1,128 @@
+{
+  "project_id": "Lang",
+  "bug_id": 42,
+  "version_id": "42b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T19:01:15+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The Entities.escape method uses a simple for-loop with charAt(i) to process the input string, which is insufficient for handling Unicode supplementary characters (surrogate pairs).",
+  "hypothesis": "The bug is caused by an incorrect iteration algorithm that does not account for Java's UTF-16 surrogate pairs, leading to the splitting of high-Unicode characters into two separate HTML entities.",
+  "prediction": "The fix will replace the char-based iteration with code-point-based iteration.",
+  "experiment_rationale": "The source code confirmed the loop structure uses charAt(i), which is the root cause of the reported behavior.",
+  "reasoning_summary": "The code iterates using charAt(i) and processes each char independently. For supplementary characters, this results in two separate entities. The fix requires a change to the algorithm to correctly identify and process full Unicode code points.",
+  "evidence_used": [
+    "Observation #2: Entities.escape source code"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "The error is not a missing validation check, but an incorrect implementation of the string processing algorithm."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The StringEscapeUtils.escapeHtml method iterates over the input string using char-based indexing, which fails to correctly handle supplementary characters (Unicode codepoints > U+FFFF) that are represented as surrogate pairs in Java's UTF-16 encoding. The method treats each surrogate as a separate character, resulting in two separate HTML entities instead of one.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for StringEscapeUtils.escapeHtml (or the underlying entity escaping logic) will show a loop that processes the string character-by-character using charAt(i) or similar, without checking for or handling surrogate pairs.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.lang.StringEscapeUtils#escapeHtml"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang.StringEscapeUtils\",\n  \"total_lines\": 858,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    454:     public static String escapeHtml(String str) {\\n*   455:         if (str == null) {\\n    456:             return null;\\n    457:         }\\n    458:         try {\\n*   459:             StringWriter writer = new StringWriter ((int)(str.length() * 1.5));\\n*   460:             escapeHtml(writer, str);\\n*   461:             return writer.toString();\\n    462:         } catch (IOException ioe) {\\n    463:             //should be impossible\\n    464:             throw new UnhandledException(ioe);\\n    465:         }\\n    466:     }\\n\\n    497:     public static void escapeHtml(Writer writer, String string) throws IOException {\\n*   498:         if (writer == null ) {\\n    499:             throw new IllegalArgumentException (\\\"The Writer must not be null.\\\");\\n    500:         }\\n*   501:         if (string == null) {\\n    502:             return;\\n    503:         }\\n*   504:         Entities.HTML40.escape(writer, string);\\n*   505:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1140,
+      "duration_seconds": 27.649
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "Entities.HTML40.escape(writer, string);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The bug is in the Entities.escape method, which iterates over the string using char-based indexing and fails to handle surrogate pairs (Unicode codepoints > U+FFFF). The fix requires updating the iteration logic to use code points (e.g., Character.codePointAt) instead of individual chars.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The Entities.escape method will show a loop that iterates over the string using charAt(i) and processes each char individually, without checking for surrogate pairs.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.lang.Entities#escape"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang.Entities\",\n  \"total_lines\": 990,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    796:     public String escape(String str) {\\n    797:         StringWriter stringWriter = createStringWriter(str);\\n    798:         try {\\n    799:             this.escape(stringWriter, str);\\n    800:         } catch (IOException e) {\\n    801:             // This should never happen because ALL the StringWriter methods called by #escape(Writer, String) do not\\n    802:             // throw IOExceptions.\\n    803:             throw new UnhandledException(e);\\n    804:         }\\n    805:         return stringWriter.toString();\\n    806:     }\\n\\n    825:     public void escape(Writer writer, String str) throws IOException {\\n*   826:         int len = str.length();\\n*   827:         for (int i = 0; i < len; i++) {\\n*   828:             char c = str.charAt(i);\\n*   829:             String entityName = this.entityName(c);\\n*   830:             if (entityName == null) {\\n*   831:                 if (c > 0x7F) {\\n*   832:                     writer.write(\\\"&#\\\");\\n*   833:                     writer.write(Integer.toString(c, 10));\\n*   834:                     writer.write(';');\\n    835:                 } else {\\n    836:                     writer.write(c);\\n    837:                 }\\n    838:             } else {\\n    839:                 writer.write('&');\\n    840:                 writer.write(entityName);\\n    841:                 writer.write(';');\\n    842:             }\\n    843:         }\\n*   844:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1613,
+      "duration_seconds": 11.519
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "for (int i = 0; i < len; i++) { char c = str.charAt(i);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The Entities.escape method iterates over the string using char-based indexing (charAt(i)), which treats surrogate pairs as two separate characters. When a character is a surrogate, it is processed individually, leading to incorrect HTML entity generation. The fix is to use Character.codePointAt(str, i) and increment the loop index by Character.charCount(codePoint) to correctly handle supplementary characters.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve changing the loop to iterate over code points instead of chars, using Character.codePointAt and Character.charCount, which will correctly identify the full Unicode character and generate a single HTML entity.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify the loop in Entities.escape to use code points: for (int i = 0; i < len; i++) { int codePoint = Character.codePointAt(str, i); ... i += Character.charCount(codePoint) - 1; }",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 6.825
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 45.993,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify the loop in Entities.escape to use code points: for (int i = 0; i < len; i++) { int codePoint = Character.codePointAt(str, i); ... i += Character.charCount(codePoint) - 1; }",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The Entities.escape method uses a simple for-loop with charAt(i) to process the input string, which is insufficient for handling Unicode supplementary characters (surrogate pairs).\", \"hypothesis\": \"The bug is caused by an incorrect iteration algorithm that does not account for Java's UTF-16 surrogate pairs, leading to the splitting of high-Unicode characters into two separate HTML entities.\", \"prediction\": \"The fix will replace the char-based iteration with code-point-based iteration.\", \"experiment_rationale\": \"The source code confirmed the loop structure uses charAt(i), which is the root cause of the reported behavior.\", \"reasoning_summary\": \"The code iterates using charAt(i) and processes each char independently. For supplementary characters, this results in two separate entities. The fix requires a change to the algorithm to correctly identify and process full Unicode code points.\", \"evidence_used\": [\"Observation #2: Entities.escape source code\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"The error is not a missing validation check, but an incorrect implementation of the string processing algorithm.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

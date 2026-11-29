@@ -1,0 +1,129 @@
+{
+  "project_id": "Math",
+  "bug_id": 21,
+  "version_id": "21b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T23:46:17+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The code performs pivoting by swapping indices in an 'index' array but fails to swap the corresponding rows in the result matrix 'b'. Furthermore, the update formula for the diagonal elements 'c[ii][ii]' is numerically unstable.",
+  "hypothesis": "The RectangularCholeskyDecomposition implementation fails to correctly swap rows in the result matrix 'b' when a pivot is selected, only updating the 'index' array. This leads to an incorrect decomposition for rank-deficient matrices where pivoting is required. Additionally, the update formula for 'c[ii][ii]' (c[ii][ii] -= e * e) is numerically unstable for small values, which is corrected in the fix by using a more stable formula.",
+  "prediction": "The fix will involve adding code to swap rows in the 'b' matrix when 'swap[r] != r' and updating the 'c[ii][ii]' calculation to use a more numerically stable formula.",
+  "experiment_rationale": "The source code analysis confirmed that the pivoting logic only swaps indices and does not update the 'b' matrix, which is the core of the algorithm's state. The fix requires modifying the algorithm's procedure.",
+  "reasoning_summary": "The bug is an algorithmic error in the Cholesky decomposition implementation. The pivoting logic is incomplete (missing row swaps in 'b') and the numerical update formula is unstable. These are classic 'Algorithm/Method' defects as they involve the procedure of the decomposition.",
+  "evidence_used": [
+    "Observation #2"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Assignment/Initialization",
+      "why_not_primary": "While the fix involves assignments, the root cause is the incorrect implementation of the decomposition algorithm, not just a missing or wrong initialization."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The RectangularCholeskyDecomposition implementation incorrectly handles pivoting and rank-deficient matrices. Specifically, the pivoting logic fails to correctly swap rows in the result matrix 'b' when a pivot is selected, and the update step for the remaining diagonal elements is numerically unstable or incorrect for zero-diagonal cases.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The source code for RectangularCholeskyDecomposition will show that the row swapping logic only updates the 'index' array but fails to swap the corresponding rows in the 'b' matrix, and the update formula for 'c[ii][ii]' is mathematically flawed.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math3.linear.RectangularCholeskyDecomposition"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math3.linear.RectangularCholeskyDecomposition\",\n  \"total_lines\": 174,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 62,\n      \"end_line\": 151,\n      \"signature\": \"public RectangularCholeskyDecomposition(RealMatrix matrix, double small)\",\n      \"executed_lines\": 48\n    },\n    {\n      \"line\": 159,\n      \"end_line\": 161,\n      \"signature\": \"public RealMatrix getRootMatrix() {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 170,\n      \"end_line\": 172,\n      \"signature\": \"public int getRank() {\",\n      \"executed_lines\": 0\n    }\n  ],\n  \"hint\": \"file is 174 lines; request 'Class#methodName' or 'Class:START-END' (max 150 lines)\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 744,
+      "duration_seconds": 1.987
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "public RectangularCholeskyDecomposition(RealMatrix matrix, double small)",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The RectangularCholeskyDecomposition implementation incorrectly handles pivoting and rank-deficient matrices. Specifically, the pivoting logic fails to correctly swap rows in the result matrix 'b' when a pivot is selected, and the update step for the remaining diagonal elements is numerically unstable or incorrect for zero-diagonal cases.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The source code for RectangularCholeskyDecomposition will show that the row swapping logic only updates the 'index' array but fails to swap the corresponding rows in the 'b' matrix, and the update formula for 'c[ii][ii]' is mathematically flawed.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math3.linear.RectangularCholeskyDecomposition:62-151"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math3.linear.RectangularCholeskyDecomposition\",\n  \"total_lines\": 174,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"     62:     public RectangularCholeskyDecomposition(RealMatrix matrix, double small)\\n*    63:         throws NonPositiveDefiniteMatrixException {\\n     64: \\n*    65:         final int order = matrix.getRowDimension();\\n*    66:         final double[][] c = matrix.getData();\\n*    67:         final double[][] b = new double[order][order];\\n     68: \\n*    69:         int[] swap  = new int[order];\\n*    70:         int[] index = new int[order];\\n*    71:         for (int i = 0; i < order; ++i) {\\n*    72:             index[i] = i;\\n     73:         }\\n     74: \\n*    75:         int r = 0;\\n*    76:         for (boolean loop = true; loop;) {\\n     77: \\n     78:             // find maximal diagonal element\\n*    79:             swap[r] = r;\\n*    80:             for (int i = r + 1; i < order; ++i) {\\n*    81:                 int ii  = index[i];\\n*    82:                 int isi = index[swap[i]];\\n*    83:                 if (c[ii][ii] > c[isi][isi]) {\\n*    84:                     swap[r] = i;\\n     85:                 }\\n     86:             }\\n     87: \\n     88: \\n     89:             // swap elements\\n*    90:             if (swap[r] != r) {\\n*    91:                 int tmp = index[r];\\n*    92:                 index[r] = index[swap[r]];\\n*    93:                 index[swap[r]] = tmp;\\n     94:             }\\n     95: \\n     96:             // check diagonal element\\n*    97:             int ir = index[r];\\n*    98:             if (c[ir][ir] < small) {\\n     99: \\n*   100:                 if (r == 0) {\\n    101:                     throw new NonPositiveDefiniteMatrixException(c[ir][ir], ir, small);\\n    102:                 }\\n    103: \\n    104:                 // check remaining diagonal elements\\n*   105:                 for (int i = r; i < order; ++i) {\\n*  ",
+      "observation_truncated": true,
+      "observation_chars": 4151,
+      "duration_seconds": 5.788
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "if (swap[r] != r) { int tmp = index[r]; index[r] = index[swap[r]]; index[swap[r]] = tmp; }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The RectangularCholeskyDecomposition implementation fails to correctly swap rows in the result matrix 'b' when a pivot is selected, only updating the 'index' array. This leads to an incorrect decomposition for rank-deficient matrices where pivoting is required. Additionally, the update formula for 'c[ii][ii]' (c[ii][ii] -= e * e) is numerically unstable for small values, which is corrected in the fix by using a more stable formula.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The fix will involve adding code to swap rows in the 'b' matrix when 'swap[r] != r' and updating the 'c[ii][ii]' calculation to use a more numerically stable formula.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Add row swapping for matrix 'b' in the pivoting block and update the 'c[ii][ii]' calculation to 'c[ii][ii] -= c[ii][ir] * c[ii][ir] * inverse2'.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 3.788
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 11.563,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Add row swapping for matrix 'b' in the pivoting block and update the 'c[ii][ii]' calculation to 'c[ii][ii] -= c[ii][ir] * c[ii][ir] * inverse2'.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The code performs pivoting by swapping indices in an 'index' array but fails to swap the corresponding rows in the result matrix 'b'. Furthermore, the update formula for the diagonal elements 'c[ii][ii]' is numerically unstable.\", \"hypothesis\": \"The RectangularCholeskyDecomposition implementation fails to correctly swap rows in the result matrix 'b' when a pivot is selected, only updating the 'index' array. This leads to an incorrect decomposition for rank-deficient matrices where pivoting is required. Additionally, the update formula for 'c[ii][ii]' (c[ii][ii] -= e * e) is numerically unstable for small values, which is corrected in the fix by using a more stable formula.\", \"prediction\": \"The fix will involve adding code to swap rows in the 'b' matrix when 'swap[r] != r' and updating the 'c[ii][ii]' calculation to use a more numerically stable formula.\", \"experiment_rationale\": \"The source code analysis confirmed that the pivoting logic only swaps indices and does not update the 'b' matrix, which is the core of the algorithm's state. The fix requires modifying the algorithm's procedure.\", \"reasoning_summary\": \"The bug is an algorithmic error in the Cholesky decomposition implementation. The pivoting logic is incomplete (missing row swaps in 'b') and the numerical update formula is unstable. These are classic 'Algorithm/Method' defects as they involve the procedure of the decomposition.\", \"evidence_used\": [\"Observation #2\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Assignment/Initialization\", \"why_not_primary\": \"While the fix involves assignments, the root cause is the incorrect implementation of the decomposition algorithm, not just a missing or wrong initialization.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

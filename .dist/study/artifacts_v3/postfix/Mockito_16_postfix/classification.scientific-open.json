@@ -1,0 +1,100 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 16,
+  "version_id": "16b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T13:24:55+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The `MockitoCore.mock(Class, MockSettings)` method delegates to a three-argument version but fails to pass the necessary flag to reset ongoing stubbing, leading to a state validation error.",
+  "hypothesis": "The `mock` method with two arguments (which is used by the public API) calls the three-argument version but ignores the `shouldResetOngoingStubbing` parameter, effectively defaulting it to a state that fails to reset the ongoing stubbing when it should. This causes `mockingProgress` to retain stale state, leading to the `MissingMethodInvocationException` when `when()` is called.",
+  "prediction": "The fix will involve updating the two-argument `mock` method to pass `true` (or the correct boolean) to the three-argument `mock` method, ensuring `mockingProgress.resetOngoingStubbing()` is called.",
+  "experiment_rationale": "The source code analysis confirmed that the two-argument `mock` method delegates to the three-argument version without passing the reset flag, which is the root cause of the state mismatch.",
+  "reasoning_summary": "The bug is a classic case of missing validation/reset logic. The `mock` method is supposed to reset the ongoing stubbing state to ensure a clean slate for new mocks. By failing to pass the reset flag, the system enters an invalid state when `RETURNS_MOCKS` is used, as it triggers internal calls that aren't properly cleared. This is a 'Checking' defect because it involves missing validation/reset logic in a conditional flow.",
+  "evidence_used": [
+    "The source code of `MockitoCore` shows the two-argument `mock` method calling the three-argument version without passing the reset flag."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "The fix is not about changing an algorithm or computation, but about ensuring a state-resetting check/action is performed correctly."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The MissingMethodInvocationException occurs because the MockingProgress state is not being correctly reset when creating a new mock using RETURNS_MOCKS, causing the framework to incorrectly believe a stubbing operation is already in progress.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The MockingProgress state will show an ongoing stubbing operation that was not cleared before the new mock creation, and the fix will involve adding a conditional check or explicit reset call to clear this state.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.MockitoCore"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.MockitoCore\",\n  \"total_lines\": 140,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"      1: /*\\n      2:  * Copyright (c) 2007 Mockito contributors\\n      3:  * This program is made available under the terms of the MIT License.\\n      4:  */\\n      5: package org.mockito.internal;\\n      6: \\n      7: import org.mockito.InOrder;\\n      8: import org.mockito.MockSettings;\\n      9: import org.mockito.exceptions.Reporter;\\n     10: import org.mockito.exceptions.misusing.NotAMockException;\\n     11: import org.mockito.internal.creation.MockSettingsImpl;\\n     12: import org.mockito.internal.invocation.Invocation;\\n     13: import org.mockito.internal.progress.IOngoingStubbing;\\n     14: import org.mockito.internal.progress.MockingProgress;\\n     15: import org.mockito.internal.progress.ThreadSafeMockingProgress;\\n     16: import org.mockito.internal.stubbing.OngoingStubbingImpl;\\n     17: import org.mockito.internal.stubbing.StubberImpl;\\n     18: import org.mockito.internal.util.MockUtil;\\n     19: import org.mockito.internal.verification.api.VerificationMode;\\n     20: import org.mockito.stubbing.*;\\n     21: \\n     22: import java.util.Arrays;\\n     23: import java.util.List;\\n     24: \\n     25: @SuppressWarnings(\\\"unchecked\\\")\\n*    26: public class MockitoCore {\\n     27: \\n*    28:     private final Reporter reporter = new Reporter();\\n*    29:     private final MockUtil mockUtil = new MockUtil();\\n*    30:     private final MockingProgress mockingProgress = new ThreadSafeMockingProgress();\\n     31:     \\n*    32:     public <T> T mock(Class<T> classToMock, MockSettings mockSettings, boolean shouldResetOngoingStubbing) { return mock(classToMock, mockSettings); }\\n     33:     public <T> T mock(Class<T> classToMock, MockSettings mockSettings) {\\n*    34:         mockingProgress.validateState();\\n*    35:             mockingProgress.resetOngoingStubbing();\\n*    36:         ret",
+      "observation_truncated": true,
+      "observation_chars": 6462,
+      "duration_seconds": 478.725
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "public <T> T mock(Class<T> classToMock, MockSettings mockSettings, boolean shouldResetOngoingStubbing) { return mock(classToMock, mockSettings); }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The `mock` method with two arguments (which is used by the public API) calls the three-argument version but ignores the `shouldResetOngoingStubbing` parameter, effectively defaulting it to a state that fails to reset the ongoing stubbing when it should. This causes `mockingProgress` to retain stale state, leading to the `MissingMethodInvocationException` when `when()` is called.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The fix will involve updating the two-argument `mock` method to pass `true` (or the correct boolean) to the three-argument `mock` method, ensuring `mockingProgress.resetOngoingStubbing()` is called.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Update the two-argument `mock` method in `MockitoCore` to call `mock(classToMock, mockSettings, true)` instead of `mock(classToMock, mockSettings)`.",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 3.502
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 482.227,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Update the two-argument `mock` method in `MockitoCore` to call `mock(classToMock, mockSettings, true)` instead of `mock(classToMock, mockSettings)`.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The `MockitoCore.mock(Class, MockSettings)` method delegates to a three-argument version but fails to pass the necessary flag to reset ongoing stubbing, leading to a state validation error.\", \"hypothesis\": \"The `mock` method with two arguments (which is used by the public API) calls the three-argument version but ignores the `shouldResetOngoingStubbing` parameter, effectively defaulting it to a state that fails to reset the ongoing stubbing when it should. This causes `mockingProgress` to retain stale state, leading to the `MissingMethodInvocationException` when `when()` is called.\", \"prediction\": \"The fix will involve updating the two-argument `mock` method to pass `true` (or the correct boolean) to the three-argument `mock` method, ensuring `mockingProgress.resetOngoingStubbing()` is called.\", \"experiment_rationale\": \"The source code analysis confirmed that the two-argument `mock` method delegates to the three-argument version without passing the reset flag, which is the root cause of the state mismatch.\", \"reasoning_summary\": \"The bug is a classic case of missing validation/reset logic. The `mock` method is supposed to reset the ongoing stubbing state to ensure a clean slate for new mocks. By failing to pass the reset flag, the system enters an invalid state when `RETURNS_MOCKS` is used, as it triggers internal calls that aren't properly cleared. This is a 'Checking' defect because it involves missing validation/reset logic in a conditional flow.\", \"evidence_used\": [\"The source code of `MockitoCore` shows the two-argument `mock` method calling the three-argument version without passing the reset flag.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"The fix is not about changing an algorithm or computation, but about ensuring a state-resetting check/action is performed correctly.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

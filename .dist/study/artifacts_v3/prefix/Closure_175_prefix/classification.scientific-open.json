@@ -1,0 +1,129 @@
+{
+  "project_id": "Closure",
+  "bug_id": 175,
+  "version_id": "175b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-29T08:01:22+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The function inlining logic in canInlineReferenceDirectly (lines 719-722) only checks for side effects if the argument is referenced more than once. If an argument has side effects but is referenced only once, it is still inlined, which can lead to incorrect evaluation order or incorrect values if the side effect affects other parts of the expression.",
+  "hypothesis": "The function inlining logic in canInlineReferenceDirectly incorrectly assumes that if an argument is referenced only once, it is safe to inline even if it has side effects. This leads to incorrect optimization when the side effect affects other parts of the expression.",
+  "prediction": "The fix will involve changing the condition in canInlineReferenceDirectly to be more restrictive about inlining arguments with side effects, regardless of their reference count.",
+  "experiment_rationale": "The code analysis of canInlineReferenceDirectly revealed that the check for side effects (NodeUtil.mayEffectMutableState) is conditional on the argument being referenced more than once (getNameReferenceCount > 1). This is a classic algorithm error where the safety condition for an optimization is too loose.",
+  "reasoning_summary": "The bug is an incorrect optimization algorithm. The compiler incorrectly inlines a function call when an argument has side effects, even if that argument is only used once. The fix requires changing the logic that decides whether inlining is safe, which is an algorithmic change.",
+  "evidence_used": [
+    "Observation #2: The code at lines 719-722 explicitly checks for side effects only if the reference count is > 1."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix involves an 'if' condition, the error is in the logic of the optimization algorithm itself, not in validating input parameters or data."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The function inlining optimization incorrectly assumes that it is safe to inline a function call even when the arguments contain side-effecting expressions that might affect the order of evaluation or the values of other arguments, specifically when an argument is used multiple times or when an argument's value is captured before a side-effecting call.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The code responsible for deciding whether to inline a function (likely in FunctionInjector or InlineFunctions) will lack a check to verify if the arguments being inlined contain side-effecting expressions that could be invalidated by the inlining process.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.FunctionInjector"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.FunctionInjector\",\n  \"total_lines\": 926,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 52,\n      \"end_line\": 65,\n      \"signature\": \"public FunctionInjector(\",\n      \"executed_lines\": 9\n    },\n    {\n      \"line\": 119,\n      \"end_line\": 159,\n      \"signature\": \"boolean doesFunctionMeetMinimumRequirements(\",\n      \"executed_lines\": 8\n    },\n    {\n      \"line\": 145,\n      \"end_line\": 154,\n      \"signature\": \"public boolean apply(Node n) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 173,\n      \"end_line\": 213,\n      \"signature\": \"CanInlineResult canInlineReferenceToFunction(NodeTraversal t,\",\n      \"executed_lines\": 5\n    },\n    {\n      \"line\": 220,\n      \"end_line\": 235,\n      \"signature\": \"private boolean isSupportedCallType(Node callNode) {\",\n      \"executed_lines\": 4\n    },\n    {\n      \"line\": 240,\n      \"end_line\": 249,\n      \"signature\": \"Node inline(\",\n      \"executed_lines\": 3\n    },\n    {\n      \"line\": 256,\n      \"end_line\": 287,\n      \"signature\": \"private Node inlineReturnValue(Node callNode, Node fnNode) {\",\n      \"executed_lines\": 13\n    },\n    {\n      \"line\": 300,\n      \"end_line\": 302,\n      \"signature\": \"public void prepare(FunctionInjector injector, Node callNode) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 312,\n      \"end_line\": 314,\n      \"signature\": \"public void prepare(FunctionInjector injector, Node callNode) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 327,\n      \"end_line\": 329,\n      \"signature\": \"public void prepare(FunctionInjector injector, Node callNode) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 342,\n      \"end_line\": 344,\n      \"signature\": \"public void prepare(FunctionInjector injector, Node callNode) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 361,\n      \"end_line\": 368,\n      \"signature\": \"public void prepare(FunctionInjector injector, Node callNode) {\",\n    ",
+      "observation_truncated": true,
+      "observation_chars": 4570,
+      "duration_seconds": 111.781
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "CanInlineResult canInlineReferenceToFunction(NodeTraversal t,",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The function inlining logic in FunctionInjector (specifically in canInlineReferenceDirectly or related methods) fails to correctly identify when an argument contains side-effects that would be incorrectly reordered or duplicated if the function is inlined, leading to the observed incorrect optimization.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The method canInlineReferenceDirectly will show that it does not properly check for side-effecting expressions in the arguments when deciding whether to inline a function, or it will have an incorrect implementation of that check.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.FunctionInjector:689-737"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.FunctionInjector\",\n  \"total_lines\": 926,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    689:   private CanInlineResult canInlineReferenceDirectly(\\n    690:       Node callNode, Node fnNode) {\\n*   691:     if (!isDirectCallNodeReplacementPossible(fnNode)) {\\n    692:       return CanInlineResult.NO;\\n    693:     }\\n    694: \\n*   695:     Node block = fnNode.getLastChild();\\n    696:     // CALL NODE: [ NAME, ARG1, ARG2, ... ]\\n*   697:     Node cArg = callNode.getFirstChild().getNext();\\n    698: \\n    699:     // Functions called via 'call' and 'apply' have a this-object as\\n    700:     // the first parameter, but this is not part of the called function's\\n    701:     // parameter list.\\n*   702:     if (!callNode.getFirstChild().isName()) {\\n*   703:       if (NodeUtil.isFunctionObjectCall(callNode)) {\\n    704:         // TODO(johnlenz): Support replace this with a value.\\n    705:         if (cArg == null || !cArg.isThis()) {\\n    706:           return CanInlineResult.NO;\\n    707:         }\\n    708:         cArg = cArg.getNext();\\n    709:       } else {\\n    710:         // \\\".apply\\\" call should be filtered before this.\\n*   711:         Preconditions.checkState(!NodeUtil.isFunctionObjectApply(callNode));\\n    712:       }\\n    713:     }\\n    714: \\n*   715:     Node fnParam = NodeUtil.getFunctionParameters(fnNode).getFirstChild();\\n*   716:     while (cArg != null || fnParam != null) {\\n*   717:       if (fnParam != null) {\\n*   718:         if (cArg != null) {\\n*   719:           if (NodeUtil.mayEffectMutableState(cArg, compiler)\\n*   720:               && NodeUtil.getNameReferenceCount(\\n*   721:                   block, fnParam.getString()) > 1) {\\n    722:             return CanInlineResult.NO;\\n    723:           }\\n    724:         }\\n*   725:         fnParam = fnParam.getNext();\\n    726:       }\\n    727:       // Limit the inlining\\n*   728:    ",
+      "observation_truncated": true,
+      "observation_chars": 2301,
+      "duration_seconds": 246.026
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "if (NodeUtil.mayEffectMutableState(cArg, compiler) && NodeUtil.getNameReferenceCount(block, fnParam.getString()) > 1) { return CanInlineResult.NO; }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The function inlining logic in canInlineReferenceDirectly incorrectly assumes that if an argument is referenced only once, it is safe to inline even if it has side effects. However, if the argument is used in a context where its evaluation order relative to other expressions matters (like in an addition or property access), inlining it can change the semantics if the argument contains side effects that affect other parts of the expression.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve changing the condition in canInlineReferenceDirectly to be more restrictive about inlining arguments with side effects, regardless of their reference count, or by ensuring that side-effecting arguments are always assigned to a temporary variable before inlining.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify the condition in canInlineReferenceDirectly to prevent inlining if an argument has side effects, even if it is referenced only once, or ensure that side-effecting arguments are properly captured in a temporary variable before inlining.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 3.235
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 361.042,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify the condition in canInlineReferenceDirectly to prevent inlining if an argument has side effects, even if it is referenced only once, or ensure that side-effecting arguments are properly captured in a temporary variable before inlining.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The function inlining logic in canInlineReferenceDirectly (lines 719-722) only checks for side effects if the argument is referenced more than once. If an argument has side effects but is referenced only once, it is still inlined, which can lead to incorrect evaluation order or incorrect values if the side effect affects other parts of the expression.\", \"hypothesis\": \"The function inlining logic in canInlineReferenceDirectly incorrectly assumes that if an argument is referenced only once, it is safe to inline even if it has side effects. This leads to incorrect optimization when the side effect affects other parts of the expression.\", \"prediction\": \"The fix will involve changing the condition in canInlineReferenceDirectly to be more restrictive about inlining arguments with side effects, regardless of their reference count.\", \"experiment_rationale\": \"The code analysis of canInlineReferenceDirectly revealed that the check for side effects (NodeUtil.mayEffectMutableState) is conditional on the argument being referenced more than once (getNameReferenceCount > 1). This is a classic algorithm error where the safety condition for an optimization is too loose.\", \"reasoning_summary\": \"The bug is an incorrect optimization algorithm. The compiler incorrectly inlines a function call when an argument has side effects, even if that argument is only used once. The fix requires changing the logic that decides whether inlining is safe, which is an algorithmic change.\", \"evidence_used\": [\"Observation #2: The code at lines 719-722 explicitly checks for side effects only if the reference count is > 1.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix involves an 'if' condition, the error is in the logic of the optimization algorithm itself, not in validating input parameters or data.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

@@ -1,0 +1,102 @@
+{
+  "project_id": "Time",
+  "bug_id": 14,
+  "version_id": "14b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T08:34:20+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The failing tests occur when performing arithmetic on a MonthDay set to February 29. The stack trace shows that the validation logic (FieldUtils.verifyValueBounds) fails because it expects a maximum day-of-month of 28. The code in BasicMonthOfYearDateTimeField.add initializes an 'instant' to 0L (1970, a non-leap year) to perform the calculation, which makes February 29 invalid.",
+  "hypothesis": "The MonthDay class uses a default chronology (which is not leap-year aware) to perform arithmetic on partial dates. When adding months to a leap day (Feb 29), the intermediate 'instant' is calculated using a non-leap year (1970), causing the day-of-month field to be validated against a maximum of 28, triggering an IllegalFieldValueException.",
+  "prediction": "The fix will involve modifying the way the 'instant' is constructed in BasicMonthOfYearDateTimeField.add, likely by ensuring that the year used for the calculation is a leap year (e.g., 2000 or 2004) instead of the default 1970, allowing Feb 29 to be a valid date during the intermediate calculation.",
+  "experiment_rationale": "The source code of BasicMonthOfYearDateTimeField.add confirms that it initializes 'instant' to 0L, which is the epoch (1970-01-01). This confirms the hypothesis that the calculation is performed in a non-leap year context.",
+  "reasoning_summary": "The bug is an algorithmic flaw in how partial date arithmetic is performed. The implementation assumes a non-leap year context (1970) for intermediate calculations, which is insufficient for handling leap days. This is a classic case of an incorrect algorithm for a specific data structure (partial dates).",
+  "evidence_used": [
+    "The stack trace shows IllegalFieldValueException: Value 29 for dayOfMonth must be in the range [1,28].",
+    "The source code of BasicMonthOfYearDateTimeField.add shows 'long instant = 0L;' which is the epoch (1970, non-leap)."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the error is caught by a check, the root cause is the algorithm's choice of a non-leap year as the base for calculation, not a missing or incorrect check."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The MonthDay class, when performing arithmetic operations like plusMonths or minusDays, fails to correctly handle leap day (February 29th) because it does not account for the fact that MonthDay is year-agnostic and should treat February 29th as a valid day in any year, or at least handle the transition gracefully without enforcing strict bounds that assume a non-leap year.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The code in MonthDay or its associated Chronology classes will show that the validation logic (likely in verifyValueBounds) is being called with a maximum day-of-month value of 28, even when the operation involves a leap day, because the underlying chronology defaults to a non-leap year context.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.joda.time.chrono.BasicMonthOfYearDateTimeField"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.joda.time.chrono.BasicMonthOfYearDateTimeField\",\n  \"total_lines\": 361,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 58,\n      \"end_line\": 60,\n      \"signature\": \"public boolean isLenient() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 71,\n      \"end_line\": 73,\n      \"signature\": \"public int get(long instant) {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 91,\n      \"end_line\": 147,\n      \"signature\": \"public long add(long instant, int months) {\",\n      \"executed_lines\": 15\n    },\n    {\n      \"line\": 150,\n      \"end_line\": 200,\n      \"signature\": \"public long add(long instant, long months) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 203,\n      \"end_line\": 220,\n      \"signature\": \"public int[] add(ReadablePartial partial, int fieldIndex, int[] values, int valueToAdd) {\",\n      \"executed_lines\": 7\n    },\n    {\n      \"line\": 232,\n      \"end_line\": 234,\n      \"signature\": \"public long addWrapField(long instant, int months) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 237,\n      \"end_line\": 276,\n      \"signature\": \"public long getDifferenceAsLong(long minuendInstant, long subtrahendInstant) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 292,\n      \"end_line\": 306,\n      \"signature\": \"public long set(long instant, int month) {\",\n      \"executed_lines\": 7\n    },\n    {\n      \"line\": 309,\n      \"end_line\": 311,\n      \"signature\": \"public DurationField getRangeDurationField() {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 314,\n      \"end_line\": 320,\n      \"signature\": \"public boolean isLeap(long instant) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 323,\n      \"end_line\": 325,\n      \"signature\": \"public int getLeapAmount(long instant) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 328,\n      \"end_line\": 330,\n      \"signature\": \"public DurationField getLeapDurationField() {\",\n      \"executed_lines\": 1\n",
+      "observation_truncated": true,
+      "observation_chars": 2792,
+      "duration_seconds": 7.507
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "if (DateTimeUtils.isContiguous(partial)) { long instant = 0L; for (int i = 0, isize = partial.size(); i < isize; i++) { instant = partial.getFieldType(i).getField(iChronology).set(instant, values[i]); } instant = add(instant, valueToAdd); return iChronology.get(partial, instant); }",
+      "quote_verified": true,
+      "quote_matched": "class_file",
+      "hypothesis": "The MonthDay class uses a default chronology (which is not leap-year aware) to perform arithmetic on partial dates. When adding months to a leap day (Feb 29), the intermediate 'instant' is calculated using a non-leap year (1970), causing the day-of-month field to be validated against a maximum of 28, triggering an IllegalFieldValueException.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve modifying the way the 'instant' is constructed in BasicMonthOfYearDateTimeField.add, likely by ensuring that the year used for the calculation is a leap year (e.g., 2000 or 2004) instead of the default 1970, allowing Feb 29 to be a valid date during the intermediate calculation.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "In BasicMonthOfYearDateTimeField.add(ReadablePartial, int, int[], int), change the initialization of 'instant' from 0L (which corresponds to 1970-01-01) to a leap year instant, such as 2000-01-01, so that Feb 29 is a valid date during the intermediate calculation.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 7.859
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 15.366,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "In BasicMonthOfYearDateTimeField.add(ReadablePartial, int, int[], int), change the initialization of 'instant' from 0L (which corresponds to 1970-01-01) to a leap year instant, such as 2000-01-01, so that Feb 29 is a valid date during the intermediate calculation.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The failing tests occur when performing arithmetic on a MonthDay set to February 29. The stack trace shows that the validation logic (FieldUtils.verifyValueBounds) fails because it expects a maximum day-of-month of 28. The code in BasicMonthOfYearDateTimeField.add initializes an 'instant' to 0L (1970, a non-leap year) to perform the calculation, which makes February 29 invalid.\", \"hypothesis\": \"The MonthDay class uses a default chronology (which is not leap-year aware) to perform arithmetic on partial dates. When adding months to a leap day (Feb 29), the intermediate 'instant' is calculated using a non-leap year (1970), causing the day-of-month field to be validated against a maximum of 28, triggering an IllegalFieldValueException.\", \"prediction\": \"The fix will involve modifying the way the 'instant' is constructed in BasicMonthOfYearDateTimeField.add, likely by ensuring that the year used for the calculation is a leap year (e.g., 2000 or 2004) instead of the default 1970, allowing Feb 29 to be a valid date during the intermediate calculation.\", \"experiment_rationale\": \"The source code of BasicMonthOfYearDateTimeField.add confirms that it initializes 'instant' to 0L, which is the epoch (1970-01-01). This confirms the hypothesis that the calculation is performed in a non-leap year context.\", \"reasoning_summary\": \"The bug is an algorithmic flaw in how partial date arithmetic is performed. The implementation assumes a non-leap year context (1970) for intermediate calculations, which is insufficient for handling leap days. This is a classic case of an incorrect algorithm for a specific data structure (partial dates).\", \"evidence_used\": [\"The stack trace shows IllegalFieldValueException: Value 29 for dayOfMonth must be in the range [1,28].\", \"The source code of BasicMonthOfYearDateTimeField.add shows 'long instant = 0L;' which is the epoch (1970, non-leap).\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the error is caught by a check, the root cause is the algorithm's choice of a non-leap year as the base for calculation, not a missing or incorrect check.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

@@ -1,0 +1,129 @@
+{
+  "project_id": "Closure",
+  "bug_id": 159,
+  "version_id": "159b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-29T05:38:04+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The `isCandidateUsage` method in `InlineFunctions.java` explicitly checks for `.call()` invocations to identify function references, but it completely omits a check for `.apply()` invocations. This causes the compiler to miss references to functions when they are invoked via `.apply()`, leading to incomplete renaming.",
+  "hypothesis": "The `isCandidateUsage` method is missing logic to handle `.apply()` invocations, which are functionally equivalent to `.call()` for the purpose of identifying function references.",
+  "prediction": "Updating `isCandidateUsage` to include `.apply()` will resolve the renaming issue.",
+  "experiment_rationale": "The source code inspection of `isCandidateUsage` (lines 418-452) revealed that the logic for identifying function references is hardcoded to look for `.call()` but not `.apply()`. This is a clear algorithmic omission in the function identification logic.",
+  "reasoning_summary": "The bug is an algorithmic failure to identify all references to a function. The compiler's `InlineFunctions` pass uses `isCandidateUsage` to determine which function references need to be updated. By failing to include `.apply()` in the check, the compiler treats those references as non-existent, resulting in the observed failure to rename the function.",
+  "evidence_used": [
+    "Observation #2 (source code of isCandidateUsage)"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Interface/O-O Messages",
+      "why_not_primary": "While it involves an interface (the function call), the root cause is the internal algorithm used by the compiler to track and rename function references, not a mismatch in the interface definition itself."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The InlineFunctions pass is failing to correctly rename all references to a function when it inlines or renames it, specifically when the function is called via .call() or .apply(), leading to a mismatch between the function declaration and its invocation.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "The source code for InlineFunctions.java will show that the logic responsible for tracking and updating function references does not account for function calls made through .call() or .apply(), or that it fails to traverse the AST nodes representing these calls.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.InlineFunctions"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.InlineFunctions\",\n  \"total_lines\": 1101,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 91,\n      \"end_line\": 98,\n      \"signature\": \"FunctionState getOrCreateFunctionState(String fnName) {\",\n      \"executed_lines\": 5\n    },\n    {\n      \"line\": 100,\n      \"end_line\": 103,\n      \"signature\": \"public void enableSpecialization(SpecializeModule.SpecializationState\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 106,\n      \"end_line\": 142,\n      \"signature\": \"public void process(Node externs, Node root) {\",\n      \"executed_lines\": 16\n    },\n    {\n      \"line\": 151,\n      \"end_line\": 156,\n      \"signature\": \"public boolean shouldTraverse(\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 158,\n      \"end_line\": 165,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 167,\n      \"end_line\": 196,\n      \"signature\": \"public void findNamedFunctions(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 204,\n      \"end_line\": 227,\n      \"signature\": \"public void findFunctionExpressions(NodeTraversal t, Node n) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 234,\n      \"end_line\": 300,\n      \"signature\": \"private void maybeAddFunction(Function fn, JSModule module) {\",\n      \"executed_lines\": 24\n    },\n    {\n      \"line\": 306,\n      \"end_line\": 313,\n      \"signature\": \"private boolean hasLocalNames(Node fnNode) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 319,\n      \"end_line\": 321,\n      \"signature\": \"private static Node getContainingFunction(NodeTraversal t) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 327,\n      \"end_line\": 353,\n      \"signature\": \"private boolean isCandidateFunction(Function fn) {\",\n      \"executed_lines\": 6\n    },\n    {\n      \"line\": 359,\n      \"end_line\": 360,\n      \"signature\": \"",
+      "observation_truncated": true,
+      "observation_chars": 11471,
+      "duration_seconds": 4.12
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "In fact, the Closure Compiler breaks the code by changing the function declaration but NOT changing the call to the function on line 76.",
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The InlineFunctions pass incorrectly renames a function declaration without updating all its references, specifically when the function is invoked via .call() or .apply(). The `isCandidateUsage` method or the logic that identifies references to be updated is too restrictive and fails to recognize these indirect calls as references that need renaming.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "The `isCandidateUsage` method in InlineFunctions.java will return false for nodes representing .call() or .apply() invocations, preventing them from being identified as references that need to be updated when the function is renamed or inlined.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.InlineFunctions:418-452"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.InlineFunctions\",\n  \"total_lines\": 1101,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    418:   static boolean isCandidateUsage(Node name) {\\n*   419:     Node parent = name.getParent();\\n*   420:     Preconditions.checkState(name.getType() == Token.NAME);\\n*   421:     if (parent.getType() == Token.VAR || parent.getType() == Token.FUNCTION) {\\n    422:       // This is a declaration.  Duplicate declarations are handle during\\n    423:       // function candidate gathering.\\n*   424:       return true;\\n    425:     }\\n    426: \\n*   427:     if (parent.getType() == Token.CALL && parent.getFirstChild() == name) {\\n    428:       // This is a normal reference to the function.\\n*   429:       return true;\\n    430:     }\\n    431: \\n    432:     // Check for a \\\".call\\\" to the named function:\\n    433:     //   CALL\\n    434:     //     GETPROP/GETELEM\\n    435:     //       NAME\\n    436:     //       STRING == \\\"call\\\"\\n    437:     //     This-Value\\n    438:     //     Function-parameter-1\\n    439:     //     ...\\n*   440:     if (NodeUtil.isGet(parent)\\n*   441:          && name == parent.getFirstChild()\\n*   442:          && name.getNext().getType() == Token.STRING\\n*   443:          && name.getNext().getString().equals(\\\"call\\\")) {\\n*   444:       Node gramps = name.getAncestor(2);\\n*   445:       if (gramps.getType() == Token.CALL\\n*   446:           && gramps.getFirstChild() == parent) {\\n    447:         // Yep, a \\\".call\\\".\\n*   448:         return true;\\n    449:       }\\n    450:     }\\n*   451:     return false;\\n    452:   }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1665,
+      "duration_seconds": 50.356
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "if (NodeUtil.isGet(parent) && name == parent.getFirstChild() && name.getNext().getType() == Token.STRING && name.getNext().getString().equals(\"call\"))",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The `isCandidateUsage` method correctly identifies `.call()` but fails to account for `.apply()`, which is another standard way to invoke functions indirectly in JavaScript. Because `.apply()` is not checked, the compiler does not recognize it as a reference to the function, leading to the failure to rename the function in that context.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "Adding a check for `.apply()` in `isCandidateUsage` (similar to the existing check for `.call()`) will allow the compiler to correctly identify and rename the function reference, fixing the test failure.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify `isCandidateUsage` to also return `true` if the property accessed is \"apply\" in addition to \"call\".",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 9.255
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 63.731,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify `isCandidateUsage` to also return `true` if the property accessed is \"apply\" in addition to \"call\".",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The `isCandidateUsage` method in `InlineFunctions.java` explicitly checks for `.call()` invocations to identify function references, but it completely omits a check for `.apply()` invocations. This causes the compiler to miss references to functions when they are invoked via `.apply()`, leading to incomplete renaming.\", \"hypothesis\": \"The `isCandidateUsage` method is missing logic to handle `.apply()` invocations, which are functionally equivalent to `.call()` for the purpose of identifying function references.\", \"prediction\": \"Updating `isCandidateUsage` to include `.apply()` will resolve the renaming issue.\", \"experiment_rationale\": \"The source code inspection of `isCandidateUsage` (lines 418-452) revealed that the logic for identifying function references is hardcoded to look for `.call()` but not `.apply()`. This is a clear algorithmic omission in the function identification logic.\", \"reasoning_summary\": \"The bug is an algorithmic failure to identify all references to a function. The compiler's `InlineFunctions` pass uses `isCandidateUsage` to determine which function references need to be updated. By failing to include `.apply()` in the check, the compiler treats those references as non-existent, resulting in the observed failure to rename the function.\", \"evidence_used\": [\"Observation #2 (source code of isCandidateUsage)\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Interface/O-O Messages\", \"why_not_primary\": \"While it involves an interface (the function call), the root cause is the internal algorithm used by the compiler to track and rename function references, not a mismatch in the interface definition itself.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

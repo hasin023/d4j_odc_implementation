@@ -1,0 +1,129 @@
+{
+  "project_id": "Math",
+  "bug_id": 39,
+  "version_id": "39b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T01:17:41+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The EmbeddedRungeKuttaIntegrator calculates an initial step size via initializeStep, which does not consider the remaining integration range. This leads to an overshoot when the range is very small.",
+  "hypothesis": "The EmbeddedRungeKuttaIntegrator calculates an initial step size using initializeStep, but this method does not account for the total integration range (t - t0). Consequently, if the calculated step size is larger than the remaining distance to the target time, the integrator overshoots. The fix is to clamp hNew to the remaining time interval.",
+  "prediction": "The initializeStep method (likely in AdaptiveStepsizeIntegrator) calculates a step size based on error estimates and tolerances, but lacks a check against the remaining integration range (t - stepStart).",
+  "experiment_rationale": "The source code confirms that hNew is initialized via initializeStep without any subsequent clamping to the target time t, confirming the algorithm is missing a boundary check.",
+  "reasoning_summary": "The bug is an algorithmic deficiency where the initial step size is not constrained by the integration bounds. This is a classic Algorithm/Method defect as it requires a change to the step-size calculation logic.",
+  "evidence_used": [
+    "EmbeddedRungeKuttaIntegrator.java:244-245"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While a check is missing, the core issue is the calculation of the step size itself, which is an algorithmic concern regarding how the integrator manages its state transitions."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The EmbeddedRungeKuttaIntegrator calculates an initial step size that can exceed the total integration range, causing the integrator to evaluate the differential equations outside the valid time interval. The fix should involve checking and truncating the initial step size against the remaining integration range, similar to how Gragg-Bulirsch-Stoer integrators handle this.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for EmbeddedRungeKuttaIntegrator.integrate (or its initialization logic) will show that the initial step size is calculated without comparing it to the total integration range (t - t0).",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math.ode.nonstiff.EmbeddedRungeKuttaIntegrator"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math.ode.nonstiff.EmbeddedRungeKuttaIntegrator\",\n  \"total_lines\": 369,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 108,\n      \"end_line\": 130,\n      \"signature\": \"protected EmbeddedRungeKuttaIntegrator(final String name, final boolean fsal,\",\n      \"executed_lines\": 11\n    },\n    {\n      \"line\": 146,\n      \"end_line\": 168,\n      \"signature\": \"protected EmbeddedRungeKuttaIntegrator(final String name, final boolean fsal,\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 173,\n      \"end_line\": 173,\n      \"signature\": \"public abstract int getOrder();\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 178,\n      \"end_line\": 180,\n      \"signature\": \"public double getSafety() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 185,\n      \"end_line\": 187,\n      \"signature\": \"public void setSafety(final double safety) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 191,\n      \"end_line\": 328,\n      \"signature\": \"public void integrate(final ExpandableStatefulODE equations, final double t)\",\n      \"executed_lines\": 38\n    },\n    {\n      \"line\": 333,\n      \"end_line\": 335,\n      \"signature\": \"public double getMinReduction() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 340,\n      \"end_line\": 342,\n      \"signature\": \"public void setMinReduction(final double minReduction) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 347,\n      \"end_line\": 349,\n      \"signature\": \"public double getMaxGrowth() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 354,\n      \"end_line\": 356,\n      \"signature\": \"public void setMaxGrowth(final double maxGrowth) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 365,\n      \"end_line\": 367,\n      \"signature\": \"protected abstract double estimateError(double[][] yDotK,\",\n      \"executed_lines\": 0\n    }\n  ],\n  \"hint\": \"file is 369 lines; request 'Class#methodName' or 'Class:START-END' (max 150 l",
+      "observation_truncated": true,
+      "observation_chars": 2008,
+      "duration_seconds": 472.448
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "public void integrate(final ExpandableStatefulODE equations, final double t)",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The EmbeddedRungeKuttaIntegrator calculates an initial step size that can exceed the total integration range, causing the integrator to evaluate the differential equations outside the valid time interval. The fix should involve checking and truncating the initial step size against the remaining integration range, similar to how Gragg-Bulirsch-Stoer integrators handle this.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The implementation of the integrate method in EmbeddedRungeKuttaIntegrator will show that the initial step size is determined without considering the remaining time to the target time 't', leading to an overshoot.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math.ode.nonstiff.EmbeddedRungeKuttaIntegrator:191-250"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math.ode.nonstiff.EmbeddedRungeKuttaIntegrator\",\n  \"total_lines\": 369,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    191:   public void integrate(final ExpandableStatefulODE equations, final double t)\\n    192:       throws MathIllegalStateException, MathIllegalArgumentException {\\n    193: \\n*   194:     sanityChecks(equations, t);\\n*   195:     setEquations(equations);\\n*   196:     final boolean forward = t > equations.getTime();\\n    197: \\n    198:     // create some internal working arrays\\n*   199:     final double[] y0  = equations.getCompleteState();\\n*   200:     final double[] y = y0.clone();\\n*   201:     final int stages = c.length + 1;\\n*   202:     final double[][] yDotK = new double[stages][y.length];\\n*   203:     final double[] yTmp    = y0.clone();\\n*   204:     final double[] yDotTmp = new double[y.length];\\n    205: \\n    206:     // set up an interpolator sharing the integrator arrays\\n*   207:     final RungeKuttaStepInterpolator interpolator = (RungeKuttaStepInterpolator) prototype.copy();\\n*   208:     interpolator.reinitialize(this, yTmp, yDotK, forward,\\n*   209:                               equations.getPrimaryMapper(), equations.getSecondaryMappers());\\n*   210:     interpolator.storeTime(equations.getTime());\\n    211: \\n    212:     // set up integration control objects\\n*   213:     stepStart         = equations.getTime();\\n*   214:     double  hNew      = 0;\\n*   215:     boolean firstTime = true;\\n*   216:     initIntegration(equations.getTime(), y0, t);\\n    217: \\n    218:     // main integration loop\\n*   219:     isLastStep = false;\\n    220:     do {\\n    221: \\n*   222:       interpolator.shift();\\n    223: \\n    224:       // iterate over step size, ensuring local normalized error is smaller than 1\\n*   225:       double error = 10;\\n*   226:       while (error >= 1.0) {\\n    227: \\n*   228:         if (firstTime || !fsal) {\\n    229:  ",
+      "observation_truncated": true,
+      "observation_chars": 3001,
+      "duration_seconds": 3.192
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "hNew = initializeStep(forward, getOrder(), scale, stepStart, y, yDotK[0], yTmp, yDotK[1]);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The EmbeddedRungeKuttaIntegrator calculates an initial step size using initializeStep, but this method does not account for the total integration range (t - t0). Consequently, if the calculated step size is larger than the remaining distance to the target time, the integrator overshoots. The fix is to clamp hNew to the remaining time interval.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The initializeStep method (likely in AdaptiveStepsizeIntegrator) calculates a step size based on error estimates and tolerances, but lacks a check against the remaining integration range (t - stepStart).",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "In EmbeddedRungeKuttaIntegrator.integrate, after calling initializeStep, add a check: if (forward) { hNew = FastMath.min(hNew, t - stepStart); } else { hNew = FastMath.max(hNew, t - stepStart); }",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 3.736
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 479.375,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "In EmbeddedRungeKuttaIntegrator.integrate, after calling initializeStep, add a check: if (forward) { hNew = FastMath.min(hNew, t - stepStart); } else { hNew = FastMath.max(hNew, t - stepStart); }",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The EmbeddedRungeKuttaIntegrator calculates an initial step size via initializeStep, which does not consider the remaining integration range. This leads to an overshoot when the range is very small.\", \"hypothesis\": \"The EmbeddedRungeKuttaIntegrator calculates an initial step size using initializeStep, but this method does not account for the total integration range (t - t0). Consequently, if the calculated step size is larger than the remaining distance to the target time, the integrator overshoots. The fix is to clamp hNew to the remaining time interval.\", \"prediction\": \"The initializeStep method (likely in AdaptiveStepsizeIntegrator) calculates a step size based on error estimates and tolerances, but lacks a check against the remaining integration range (t - stepStart).\", \"experiment_rationale\": \"The source code confirms that hNew is initialized via initializeStep without any subsequent clamping to the target time t, confirming the algorithm is missing a boundary check.\", \"reasoning_summary\": \"The bug is an algorithmic deficiency where the initial step size is not constrained by the integration bounds. This is a classic Algorithm/Method defect as it requires a change to the step-size calculation logic.\", \"evidence_used\": [\"EmbeddedRungeKuttaIntegrator.java:244-245\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While a check is missing, the core issue is the calculation of the step size itself, which is an algorithmic concern regarding how the integrator manages its state transitions.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

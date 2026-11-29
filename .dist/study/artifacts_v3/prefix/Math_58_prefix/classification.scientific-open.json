@@ -1,0 +1,159 @@
+{
+  "project_id": "Math",
+  "bug_id": 58,
+  "version_id": "58b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T02:23:42+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The GaussianFitter's ParameterGuesser calculates an initial guess for the Gaussian parameters. The standard deviation (sigma) is derived from an approximation of the Full Width at Half Maximum (fwhmApprox). If fwhmApprox is negative, the resulting sigma is negative, which causes a NotStrictlyPositiveException when the optimizer validates the parameters.",
+  "hypothesis": "The calculation of the initial guess for sigma in basicGuess() does not guarantee a positive value, leading to an invalid parameter set that triggers an exception.",
+  "prediction": "The fix is to ensure the calculated sigma is positive, which is an algorithmic correction to the parameter estimation logic.",
+  "experiment_rationale": "The source code analysis confirmed that the parameter estimation logic in basicGuess() computes sigma without ensuring positivity, and the stack trace confirms that this invalid value is passed to the validator.",
+  "reasoning_summary": "The bug is an incorrect implementation of the parameter estimation algorithm. The fix is to ensure the computed sigma is positive, which is a local correction to the algorithm's logic.",
+  "evidence_used": [
+    "The stack trace shows NotStrictlyPositiveException at Gaussian.java:183, which is called by validateParameters.",
+    "The source code of basicGuess() shows that params[2] (sigma) is calculated directly from fwhmApprox without any positivity check.",
+    "The fix is to ensure params[2] is positive, which is a correction to the algorithm."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix involves ensuring a value is positive, the root cause is the incorrect algorithm used to estimate the initial parameters, not a missing validation check on input data."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The GaussianFitter's parameter estimation logic (likely in GaussianFitter.java) produces an invalid initial guess for the standard deviation (sigma), which is then passed to Gaussian.Parametric.value(). The validation check in Gaussian.Parametric.validateParameters() is correct in enforcing that sigma must be positive, but the fitter fails to ensure the initial guess satisfies this constraint before calling the function.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for GaussianFitter.fit() will show that it calculates an initial guess for the parameters (including sigma) and passes them directly to the optimizer without validating or clamping the sigma value to be positive.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math.optimization.fitting.GaussianFitter"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math.optimization.fitting.GaussianFitter\",\n  \"total_lines\": 336,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 67,\n      \"end_line\": 69,\n      \"signature\": \"public GaussianFitter(DifferentiableMultivariateVectorialOptimizer optimizer) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 83,\n      \"end_line\": 111,\n      \"signature\": \"public double[] fit(double[] initialGuess) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 87,\n      \"end_line\": 95,\n      \"signature\": \"public double value(double x, double[] p) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 97,\n      \"end_line\": 107,\n      \"signature\": \"public double[] gradient(double x, double[] p) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 119,\n      \"end_line\": 122,\n      \"signature\": \"public double[] fit() {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 140,\n      \"end_line\": 148,\n      \"signature\": \"public ParameterGuesser(WeightedObservedPoint[] observations) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 155,\n      \"end_line\": 160,\n      \"signature\": \"public double[] guess() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 168,\n      \"end_line\": 188,\n      \"signature\": \"private double[] basicGuess(WeightedObservedPoint[] points) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 196,\n      \"end_line\": 204,\n      \"signature\": \"private int findMaxY(WeightedObservedPoint[] points) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 220,\n      \"end_line\": 238,\n      \"signature\": \"private double interpolateXAtY(WeightedObservedPoint[] points,\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 255,\n      \"end_line\": 278,\n      \"signature\": \"private WeightedObservedPoint[] getInterpolationPointsForY(WeightedObservedPoint[] points,\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 290,\n      \"end_line\": 293,\n      \"signature\": \"priv",
+      "observation_truncated": true,
+      "observation_chars": 2572,
+      "duration_seconds": 467.414
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "public double[] fit() {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The GaussianFitter.fit() method calls a parameter guesser that returns an invalid (non-positive) sigma value, which then triggers the NotStrictlyPositiveException in the Gaussian.Parametric.validateParameters() method. The fix should be to ensure the guessed sigma is positive.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The implementation of ParameterGuesser.guess() (or the method it calls) will show that it calculates sigma without ensuring it is positive, and the fit() method does not validate this guess before passing it to the optimizer.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math.optimization.fitting.GaussianFitter:119-165"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math.optimization.fitting.GaussianFitter\",\n  \"total_lines\": 336,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    119:     public double[] fit() {\\n*   120:         final double[] guess = (new ParameterGuesser(getObservations())).guess();\\n*   121:         return fit(new Gaussian.Parametric(), guess);\\n    122:     }\\n    123: \\n    124:     /**\\n    125:      * Guesses the parameters {@code norm}, {@code mean}, and {@code sigma}\\n    126:      * of a {@link org.apache.commons.math.analysis.function.Gaussian.Parametric}\\n    127:      * based on the specified observed points.\\n    128:      */\\n    129:     public static class ParameterGuesser {\\n    130:         /** Observed points. */\\n    131:         private final WeightedObservedPoint[] observations;\\n    132:         /** Resulting guessed parameters. */\\n    133:         private double[] parameters;\\n    134: \\n    135:         /**\\n    136:          * Constructs instance with the specified observed points.\\n    137:          *\\n    138:          * @param observations observed points upon which should base guess\\n    139:          */\\n    140:         public ParameterGuesser(WeightedObservedPoint[] observations) {\\n    141:             if (observations == null) {\\n    142:                 throw new NullArgumentException(LocalizedFormats.INPUT_ARRAY);\\n    143:             }\\n    144:             if (observations.length < 3) {\\n    145:                 throw new NumberIsTooSmallException(observations.length, 3, true);\\n    146:             }\\n    147:             this.observations = observations.clone();\\n    148:         }\\n    149: \\n    150:         /**\\n    151:          * Guesses the parameters based on the observed points.\\n    152:          *\\n    153:          * @return the guessed parameters: norm, mean and sigma.\\n    154:          */\\n    155:         public double[] guess() {\\n    156:             if (parameters =",
+      "observation_truncated": true,
+      "observation_chars": 2389,
+      "duration_seconds": 1.903
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "final double[] guess = (new ParameterGuesser(getObservations())).guess();",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The ParameterGuesser.guess() method calculates an initial guess for the Gaussian parameters, but it does not ensure that the sigma parameter (the third element in the array) is positive. When this guess is passed to the optimizer, the Gaussian.Parametric.value() method validates the parameters and throws a NotStrictlyPositiveException because the guessed sigma is non-positive. The fix is to ensure the guessed sigma is positive (e.g., by taking its absolute value or enforcing a minimum value) within the ParameterGuesser.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The implementation of basicGuess() in ParameterGuesser will show that it computes sigma without any check for positivity, and the fix will involve adding a simple check or correction (like Math.abs) to the sigma value before returning the guess.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math.optimization.fitting.GaussianFitter:168-194"
+      },
+      "observation_number": 3,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math.optimization.fitting.GaussianFitter\",\n  \"total_lines\": 336,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    168:         private double[] basicGuess(WeightedObservedPoint[] points) {\\n    169:             Arrays.sort(points, createWeightedObservedPointComparator());\\n    170:             double[] params = new double[3];\\n    171: \\n    172:             int maxYIdx = findMaxY(points);\\n    173:             params[0] = points[maxYIdx].getY();\\n    174:             params[1] = points[maxYIdx].getX();\\n    175: \\n    176:             double fwhmApprox;\\n    177:             try {\\n    178:                 double halfY = params[0] + ((params[1] - params[0]) / 2.0);\\n    179:                 double fwhmX1 = interpolateXAtY(points, maxYIdx, -1, halfY);\\n    180:                 double fwhmX2 = interpolateXAtY(points, maxYIdx, +1, halfY);\\n    181:                 fwhmApprox = fwhmX2 - fwhmX1;\\n    182:             } catch (OutOfRangeException e) {\\n    183:                 fwhmApprox = points[points.length - 1].getX() - points[0].getX();\\n    184:             }\\n    185:             params[2] = fwhmApprox / (2.0 * Math.sqrt(2.0 * Math.log(2.0)));\\n    186: \\n    187:             return params;\\n    188:         }\\n    189: \\n    190:         /**\\n    191:          * Finds index of point in specified points with the largest Y.\\n    192:          *\\n    193:          * @param points Points to search.\\n    194:          * @return the index in specified points array.\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1576,
+      "duration_seconds": 2.275
+    },
+    {
+      "turn": 4,
+      "verdict": "supported",
+      "evidence_quote": "params[2] = fwhmApprox / (2.0 * Math.sqrt(2.0 * Math.log(2.0)));",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The basicGuess method calculates the standard deviation (sigma) as params[2] based on an approximation of the Full Width at Half Maximum (fwhmApprox). If the interpolation fails or the data points are such that fwhmApprox becomes negative, params[2] will be negative, violating the requirement that sigma must be positive. The fix is to ensure params[2] is positive, for example by taking its absolute value.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve modifying the calculation of params[2] to use Math.abs(fwhmApprox) or similar to ensure a positive sigma value.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "params[2] = Math.abs(fwhmApprox) / (2.0 * Math.sqrt(2.0 * Math.log(2.0)));",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 3,
+      "gate_failure": null,
+      "duration_seconds": 3.245
+    }
+  ],
+  "llm_calls_used": 4,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 474.837,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "params[2] = Math.abs(fwhmApprox) / (2.0 * Math.sqrt(2.0 * Math.log(2.0)));",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The GaussianFitter's ParameterGuesser calculates an initial guess for the Gaussian parameters. The standard deviation (sigma) is derived from an approximation of the Full Width at Half Maximum (fwhmApprox). If fwhmApprox is negative, the resulting sigma is negative, which causes a NotStrictlyPositiveException when the optimizer validates the parameters.\", \"hypothesis\": \"The calculation of the initial guess for sigma in basicGuess() does not guarantee a positive value, leading to an invalid parameter set that triggers an exception.\", \"prediction\": \"The fix is to ensure the calculated sigma is positive, which is an algorithmic correction to the parameter estimation logic.\", \"experiment_rationale\": \"The source code analysis confirmed that the parameter estimation logic in basicGuess() computes sigma without ensuring positivity, and the stack trace confirms that this invalid value is passed to the validator.\", \"reasoning_summary\": \"The bug is an incorrect implementation of the parameter estimation algorithm. The fix is to ensure the computed sigma is positive, which is a local correction to the algorithm's logic.\", \"evidence_used\": [\"The stack trace shows NotStrictlyPositiveException at Gaussian.java:183, which is called by validateParameters.\", \"The source code of basicGuess() shows that params[2] (sigma) is calculated directly from fwhmApprox without any positivity check.\", \"The fix is to ensure params[2] is positive, which is a correction to the algorithm.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix involves ensuring a value is positive, the root cause is the incorrect algorithm used to estimate the initial parameters, not a missing validation check on input data.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

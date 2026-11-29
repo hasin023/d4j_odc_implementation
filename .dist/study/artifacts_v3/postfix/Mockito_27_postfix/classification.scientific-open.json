@@ -1,0 +1,100 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 27,
+  "version_id": "27b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T13:50:31+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The resetMock method was creating a new filter with default settings, effectively wiping out the original configuration (like invocation listeners) of the mock.",
+  "hypothesis": "The resetMock method incorrectly resets the mock by creating a new filter with default settings, which discards the original mock settings (including invocation listeners) that were present in the old handler.",
+  "prediction": "The fix will involve using the settings from the old handler to create the new filter, rather than creating a new filter with default settings.",
+  "experiment_rationale": "The source code confirmed that the reset logic was hardcoded to use default settings, which explains why the listeners were lost.",
+  "reasoning_summary": "The bug is an incorrect implementation of the reset procedure. The code was explicitly discarding the existing configuration by creating a new filter with default settings. This is a classic algorithm/method error where the procedure for resetting a mock was flawed.",
+  "evidence_used": [
+    "The source code of resetMock shows it uses 'org.mockito.Mockito.withSettings().defaultAnswer(...)' instead of the old handler's settings."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Assignment/Initialization",
+      "why_not_primary": "While it involves setting a new filter, the core issue is the logic of the reset procedure itself, which is an algorithmic flaw in how the mock is reconstructed."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The resetMock method in MockUtil incorrectly recreates the MockHandler, losing the original configuration (such as invocation listeners) because it does not properly preserve the settings from the old handler.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The source code of MockUtil.resetMock will show that it creates a new MockHandler without copying the invocation listeners from the old handler, and the fix will involve retrieving the settings from the old handler to initialize the new filter.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.util.MockUtil#resetMock"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.util.MockUtil\",\n  \"total_lines\": 110,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"     62:     public <T> void resetMock(T mock) {\\n*    63:         MockHandlerInterface<T> oldMockHandler = getMockHandler(mock);\\n*    64:         MockHandler<T> newMockHandler = new MockHandler<T>(oldMockHandler);\\n*    65:         MethodInterceptorFilter newFilter = new MethodInterceptorFilter(newMockHandler, (MockSettingsImpl) org.mockito.Mockito.withSettings().defaultAnswer(org.mockito.Mockito.RETURNS_DEFAULTS));\\n*    66:         ((Factory) mock).setCallback(0, newFilter);\\n*    67:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 674,
+      "duration_seconds": 465.225
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "MockHandler<T> newMockHandler = new MockHandler<T>(oldMockHandler);\n        MethodInterceptorFilter newFilter = new MethodInterceptorFilter(newMockHandler, (MockSettingsImpl) org.mockito.Mockito.withSettings().defaultAnswer(org.mockito.Mockito.RETURNS_DEFAULTS));",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The resetMock method incorrectly resets the mock by creating a new filter with default settings, which discards the original mock settings (including invocation listeners) that were present in the old handler.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The fix will involve using the settings from the old handler to create the new filter, rather than creating a new filter with default settings.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Change the creation of newFilter to use the settings from the old handler instead of creating a new default settings object.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 133.598
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 598.823,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Change the creation of newFilter to use the settings from the old handler instead of creating a new default settings object.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The resetMock method was creating a new filter with default settings, effectively wiping out the original configuration (like invocation listeners) of the mock.\", \"hypothesis\": \"The resetMock method incorrectly resets the mock by creating a new filter with default settings, which discards the original mock settings (including invocation listeners) that were present in the old handler.\", \"prediction\": \"The fix will involve using the settings from the old handler to create the new filter, rather than creating a new filter with default settings.\", \"experiment_rationale\": \"The source code confirmed that the reset logic was hardcoded to use default settings, which explains why the listeners were lost.\", \"reasoning_summary\": \"The bug is an incorrect implementation of the reset procedure. The code was explicitly discarding the existing configuration by creating a new filter with default settings. This is a classic algorithm/method error where the procedure for resetting a mock was flawed.\", \"evidence_used\": [\"The source code of resetMock shows it uses 'org.mockito.Mockito.withSettings().defaultAnswer(...)' instead of the old handler's settings.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Assignment/Initialization\", \"why_not_primary\": \"While it involves setting a new filter, the core issue is the logic of the reset procedure itself, which is an algorithmic flaw in how the mock is reconstructed.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

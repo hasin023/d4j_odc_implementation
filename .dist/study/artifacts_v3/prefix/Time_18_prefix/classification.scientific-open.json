@@ -1,0 +1,100 @@
+{
+  "project_id": "Time",
+  "bug_id": 18,
+  "version_id": "18b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T09:19:25+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The code in GJChronology.getDateTimeMillis unconditionally calls iGregorianChronology.getDateTimeMillis, which performs strict validation. If the date is a valid Julian leap day that is invalid in Gregorian (like Feb 29, 1500), the Gregorian call throws an exception before the code can even check if it's a valid Julian date.",
+  "hypothesis": "The GJChronology.getDateTimeMillis method attempts to validate the date using the Gregorian chronology first. For a valid Julian leap day (like Feb 29, 1500), the Gregorian chronology's validation logic throws an IllegalFieldValueException because it considers that date invalid, even though it is valid in the Julian calendar.",
+  "prediction": "The fix will involve changing the validation logic to check the Julian chronology first or to handle the exception thrown by the Gregorian chronology validation when the date is potentially valid in the Julian calendar.",
+  "experiment_rationale": "The source code confirms that the Gregorian validation is performed before any Julian check, causing the premature exception.",
+  "reasoning_summary": "The bug is an algorithmic flaw in the order of operations for date validation. The code assumes Gregorian rules for all inputs initially, which is incorrect for dates that are valid in Julian but not Gregorian. This is an Algorithm/Method defect because it requires changing the procedure for date validation.",
+  "evidence_used": [
+    "The source code of GJChronology.getDateTimeMillis shows the Gregorian validation call occurring before the Julian check."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix involves handling an exception (which relates to checking), the root cause is the incorrect algorithmic assumption that all dates must be valid Gregorian dates first."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The GJChronology implementation incorrectly assumes that all dates are Gregorian when validating the day of the month, failing to account for the different leap year rules in the Julian calendar for dates before the cutover.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The method GJChronology.getDateTimeMillis will show that it validates the day of the month using the Gregorian calendar's rules (via iGregorianChronology) before checking if the date is actually Julian, causing the exception for valid Julian leap days.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.joda.time.chrono.GJChronology#getDateTimeMillis"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.joda.time.chrono.GJChronology\",\n  \"total_lines\": 1092,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    326:     public long getDateTimeMillis(int year, int monthOfYear, int dayOfMonth,\\n    327:                                   int millisOfDay)\\n    328:         throws IllegalArgumentException\\n    329:     {\\n    330:         Chronology base;\\n    331:         if ((base = getBase()) != null) {\\n    332:             return base.getDateTimeMillis(year, monthOfYear, dayOfMonth, millisOfDay);\\n    333:         }\\n    334: \\n    335:         // Assume date is Gregorian.\\n    336:         long instant = iGregorianChronology.getDateTimeMillis\\n    337:             (year, monthOfYear, dayOfMonth, millisOfDay);\\n    338:         if (instant < iCutoverMillis) {\\n    339:             // Maybe it's Julian.\\n    340:             instant = iJulianChronology.getDateTimeMillis\\n    341:                 (year, monthOfYear, dayOfMonth, millisOfDay);\\n    342:             if (instant >= iCutoverMillis) {\\n    343:                 // Okay, it's in the illegal cutover gap.\\n    344:                 throw new IllegalArgumentException(\\\"Specified date does not exist\\\");\\n    345:             }\\n    346:         }\\n    347:         return instant;\\n    348:     }\\n\\n    350:     public long getDateTimeMillis(int year, int monthOfYear, int dayOfMonth,\\n    351:                                   int hourOfDay, int minuteOfHour,\\n    352:                                   int secondOfMinute, int millisOfSecond)\\n    353:         throws IllegalArgumentException\\n    354:     {\\n    355:         Chronology base;\\n*   356:         if ((base = getBase()) != null) {\\n    357:             return base.getDateTimeMillis\\n    358:                 (year, monthOfYear, dayOfMonth,\\n    359:                  hourOfDay, minuteOfHour, secondOfMinute, millisOfSecond);\\n    360:         }\\n    361: \\n    362:         // Assume date is ",
+      "observation_truncated": true,
+      "observation_chars": 2878,
+      "duration_seconds": 6.404
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "instant = iGregorianChronology.getDateTimeMillis(year, monthOfYear, dayOfMonth, hourOfDay, minuteOfHour, secondOfMinute, millisOfSecond);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The GJChronology.getDateTimeMillis method attempts to validate the date using the Gregorian chronology first. For a valid Julian leap day (like Feb 29, 1500), the Gregorian chronology's validation logic throws an IllegalFieldValueException because it considers that date invalid, even though it is valid in the Julian calendar.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve changing the validation logic to check the Julian chronology first or to handle the exception thrown by the Gregorian chronology validation when the date is potentially valid in the Julian calendar.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify getDateTimeMillis to catch the IllegalFieldValueException from the Gregorian chronology call and attempt to validate/calculate using the Julian chronology before re-throwing the exception.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 7.257
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 13.661,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify getDateTimeMillis to catch the IllegalFieldValueException from the Gregorian chronology call and attempt to validate/calculate using the Julian chronology before re-throwing the exception.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The code in GJChronology.getDateTimeMillis unconditionally calls iGregorianChronology.getDateTimeMillis, which performs strict validation. If the date is a valid Julian leap day that is invalid in Gregorian (like Feb 29, 1500), the Gregorian call throws an exception before the code can even check if it's a valid Julian date.\", \"hypothesis\": \"The GJChronology.getDateTimeMillis method attempts to validate the date using the Gregorian chronology first. For a valid Julian leap day (like Feb 29, 1500), the Gregorian chronology's validation logic throws an IllegalFieldValueException because it considers that date invalid, even though it is valid in the Julian calendar.\", \"prediction\": \"The fix will involve changing the validation logic to check the Julian chronology first or to handle the exception thrown by the Gregorian chronology validation when the date is potentially valid in the Julian calendar.\", \"experiment_rationale\": \"The source code confirms that the Gregorian validation is performed before any Julian check, causing the premature exception.\", \"reasoning_summary\": \"The bug is an algorithmic flaw in the order of operations for date validation. The code assumes Gregorian rules for all inputs initially, which is incorrect for dates that are valid in Julian but not Gregorian. This is an Algorithm/Method defect because it requires changing the procedure for date validation.\", \"evidence_used\": [\"The source code of GJChronology.getDateTimeMillis shows the Gregorian validation call occurring before the Julian check.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix involves handling an exception (which relates to checking), the root cause is the incorrect algorithmic assumption that all dates must be valid Gregorian dates first.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

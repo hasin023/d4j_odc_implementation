@@ -1,0 +1,129 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 36,
+  "version_id": "36b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T14:23:10+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The method callRealMethod() in Invocation.java directly calls realMethod.invoke(mock, rawArguments) without any validation, causing a NoSuchMethodError or NPE when called on an interface mock.",
+  "hypothesis": "The method callRealMethod() lacks a validation check to ensure the mock is not an interface or that the real method is executable, leading to an invalid invocation attempt.",
+  "prediction": "Adding a conditional check to validate the mock/method state before invocation will resolve the failure.",
+  "experiment_rationale": "The source code confirmed the lack of any conditional check in the delegation path.",
+  "reasoning_summary": "The bug is a classic missing validation check. The code attempts to invoke a 'real method' on an object that, being an interface, has no real implementation. The fix requires adding a check to prevent this invalid operation.",
+  "evidence_used": [
+    "The source code of Invocation.callRealMethod() shows a direct call to realMethod.invoke() without any preceding validation."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "The fix is not about changing the algorithm itself, but about adding a guard clause to validate the state before proceeding."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The invocation of callRealMethod() on an interface mock is failing because the underlying implementation attempts to invoke a method on the interface that does not exist or cannot be resolved, leading to a NoSuchMethodError or NPE when the proxy tries to delegate the call.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for Invocation.callRealMethod() will show that it attempts to invoke a method on the mock object without verifying if the mock is an interface or if the method is actually implemented, causing the failure.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.invocation.Invocation"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.invocation.Invocation\",\n  \"total_lines\": 217,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 44,\n      \"end_line\": 52,\n      \"signature\": \"public Invocation(Object mock, MockitoMethod mockitoMethod, Object[] args, int sequenceNumber, RealMethod realMethod) {\",\n      \"executed_lines\": 9\n    },\n    {\n      \"line\": 56,\n      \"end_line\": 74,\n      \"signature\": \"private static Object[] expandVarArgs(final boolean isVarArgs, final Object[] args) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 76,\n      \"end_line\": 78,\n      \"signature\": \"public Object getMock() {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 80,\n      \"end_line\": 82,\n      \"signature\": \"public MockitoMethod getMethod() {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 84,\n      \"end_line\": 86,\n      \"signature\": \"public Object[] getArguments() {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 88,\n      \"end_line\": 90,\n      \"signature\": \"public boolean isVerified() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 92,\n      \"end_line\": 94,\n      \"signature\": \"public Integer getSequenceNumber() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 96,\n      \"end_line\": 98,\n      \"signature\": \"public boolean isVerifiedInOrder() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 100,\n      \"end_line\": 108,\n      \"signature\": \"public boolean equals(Object o) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 110,\n      \"end_line\": 112,\n      \"signature\": \"private boolean equalArguments(Object[] arguments) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 114,\n      \"end_line\": 116,\n      \"signature\": \"public int hashCode() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 118,\n      \"end_line\": 120,\n      \"signature\": \"public String toString() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 122,\n      \"end_line\": 131,\n      \"si",
+      "observation_truncated": true,
+      "observation_chars": 4519,
+      "duration_seconds": 1.752
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "public Object callRealMethod() throws Throwable {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The callRealMethod() method in Invocation.java is invoked on an interface mock, but it lacks a check to determine if the underlying real method is actually available or executable (which is impossible for an interface). The current implementation blindly attempts to call it, leading to the observed NoSuchMethodError or NPE.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The implementation of callRealMethod() will show a direct delegation to the realMethod object without any conditional check to see if the mock is an interface or if the real method is null/invalid.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.invocation.Invocation:201-203"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.invocation.Invocation\",\n  \"total_lines\": 217,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    201:     public Object callRealMethod() throws Throwable {\\n*   202:         return realMethod.invoke(mock, rawArguments);\\n    203:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 325,
+      "duration_seconds": 2.038
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "return realMethod.invoke(mock, rawArguments);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method callRealMethod() blindly delegates to realMethod.invoke() without checking if the mock is an interface or if the real method is actually executable. Since interfaces do not have real method implementations, this delegation fails. The fix is to add a check to ensure the mock is not an interface or that the real method is valid before attempting the invocation.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "Adding a check (e.g., if (mock instanceof Interface) or checking if realMethod is null/valid) will prevent the exception.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Add a check in callRealMethod() to verify if the mock is an interface or if the real method is valid, throwing a meaningful exception if not.",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 2.794
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 6.584,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Add a check in callRealMethod() to verify if the mock is an interface or if the real method is valid, throwing a meaningful exception if not.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The method callRealMethod() in Invocation.java directly calls realMethod.invoke(mock, rawArguments) without any validation, causing a NoSuchMethodError or NPE when called on an interface mock.\", \"hypothesis\": \"The method callRealMethod() lacks a validation check to ensure the mock is not an interface or that the real method is executable, leading to an invalid invocation attempt.\", \"prediction\": \"Adding a conditional check to validate the mock/method state before invocation will resolve the failure.\", \"experiment_rationale\": \"The source code confirmed the lack of any conditional check in the delegation path.\", \"reasoning_summary\": \"The bug is a classic missing validation check. The code attempts to invoke a 'real method' on an object that, being an interface, has no real implementation. The fix requires adding a check to prevent this invalid operation.\", \"evidence_used\": [\"The source code of Invocation.callRealMethod() shows a direct call to realMethod.invoke() without any preceding validation.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"The fix is not about changing the algorithm itself, but about adding a guard clause to validate the state before proceeding.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

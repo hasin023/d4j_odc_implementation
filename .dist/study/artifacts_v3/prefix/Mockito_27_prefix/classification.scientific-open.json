@@ -1,0 +1,156 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 27,
+  "version_id": "27b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T13:40:32+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The resetMock method creates a new MockHandler using the old one, but the listeners are not being preserved during this process.",
+  "hypothesis": "The MockHandler constructor does not copy the invocation listeners from the old handler to the new one.",
+  "prediction": "The MockHandler constructor will show that it does not copy the invocation listeners.",
+  "experiment_rationale": "The resetMock method is clearly responsible for the loss of listeners, and the implementation shows it relies on the MockHandler constructor to copy state. If the listeners are lost, the constructor must be failing to copy them.",
+  "reasoning_summary": "The resetMock method creates a new MockHandler from the old one. The failing test shows that listeners are lost after reset. This implies the constructor of MockHandler is not correctly copying the listeners, which is an algorithmic error in the object's state initialization/copying logic.",
+  "evidence_used": [
+    "Observation #3: MockHandler<T> newMockHandler = new MockHandler<T>(oldMockHandler);"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Assignment/Initialization",
+      "why_not_primary": "While it involves state initialization, the core issue is the logic of the copy constructor (an algorithm) failing to transfer the list of listeners."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The reset() method in Mockito is incorrectly clearing the invocation listeners associated with the mock, causing subsequent interactions to not be reported to the listener.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The reset() method implementation will show that it re-initializes the mock's handler or settings without preserving the existing invocation listeners.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.Mockito#reset"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.Mockito\",\n  \"total_lines\": 1898,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"   1283:     public static <T> void reset(T ... mocks) {\\n*  1284:         MOCKITO_CORE.reset(mocks);\\n*  1285:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 278,
+      "duration_seconds": 1.622
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "MOCKITO_CORE.reset(mocks);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The MockitoCore.reset method is responsible for resetting the mock, and it likely replaces the mock's handler with a new one that does not contain the original invocation listeners.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The MockitoCore.reset method will show that it creates a new MockHandler without copying the existing invocation listeners from the old handler.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.MockitoCore#reset"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.MockitoCore\",\n  \"total_lines\": 168,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"     76:     public <T> void reset(T ... mocks) {\\n*    77:         mockingProgress.validateState();\\n*    78:         mockingProgress.reset();\\n*    79:         mockingProgress.resetOngoingStubbing();\\n     80:         \\n*    81:         for (T m : mocks) {\\n*    82:             mockUtil.resetMock(m);\\n     83:         }\\n*    84:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 512,
+      "duration_seconds": 1.874
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "mockUtil.resetMock(m);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The mockUtil.resetMock(m) method is responsible for resetting the mock, and it likely replaces the mock's handler with a new one that does not contain the original invocation listeners, as it does not appear to pass the existing settings or listeners to the new handler.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The mockUtil.resetMock(m) method will show that it creates a new MockHandler without copying the existing invocation listeners from the old handler.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.util.MockUtil#resetMock"
+      },
+      "observation_number": 3,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.util.MockUtil\",\n  \"total_lines\": 110,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"     62:     public <T> void resetMock(T mock) {\\n*    63:         MockHandlerInterface<T> oldMockHandler = getMockHandler(mock);\\n*    64:         MockHandler<T> newMockHandler = new MockHandler<T>(oldMockHandler);\\n*    65:         MethodInterceptorFilter newFilter = new MethodInterceptorFilter(newMockHandler, (MockSettingsImpl) org.mockito.Mockito.withSettings().defaultAnswer(org.mockito.Mockito.RETURNS_DEFAULTS));\\n*    66:         ((Factory) mock).setCallback(0, newFilter);\\n*    67:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 674,
+      "duration_seconds": 2.654
+    },
+    {
+      "turn": 4,
+      "verdict": "supported",
+      "evidence_quote": "MockHandler<T> newMockHandler = new MockHandler<T>(oldMockHandler);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The resetMock method creates a new MockHandler using the old one, but the constructor of MockHandler does not correctly copy the invocation listeners from the old handler to the new one, causing them to be lost.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The MockHandler constructor will show that it does not copy the invocation listeners from the old handler.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify the MockHandler constructor to copy the invocation listeners from the old handler to the new one.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 3,
+      "gate_failure": null,
+      "duration_seconds": 2.64
+    }
+  ],
+  "llm_calls_used": 4,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 8.79,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify the MockHandler constructor to copy the invocation listeners from the old handler to the new one.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The resetMock method creates a new MockHandler using the old one, but the listeners are not being preserved during this process.\", \"hypothesis\": \"The MockHandler constructor does not copy the invocation listeners from the old handler to the new one.\", \"prediction\": \"The MockHandler constructor will show that it does not copy the invocation listeners.\", \"experiment_rationale\": \"The resetMock method is clearly responsible for the loss of listeners, and the implementation shows it relies on the MockHandler constructor to copy state. If the listeners are lost, the constructor must be failing to copy them.\", \"reasoning_summary\": \"The resetMock method creates a new MockHandler from the old one. The failing test shows that listeners are lost after reset. This implies the constructor of MockHandler is not correctly copying the listeners, which is an algorithmic error in the object's state initialization/copying logic.\", \"evidence_used\": [\"Observation #3: MockHandler<T> newMockHandler = new MockHandler<T>(oldMockHandler);\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Assignment/Initialization\", \"why_not_primary\": \"While it involves state initialization, the core issue is the logic of the copy constructor (an algorithm) failing to transfer the list of listeners.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

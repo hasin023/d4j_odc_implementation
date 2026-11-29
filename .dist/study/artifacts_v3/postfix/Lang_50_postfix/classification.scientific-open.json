@@ -1,0 +1,130 @@
+{
+  "project_id": "Lang",
+  "bug_id": 50,
+  "version_id": "50b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T20:17:39+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The cache key for FastDateFormat is constructed conditionally based on whether the locale is null. When the locale is null, it is omitted from the key, but the cached object is created using the current default locale. If the default locale changes, the cache returns an object created with the old default locale because the key (which lacks the locale) remains the same.",
+  "hypothesis": "The FastDateFormat cache key generation logic incorrectly omits the locale when it is null, causing the cache to return a cached instance created with a previous default locale even after the default locale has changed.",
+  "prediction": "The fix will involve ensuring the locale is resolved to the default locale before the cache key is created, and then always including that locale in the key, rather than conditionally adding it.",
+  "experiment_rationale": "The source code inspection confirmed that the cache key construction logic (lines 285-287) is conditional on the locale being non-null, which is the root cause of the cache collision when the default locale changes.",
+  "reasoning_summary": "The bug is an algorithmic flaw in how the cache key is generated. The key should uniquely identify the configuration (style, timezone, locale). By omitting the locale from the key when it is null, the system fails to distinguish between instances created under different default locales. This is a classic cache-key-generation error, which falls under Algorithm/Method.",
+  "evidence_used": [
+    "Observation #1",
+    "Observation #2"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix involves adding a check (if locale == null), the core issue is the design of the cache key generation algorithm, not a missing validation of input parameters."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The FastDateFormat cache key generation logic incorrectly omits the locale when it is null, causing the cache to return a cached instance created with a previous default locale even after the default locale has changed.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for FastDateFormat.getDateInstance and getDateTimeInstance will show that the cache key is constructed conditionally based on whether the locale is null, rather than always including the resolved locale in the key.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.lang.time.FastDateFormat"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang.time.FastDateFormat\",\n  \"total_lines\": 1751,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 152,\n      \"end_line\": 154,\n      \"signature\": \"public static FastDateFormat getInstance() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 165,\n      \"end_line\": 167,\n      \"signature\": \"public static FastDateFormat getInstance(String pattern) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 180,\n      \"end_line\": 182,\n      \"signature\": \"public static FastDateFormat getInstance(String pattern, TimeZone timeZone) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 194,\n      \"end_line\": 196,\n      \"signature\": \"public static FastDateFormat getInstance(String pattern, Locale locale) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 211,\n      \"end_line\": 220,\n      \"signature\": \"public static synchronized FastDateFormat getInstance(String pattern, TimeZone timeZone, Locale locale) {\",\n      \"executed_lines\": 7\n    },\n    {\n      \"line\": 233,\n      \"end_line\": 235,\n      \"signature\": \"public static FastDateFormat getDateInstance(int style) {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 248,\n      \"end_line\": 250,\n      \"signature\": \"public static FastDateFormat getDateInstance(int style, Locale locale) {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 264,\n      \"end_line\": 266,\n      \"signature\": \"public static FastDateFormat getDateInstance(int style, TimeZone timeZone) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 279,\n      \"end_line\": 306,\n      \"signature\": \"public static synchronized FastDateFormat getDateInstance(int style, TimeZone timeZone, Locale locale) {\",\n      \"executed_lines\": 14\n    },\n    {\n      \"line\": 319,\n      \"end_line\": 321,\n      \"signature\": \"public static FastDateFormat getTimeInstance(int style) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 334,\n      \"end_line\": 336,\n     ",
+      "observation_truncated": true,
+      "observation_chars": 13669,
+      "duration_seconds": 466.222
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "public static synchronized FastDateFormat getDateInstance(int style, TimeZone timeZone, Locale locale) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The FastDateFormat cache key generation logic incorrectly omits the locale when it is null, causing the cache to return a cached instance created with a previous default locale even after the default locale has changed.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The implementation of getDateInstance(int, TimeZone, Locale) will show that the locale is only added to the cache key if it is not null, and the default locale is only resolved if the locale parameter is null, leading to a cache key that does not account for the current default locale when the parameter is null.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.lang.time.FastDateFormat:279-306"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang.time.FastDateFormat\",\n  \"total_lines\": 1751,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    279:     public static synchronized FastDateFormat getDateInstance(int style, TimeZone timeZone, Locale locale) {\\n*   280:         Object key = new Integer(style);\\n*   281:         if (timeZone != null) {\\n    282:             key = new Pair(key, timeZone);\\n    283:         }\\n    284: \\n*   285:         if (locale != null) {\\n*   286:             key = new Pair(key, locale);\\n    287:         }\\n    288: \\n    289: \\n*   290:         FastDateFormat format = (FastDateFormat) cDateInstanceCache.get(key);\\n*   291:         if (format == null) {\\n*   292:             if (locale == null) {\\n*   293:                 locale = Locale.getDefault();\\n    294:             }\\n    295:             try {\\n*   296:                 SimpleDateFormat formatter = (SimpleDateFormat) DateFormat.getDateInstance(style, locale);\\n*   297:                 String pattern = formatter.toPattern();\\n*   298:                 format = getInstance(pattern, timeZone, locale);\\n*   299:                 cDateInstanceCache.put(key, format);\\n    300:                 \\n    301:             } catch (ClassCastException ex) {\\n    302:                 throw new IllegalArgumentException(\\\"No date pattern for locale: \\\" + locale);\\n*   303:             }\\n    304:         }\\n*   305:         return format;\\n    306:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1494,
+      "duration_seconds": 2.795
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "if (locale != null) { key = new Pair(key, locale); }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The FastDateFormat cache key generation logic incorrectly omits the locale when it is null, causing the cache to return a cached instance created with a previous default locale even after the default locale has changed. The fix is to always include the resolved locale in the cache key.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve ensuring the locale is resolved to the default locale before the cache key is created, and then always including that locale in the key, rather than conditionally adding it.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "if (locale == null) { locale = Locale.getDefault(); } key = new Pair(key, locale);",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 3.243
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 472.26,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "if (locale == null) { locale = Locale.getDefault(); } key = new Pair(key, locale);",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The cache key for FastDateFormat is constructed conditionally based on whether the locale is null. When the locale is null, it is omitted from the key, but the cached object is created using the current default locale. If the default locale changes, the cache returns an object created with the old default locale because the key (which lacks the locale) remains the same.\", \"hypothesis\": \"The FastDateFormat cache key generation logic incorrectly omits the locale when it is null, causing the cache to return a cached instance created with a previous default locale even after the default locale has changed.\", \"prediction\": \"The fix will involve ensuring the locale is resolved to the default locale before the cache key is created, and then always including that locale in the key, rather than conditionally adding it.\", \"experiment_rationale\": \"The source code inspection confirmed that the cache key construction logic (lines 285-287) is conditional on the locale being non-null, which is the root cause of the cache collision when the default locale changes.\", \"reasoning_summary\": \"The bug is an algorithmic flaw in how the cache key is generated. The key should uniquely identify the configuration (style, timezone, locale). By omitting the locale from the key when it is null, the system fails to distinguish between instances created under different default locales. This is a classic cache-key-generation error, which falls under Algorithm/Method.\", \"evidence_used\": [\"Observation #1\", \"Observation #2\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix involves adding a check (if locale == null), the core issue is the design of the cache key generation algorithm, not a missing validation of input parameters.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

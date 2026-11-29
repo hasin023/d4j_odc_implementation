@@ -1,0 +1,100 @@
+{
+  "project_id": "Closure",
+  "bug_id": 12,
+  "version_id": "12b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T11:21:24+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The method 'hasExceptionHandler' was found to be a stub returning 'false', which is the root cause of the failure to detect exception handlers.",
+  "hypothesis": "The method 'hasExceptionHandler' is a stub that always returns 'false', causing the compiler to incorrectly assume that no exception handler exists for a given node.",
+  "prediction": "The fix will replace the 'return false;' with a proper implementation that iterates over the CFG edges of the node to check for the presence of an 'ON_EX' branch edge.",
+  "experiment_rationale": "The source code probe confirmed the hypothesis that the method was a stub.",
+  "reasoning_summary": "The bug is a classic 'missing check' scenario where the compiler failed to validate the presence of an exception handler in the control flow graph. The fix adds the missing logic to check for 'Branch.ON_EX' edges, which is a direct implementation of a missing validation/check.",
+  "evidence_used": [
+    "The source code of 'hasExceptionHandler' shows it returns 'false' unconditionally."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "While the fix involves adding a loop, the primary purpose is to perform a check that was missing, which fits the 'Checking' definition better than 'Algorithm/Method'."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The compiler's flow-sensitive variable inlining incorrectly assumes that variables can be safely inlined across try-catch boundaries because the `hasExceptionHandler` method in `MaybeReachingVariableUse` is incorrectly implemented, failing to detect that a node has an exception handler edge in the Control Flow Graph (CFG).",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The `hasExceptionHandler` method currently returns a hardcoded value (likely `false`) or fails to traverse the CFG edges to check for `Branch.ON_EX` edges, which the fix will introduce.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.MaybeReachingVariableUse#hasExceptionHandler"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.MaybeReachingVariableUse\",\n  \"total_lines\": 296,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    159:   private boolean hasExceptionHandler(Node cfgNode) {\\n*   160:     return false;\\n    161:   }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 298,
+      "duration_seconds": 2.327
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "160:     return false;",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method `hasExceptionHandler` is a stub that always returns `false`, causing the compiler to incorrectly assume that no exception handler exists for a given node. This leads to unsafe variable inlining across try-catch blocks, as the compiler fails to recognize that control flow might jump to a catch block.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The fix will replace the `return false;` with a proper implementation that iterates over the CFG edges of the node to check for the presence of an `ON_EX` branch edge.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Replace 'return false;' with a loop that iterates over 'getCfg().getOutEdges(cfgNode)' and returns 'true' if any edge has a value of 'Branch.ON_EX'.",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 3.035
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 5.362,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Replace 'return false;' with a loop that iterates over 'getCfg().getOutEdges(cfgNode)' and returns 'true' if any edge has a value of 'Branch.ON_EX'.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The method 'hasExceptionHandler' was found to be a stub returning 'false', which is the root cause of the failure to detect exception handlers.\", \"hypothesis\": \"The method 'hasExceptionHandler' is a stub that always returns 'false', causing the compiler to incorrectly assume that no exception handler exists for a given node.\", \"prediction\": \"The fix will replace the 'return false;' with a proper implementation that iterates over the CFG edges of the node to check for the presence of an 'ON_EX' branch edge.\", \"experiment_rationale\": \"The source code probe confirmed the hypothesis that the method was a stub.\", \"reasoning_summary\": \"The bug is a classic 'missing check' scenario where the compiler failed to validate the presence of an exception handler in the control flow graph. The fix adds the missing logic to check for 'Branch.ON_EX' edges, which is a direct implementation of a missing validation/check.\", \"evidence_used\": [\"The source code of 'hasExceptionHandler' shows it returns 'false' unconditionally.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"While the fix involves adding a loop, the primary purpose is to perform a check that was missing, which fits the 'Checking' definition better than 'Algorithm/Method'.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

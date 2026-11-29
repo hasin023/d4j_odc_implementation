@@ -1,0 +1,100 @@
+{
+  "project_id": "Lang",
+  "bug_id": 19,
+  "version_id": "19b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T17:33:56+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The loop at line 54 in NumericEntityUnescaper.java iterates through the input string to find a semicolon without checking if the index 'end' has reached the end of the string, leading to a StringIndexOutOfBoundsException when no semicolon is present.",
+  "hypothesis": "The loop at line 54 in NumericEntityUnescaper.java lacks a bounds check for 'end' against 'input.length()'. When an entity does not contain a semicolon (e.g., '&#03'), the loop continues incrementing 'end' until it exceeds the string length, causing a StringIndexOutOfBoundsException at input.charAt(end).",
+  "prediction": "Adding a condition 'end < seqEnd' to the while loop will prevent the StringIndexOutOfBoundsException, allowing the code to handle entities without a semicolon correctly.",
+  "experiment_rationale": "The source code inspection confirmed that the while loop at line 54 directly accesses input.charAt(end) without verifying that 'end' is within the bounds of the input string, which is the exact cause of the observed StringIndexOutOfBoundsException.",
+  "reasoning_summary": "The bug is a classic missing validation error. The code assumes a semicolon will always be found before the end of the string, but the requirements (and the failing test) indicate that unfinished entities (missing the semicolon) should be supported. The fix is to add a bounds check to the loop condition.",
+  "evidence_used": [
+    "while(input.charAt(end) != ';') { end++; }"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "While the loop is part of an algorithm, the root cause is specifically the missing validation of the 'end' index against the string bounds, which is the definition of a Checking defect."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The NumericEntityUnescaper.translate method fails to check if the 'end' index exceeds the input string length when searching for the terminating semicolon, leading to a StringIndexOutOfBoundsException when the entity is at the end of the string or is unfinished.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The loop at line 54 in NumericEntityUnescaper.java will continue incrementing 'end' until it reaches input.length(), at which point input.charAt(end) will throw the StringIndexOutOfBoundsException because it lacks a bounds check against the string length.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.lang3.text.translate.NumericEntityUnescaper#translate"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang3.text.translate.NumericEntityUnescaper\",\n  \"total_lines\": 84,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"     37:     public int translate(CharSequence input, int index, Writer out) throws IOException {\\n*    38:         int seqEnd = input.length();\\n     39:         // Uses -2 to ensure there is something after the &#\\n*    40:         if(input.charAt(index) == '&' && index < seqEnd - 1 && input.charAt(index + 1) == '#') {\\n*    41:             int start = index + 2;\\n*    42:             boolean isHex = false;\\n     43: \\n*    44:             char firstChar = input.charAt(start);\\n*    45:             if(firstChar == 'x' || firstChar == 'X') {\\n*    46:                 start++;\\n*    47:                 isHex = true;\\n     48: \\n     49:                 // Check there's more than just an x after the &#\\n     50:             }\\n     51: \\n*    52:             int end = start;\\n     53:             // Note that this supports character codes without a ; on the end\\n*    54:             while(input.charAt(end) != ';') \\n     55:             {\\n*    56:                 end++;\\n     57:             }\\n     58: \\n     59:             int entityValue;\\n     60:             try {\\n     61:                 if(isHex) {\\n     62:                     entityValue = Integer.parseInt(input.subSequence(start, end).toString(), 16);\\n     63:                 } else {\\n     64:                     entityValue = Integer.parseInt(input.subSequence(start, end).toString(), 10);\\n     65:                 }\\n     66:             } catch(NumberFormatException nfe) {\\n     67:             System.err.println(\\\"FAIL: \\\" + input.subSequence(start, end) + \\\"[\\\" + start +\\\"][\\\"+ end +\\\"]\\\");\\n     68:                 return 0;\\n     69:             }\\n     70: \\n     71:             if(entityValue > 0xFFFF) {\\n     72:                 char[] chrs = Character.toChars(entityValue);\\n     73:               ",
+      "observation_truncated": true,
+      "observation_chars": 2331,
+      "duration_seconds": 1.829
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "while(input.charAt(end) != ';') { end++; }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The loop at line 54 in NumericEntityUnescaper.java lacks a bounds check for 'end' against 'input.length()'. When an entity does not contain a semicolon (e.g., '&#03'), the loop continues incrementing 'end' until it exceeds the string length, causing a StringIndexOutOfBoundsException at input.charAt(end).",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "Adding a condition 'end < seqEnd' to the while loop will prevent the StringIndexOutOfBoundsException, allowing the code to handle entities without a semicolon correctly.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "while(end < seqEnd && input.charAt(end) != ';') { end++; }",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 2.903
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 4.733,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "while(end < seqEnd && input.charAt(end) != ';') { end++; }",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The loop at line 54 in NumericEntityUnescaper.java iterates through the input string to find a semicolon without checking if the index 'end' has reached the end of the string, leading to a StringIndexOutOfBoundsException when no semicolon is present.\", \"hypothesis\": \"The loop at line 54 in NumericEntityUnescaper.java lacks a bounds check for 'end' against 'input.length()'. When an entity does not contain a semicolon (e.g., '&#03'), the loop continues incrementing 'end' until it exceeds the string length, causing a StringIndexOutOfBoundsException at input.charAt(end).\", \"prediction\": \"Adding a condition 'end < seqEnd' to the while loop will prevent the StringIndexOutOfBoundsException, allowing the code to handle entities without a semicolon correctly.\", \"experiment_rationale\": \"The source code inspection confirmed that the while loop at line 54 directly accesses input.charAt(end) without verifying that 'end' is within the bounds of the input string, which is the exact cause of the observed StringIndexOutOfBoundsException.\", \"reasoning_summary\": \"The bug is a classic missing validation error. The code assumes a semicolon will always be found before the end of the string, but the requirements (and the failing test) indicate that unfinished entities (missing the semicolon) should be supported. The fix is to add a bounds check to the loop condition.\", \"evidence_used\": [\"while(input.charAt(end) != ';') { end++; }\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"While the loop is part of an algorithm, the root cause is specifically the missing validation of the 'end' index against the string bounds, which is the definition of a Checking defect.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

@@ -1,0 +1,100 @@
+{
+  "project_id": "Time",
+  "bug_id": 10,
+  "version_id": "10b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T08:27:55+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The `between` method in `BaseSingleFieldPeriod` attempts to calculate the difference between two `ReadablePartial` objects by setting them onto a 0L (1970) epoch. This fails when the partials contain a leap day (February 29) because 1970 is not a leap year.",
+  "hypothesis": "The `BaseSingleFieldPeriod.between` method uses a fixed epoch (0L, which is 1970-01-01) to set the partials. When the partial contains a leap day (like February 29), setting it against a non-leap year chronology (1970) causes an IllegalFieldValueException because February 29 is invalid in that year.",
+  "prediction": "The fix will involve changing how the partials are set, likely by using a chronology that supports leap years (e.g., by using a leap year in the calculation) or by avoiding the `set` method on a fixed epoch.",
+  "experiment_rationale": "The source code confirms that `chrono.set(start, 0L)` is used, which forces the partial into the 1970 chronology, triggering the validation error for leap days.",
+  "reasoning_summary": "The bug is an algorithmic flaw in how `BaseSingleFieldPeriod` calculates the difference between partials. It assumes that any partial can be set onto a fixed epoch (1970), which is incorrect for leap days. This is an algorithmic correctness problem, not a missing check or a design change.",
+  "evidence_used": [
+    "org.joda.time.base.BaseSingleFieldPeriod#between"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "The error is not caused by a missing check, but by an incorrect algorithm that attempts to set an invalid date on a specific chronology."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The `BaseSingleFieldPeriod.between` method uses a default chronology to set the partials, which defaults to a non-leap year (e.g., 1970), causing the `dayOfMonth` 29 to be invalid when it attempts to set the date.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The `BaseSingleFieldPeriod.between` method will show that it uses a fixed, non-leap year chronology (like 1970) to calculate the difference between partials, which fails for leap days.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.joda.time.base.BaseSingleFieldPeriod#between"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.joda.time.base.BaseSingleFieldPeriod\",\n  \"total_lines\": 345,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"     66:     protected static int between(ReadableInstant start, ReadableInstant end, DurationFieldType field) {\\n     67:         if (start == null || end == null) {\\n     68:             throw new IllegalArgumentException(\\\"ReadableInstant objects must not be null\\\");\\n     69:         }\\n     70:         Chronology chrono = DateTimeUtils.getInstantChronology(start);\\n     71:         int amount = field.getField(chrono).getDifference(end.getMillis(), start.getMillis());\\n     72:         return amount;\\n     73:     }\\n\\n     88:     protected static int between(ReadablePartial start, ReadablePartial end, ReadablePeriod zeroInstance) {\\n*    89:         if (start == null || end == null) {\\n     90:             throw new IllegalArgumentException(\\\"ReadablePartial objects must not be null\\\");\\n     91:         }\\n*    92:         if (start.size() != end.size()) {\\n     93:             throw new IllegalArgumentException(\\\"ReadablePartial objects must have the same set of fields\\\");\\n     94:         }\\n*    95:         for (int i = 0, isize = start.size(); i < isize; i++) {\\n*    96:             if (start.getFieldType(i) != end.getFieldType(i)) {\\n     97:                 throw new IllegalArgumentException(\\\"ReadablePartial objects must have the same set of fields\\\");\\n     98:             }\\n     99:         }\\n*   100:         if (DateTimeUtils.isContiguous(start) == false) {\\n    101:             throw new IllegalArgumentException(\\\"ReadablePartial objects must be contiguous\\\");\\n    102:         }\\n*   103:         Chronology chrono = DateTimeUtils.getChronology(start.getChronology()).withUTC();\\n*   104:         int[] values = chrono.get(zeroInstance, chrono.set(start, 0L), chrono.set(end, 0L));\\n*   105:         return values[0];\\n    106:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1961,
+      "duration_seconds": 2.561
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "Chronology chrono = DateTimeUtils.getChronology(start.getChronology()).withUTC();\n*   104:         int[] values = chrono.get(zeroInstance, chrono.set(start, 0L), chrono.set(end, 0L));",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The `BaseSingleFieldPeriod.between` method uses a fixed epoch (0L, which is 1970-01-01) to set the partials. When the partial contains a leap day (like February 29), setting it against a non-leap year chronology (1970) causes an IllegalFieldValueException because February 29 is invalid in that year.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve changing how the partials are set, likely by using a chronology that supports leap years (e.g., by using a leap year in the calculation) or by avoiding the `set` method on a fixed epoch.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify the `between` method to use a chronology that supports the leap day, or adjust the calculation to avoid setting the partials on a fixed epoch that doesn't support them.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 3.056
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 5.617,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify the `between` method to use a chronology that supports the leap day, or adjust the calculation to avoid setting the partials on a fixed epoch that doesn't support them.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The `between` method in `BaseSingleFieldPeriod` attempts to calculate the difference between two `ReadablePartial` objects by setting them onto a 0L (1970) epoch. This fails when the partials contain a leap day (February 29) because 1970 is not a leap year.\", \"hypothesis\": \"The `BaseSingleFieldPeriod.between` method uses a fixed epoch (0L, which is 1970-01-01) to set the partials. When the partial contains a leap day (like February 29), setting it against a non-leap year chronology (1970) causes an IllegalFieldValueException because February 29 is invalid in that year.\", \"prediction\": \"The fix will involve changing how the partials are set, likely by using a chronology that supports leap years (e.g., by using a leap year in the calculation) or by avoiding the `set` method on a fixed epoch.\", \"experiment_rationale\": \"The source code confirms that `chrono.set(start, 0L)` is used, which forces the partial into the 1970 chronology, triggering the validation error for leap days.\", \"reasoning_summary\": \"The bug is an algorithmic flaw in how `BaseSingleFieldPeriod` calculates the difference between partials. It assumes that any partial can be set onto a fixed epoch (1970), which is incorrect for leap days. This is an algorithmic correctness problem, not a missing check or a design change.\", \"evidence_used\": [\"org.joda.time.base.BaseSingleFieldPeriod#between\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"The error is not caused by a missing check, but by an incorrect algorithm that attempts to set an invalid date on a specific chronology.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

@@ -1,0 +1,100 @@
+{
+  "project_id": "Lang",
+  "bug_id": 10,
+  "version_id": "10b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T17:24:55+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The method escapeRegex contains logic that explicitly converts any whitespace character in the format string into a greedy regex matcher (\\s*+). This is an algorithmic choice that deviates from the expected behavior of SimpleDateFormat, which treats whitespace as literal characters.",
+  "hypothesis": "The FastDateParser.escapeRegex method incorrectly implements an automatic conversion of whitespace characters in the format string into a greedy regex matcher (\\s*+), which causes it to match whitespace sequences that SimpleDateFormat would not match. The fix is to remove this logic entirely.",
+  "prediction": "Removing the block from line 307 to 313 will cause the parser to treat whitespace as literal characters, matching the behavior of SimpleDateFormat.",
+  "experiment_rationale": "The source code confirms the presence of the logic that causes the observed failure. No further experiments are needed.",
+  "reasoning_summary": "The bug is caused by an incorrect implementation of the regex generation algorithm in FastDateParser. The code was designed to be 'helpful' by treating whitespace as a flexible separator, but this violates the contract expected by users of SimpleDateFormat. This is a classic Algorithm/Method defect as it involves the implementation of a procedure (regex generation) that produces incorrect results.",
+  "evidence_used": [
+    "Observation #1"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "The fix is not about adding or correcting a validation check, but about removing an incorrect transformation logic that was applied to the input format string."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The FastDateParser class incorrectly handles whitespace in the format string by automatically converting any whitespace into a greedy regex matcher (\\s*+), which causes it to match strings that SimpleDateFormat would reject. The fix removes this automatic whitespace handling logic in escapeRegex.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code of FastDateParser.escapeRegex will show logic that detects whitespace characters and appends '\\s*+' to the regex builder, which is not present in the standard SimpleDateFormat behavior.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.lang3.time.FastDateParser#escapeRegex"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang3.time.FastDateParser\",\n  \"total_lines\": 876,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    303:     private static StringBuilder escapeRegex(StringBuilder regex, String value, boolean unquote) {\\n*   304:         boolean wasWhite= false;\\n*   305:         for(int i= 0; i<value.length(); ++i) {\\n*   306:             char c= value.charAt(i);\\n*   307:             if(Character.isWhitespace(c)) {\\n*   308:                 if(!wasWhite) {\\n*   309:                     wasWhite= true;\\n*   310:                     regex.append(\\\"\\\\\\\\s*+\\\");\\n    311:                 }\\n    312:                 continue;\\n    313:             }\\n*   314:             wasWhite= false;\\n*   315:             switch(c) {\\n    316:             case '\\\\'':\\n    317:                 if(unquote) {\\n    318:                     if(++i==value.length()) {\\n    319:                         return regex;\\n    320:                     }\\n    321:                     c= value.charAt(i);\\n    322:                 }\\n    323:                 break;\\n    324:             case '?':\\n    325:             case '[':\\n    326:             case ']':\\n    327:             case '(':\\n    328:             case ')':\\n    329:             case '{':\\n    330:             case '}':\\n    331:             case '\\\\\\\\':\\n    332:             case '|':\\n    333:             case '*':\\n    334:             case '+':\\n    335:             case '^':\\n    336:             case '$':\\n    337:             case '.':\\n    338:                 regex.append('\\\\\\\\');\\n    339:             }\\n*   340:             regex.append(c);\\n    341:         }\\n*   342:         return regex;\\n    343:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1750,
+      "duration_seconds": 1.807
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "307:             if(Character.isWhitespace(c)) {\n    308:                 if(!wasWhite) {\n    309:                     wasWhite= true;\n    310:                     regex.append(\"\\\\s*+\");\n    311:                 }\n    312:                 continue;\n    313:             }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The FastDateParser.escapeRegex method incorrectly implements an automatic conversion of whitespace characters in the format string into a greedy regex matcher (\\s*+), which causes it to match whitespace sequences that SimpleDateFormat would not match. The fix is to remove this logic entirely.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "Removing the block from line 307 to 313 will cause the parser to treat whitespace as literal characters, matching the behavior of SimpleDateFormat.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Remove the lines 307-313 and the associated 'wasWhite' flag management.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 3.223
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 5.03,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Remove the lines 307-313 and the associated 'wasWhite' flag management.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The method escapeRegex contains logic that explicitly converts any whitespace character in the format string into a greedy regex matcher (\\\\s*+). This is an algorithmic choice that deviates from the expected behavior of SimpleDateFormat, which treats whitespace as literal characters.\", \"hypothesis\": \"The FastDateParser.escapeRegex method incorrectly implements an automatic conversion of whitespace characters in the format string into a greedy regex matcher (\\\\s*+), which causes it to match whitespace sequences that SimpleDateFormat would not match. The fix is to remove this logic entirely.\", \"prediction\": \"Removing the block from line 307 to 313 will cause the parser to treat whitespace as literal characters, matching the behavior of SimpleDateFormat.\", \"experiment_rationale\": \"The source code confirms the presence of the logic that causes the observed failure. No further experiments are needed.\", \"reasoning_summary\": \"The bug is caused by an incorrect implementation of the regex generation algorithm in FastDateParser. The code was designed to be 'helpful' by treating whitespace as a flexible separator, but this violates the contract expected by users of SimpleDateFormat. This is a classic Algorithm/Method defect as it involves the implementation of a procedure (regex generation) that produces incorrect results.\", \"evidence_used\": [\"Observation #1\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"The fix is not about adding or correcting a validation check, but about removing an incorrect transformation logic that was applied to the input format string.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

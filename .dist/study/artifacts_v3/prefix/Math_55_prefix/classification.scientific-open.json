@@ -1,0 +1,100 @@
+{
+  "project_id": "Math",
+  "bug_id": 55,
+  "version_id": "55b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T02:13:34+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The crossProduct method contains comments describing a Kahan preconditioning algorithm to reduce cancellation errors, but the actual implementation at line 473 uses the naive formula, ignoring the preconditioning steps.",
+  "hypothesis": "The implementation of crossProduct is naive and ignores the preconditioning logic described in the comments, leading to catastrophic cancellation errors.",
+  "prediction": "The fix will involve implementing the preconditioning logic (calculating rho and using it to compute a modified vector v3) before performing the cross product calculation.",
+  "experiment_rationale": "The source code confirms that the method is missing the implementation of the algorithm it claims to use for numerical stability.",
+  "reasoning_summary": "The bug is a classic numerical stability issue where the algorithm used is insufficient for the precision requirements. The fix requires implementing the correct algorithm (Kahan's preconditioning) to avoid cancellation, which fits the Algorithm/Method definition perfectly.",
+  "evidence_used": [
+    "Observation #1"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Other",
+      "why_not_primary": "The issue is clearly a deficiency in the algorithm used to compute the cross product, which is explicitly covered by the Algorithm/Method definition."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The cross product implementation in Vector3D uses a naive formula that suffers from catastrophic cancellation when vectors are nearly collinear, leading to incorrect results for the Z component.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Other",
+      "prediction": "The source code for Vector3D.crossProduct will show a direct implementation of the naive cross product formula (y1*z2 - z1*y2, etc.) without any numerical stability improvements.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math.geometry.Vector3D#crossProduct"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math.geometry.Vector3D\",\n  \"total_lines\": 545,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    457:   public static Vector3D crossProduct(final Vector3D v1, final Vector3D v2) {\\n    458: \\n    459: \\n    460:       // rescale both vectors without losing precision,\\n    461:       // to ensure their norm are the same order of magnitude\\n    462: \\n    463:       // we reduce cancellation errors by preconditioning,\\n    464:       // we replace v1 by v3 = v1 - rho v2 with rho chosen in order to compute\\n    465:       // v3 without loss of precision. See Kahan lecture\\n    466:       // \\\"Computing Cross-Products and Rotations in 2- and 3-Dimensional Euclidean Spaces\\\"\\n    467:       // available at http://www.cs.berkeley.edu/~wkahan/MathH110/Cross.pdf\\n    468: \\n    469:       // compute rho as an 8 bits approximation of v1.v2 / v2.v2\\n    470: \\n    471: \\n    472:       // compute cross product from v3 and v2 instead of v1 and v2\\n*   473:       return new Vector3D(v1.y * v2.z - v1.z * v2.y, v1.z * v2.x - v1.x * v2.z, v1.x * v2.y - v1.y * v2.x);\\n    474: \\n    475:   }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1181,
+      "duration_seconds": 3.595
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "return new Vector3D(v1.y * v2.z - v1.z * v2.y, v1.z * v2.x - v1.x * v2.z, v1.x * v2.y - v1.y * v2.x);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The implementation of crossProduct is naive and ignores the preconditioning logic described in the comments, leading to catastrophic cancellation errors.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Other",
+      "prediction": "The fix will involve implementing the preconditioning logic (calculating rho and using it to compute a modified vector v3) before performing the cross product calculation.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Implement the Kahan preconditioning algorithm by calculating rho and using it to compute a modified vector v3, then perform the cross product using v3 and v2.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 5.987
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 9.583,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Implement the Kahan preconditioning algorithm by calculating rho and using it to compute a modified vector v3, then perform the cross product using v3 and v2.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The crossProduct method contains comments describing a Kahan preconditioning algorithm to reduce cancellation errors, but the actual implementation at line 473 uses the naive formula, ignoring the preconditioning steps.\", \"hypothesis\": \"The implementation of crossProduct is naive and ignores the preconditioning logic described in the comments, leading to catastrophic cancellation errors.\", \"prediction\": \"The fix will involve implementing the preconditioning logic (calculating rho and using it to compute a modified vector v3) before performing the cross product calculation.\", \"experiment_rationale\": \"The source code confirms that the method is missing the implementation of the algorithm it claims to use for numerical stability.\", \"reasoning_summary\": \"The bug is a classic numerical stability issue where the algorithm used is insufficient for the precision requirements. The fix requires implementing the correct algorithm (Kahan's preconditioning) to avoid cancellation, which fits the Algorithm/Method definition perfectly.\", \"evidence_used\": [\"Observation #1\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Other\", \"why_not_primary\": \"The issue is clearly a deficiency in the algorithm used to compute the cross product, which is explicitly covered by the Algorithm/Method definition.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

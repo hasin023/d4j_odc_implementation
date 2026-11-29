@@ -1,0 +1,100 @@
+{
+  "project_id": "Lang",
+  "bug_id": 30,
+  "version_id": "30b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T18:01:30+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The source code for StringUtils.containsNone shows a simple loop over the CharSequence using charAt(i), which fails to account for Unicode supplementary characters (surrogate pairs).",
+  "hypothesis": "The method incorrectly processes Unicode supplementary characters by treating surrogate pairs as individual characters.",
+  "prediction": "The fix will involve using code-point-based iteration.",
+  "experiment_rationale": "The source code confirmed the algorithm iterates by char, which is insufficient for Unicode supplementary characters.",
+  "reasoning_summary": "The bug is a classic case of incorrect handling of Unicode supplementary characters in a string processing algorithm. The implementation uses char-based iteration, which is fundamentally flawed for characters outside the Basic Multilingual Plane. This is an algorithmic error in the procedure.",
+  "evidence_used": [
+    "The source code for StringUtils.containsNone (lines 1679-1682) shows char-based iteration and comparison."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "The error is not a missing validation check, but an incorrect implementation of the string traversal algorithm."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The StringUtils methods (like containsAny, containsNone, indexOfAny) are manually iterating over characters in the input strings using char-based logic (e.g., charAt), which fails to correctly handle Unicode supplementary characters represented as surrogate pairs (two chars). The implementation likely treats each surrogate as an independent character, leading to incorrect matches or mismatches when a surrogate pair is split or partially matched.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for StringUtils.containsAny and related methods will show a loop that iterates over the string using charAt(i) and compares individual chars, failing to use Character.isSupplementaryCodePoint or Character.codePointAt to correctly identify and process full Unicode characters.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.lang3.StringUtils:1670-1720"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang3.StringUtils\",\n  \"total_lines\": 6152,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"   1670:      * @return true if it contains none of the invalid chars, or is null\\n   1671:      * @since 2.0\\n   1672:      */\\n   1673:     public static boolean containsNone(CharSequence cs, char[] searchChars) {\\n*  1674:         if (cs == null || searchChars == null) {\\n   1675:             return true;\\n   1676:         }\\n*  1677:         int csLen = cs.length();\\n*  1678:         int searchLen = searchChars.length;\\n*  1679:         for (int i = 0; i < csLen; i++) {\\n*  1680:             char ch = cs.charAt(i);\\n*  1681:             for (int j = 0; j < searchLen; j++) {\\n*  1682:                 if (searchChars[j] == ch) {\\n   1683:                             // missing low surrogate, fine, like String.indexOf(String)\\n   1684:                         // ch is in the Basic Multilingual Plane\\n*  1685:                         return false;\\n   1686:                 }\\n   1687:             }\\n   1688:         }\\n*  1689:         return true;\\n   1690:     }\\n   1691: \\n   1692:     /**\\n   1693:      * <p>Checks that the CharSequence does not contain certain characters.</p>\\n   1694:      *\\n   1695:      * <p>A <code>null</code> CharSequence will return <code>true</code>.\\n   1696:      * A <code>null</code> invalid character array will return <code>true</code>.\\n   1697:      * An empty String (\\\"\\\") always returns true.</p>\\n   1698:      *\\n   1699:      * <pre>\\n   1700:      * StringUtils.containsNone(null, *)       = true\\n   1701:      * StringUtils.containsNone(*, null)       = true\\n   1702:      * StringUtils.containsNone(\\\"\\\", *)         = true\\n   1703:      * StringUtils.containsNone(\\\"ab\\\", \\\"\\\")      = true\\n   1704:      * StringUtils.containsNone(\\\"abab\\\", \\\"xyz\\\") = true\\n   1705:      * StringUtils.containsNone(\\\"ab1\\\", \\\"xyz\\\")  = true\\n   1706:      * StringUtils.co",
+      "observation_truncated": true,
+      "observation_chars": 2656,
+      "duration_seconds": 4.359
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "for (int i = 0; i < csLen; i++) { char ch = cs.charAt(i); for (int j = 0; j < searchLen; j++) { if (searchChars[j] == ch) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The StringUtils.containsNone method iterates over the CharSequence using charAt(i), which treats each 16-bit char independently. When a supplementary character (represented as a surrogate pair) is present, the method incorrectly compares each surrogate against the search characters, leading to false positives or negatives. The fix requires using Character.codePointAt(cs, i) and Character.isSupplementaryCodePoint(cp) to correctly process full Unicode characters.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve replacing the char-based loop with a code-point-based loop using Character.codePointAt and Character.charCount to correctly skip or process surrogate pairs.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify the loop in containsNone to use Character.codePointAt(cs, i) and increment the index by Character.charCount(cp) instead of 1, and compare code points instead of chars.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 3.244
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 7.603,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify the loop in containsNone to use Character.codePointAt(cs, i) and increment the index by Character.charCount(cp) instead of 1, and compare code points instead of chars.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The source code for StringUtils.containsNone shows a simple loop over the CharSequence using charAt(i), which fails to account for Unicode supplementary characters (surrogate pairs).\", \"hypothesis\": \"The method incorrectly processes Unicode supplementary characters by treating surrogate pairs as individual characters.\", \"prediction\": \"The fix will involve using code-point-based iteration.\", \"experiment_rationale\": \"The source code confirmed the algorithm iterates by char, which is insufficient for Unicode supplementary characters.\", \"reasoning_summary\": \"The bug is a classic case of incorrect handling of Unicode supplementary characters in a string processing algorithm. The implementation uses char-based iteration, which is fundamentally flawed for characters outside the Basic Multilingual Plane. This is an algorithmic error in the procedure.\", \"evidence_used\": [\"The source code for StringUtils.containsNone (lines 1679-1682) shows char-based iteration and comparison.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"The error is not a missing validation check, but an incorrect implementation of the string traversal algorithm.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

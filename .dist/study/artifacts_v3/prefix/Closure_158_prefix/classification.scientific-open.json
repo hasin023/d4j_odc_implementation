@@ -1,0 +1,157 @@
+{
+  "project_id": "Closure",
+  "bug_id": 158,
+  "version_id": "158b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-29T05:36:47+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The `ComposeWarningsGuard` uses a `TreeSet` with a custom comparator that relies on an `orderOfAddition` map. When a guard is re-added, the `orderOfAddition` value is updated, but the `TreeSet` is not re-sorted, leading to incorrect iteration order.",
+  "hypothesis": "The `TreeSet` does not re-sort its elements when the values used by the comparator change, causing the iteration order to be incorrect.",
+  "prediction": "The `TreeSet` will not correctly re-sort when a guard is re-added.",
+  "experiment_rationale": "The `TreeSet` implementation in Java does not re-sort elements if the values used by the comparator change after insertion. Since `addGuard` updates `orderOfAddition` and then re-adds the guard, the `TreeSet` order remains stale.",
+  "reasoning_summary": "The bug is in the algorithm used to maintain the order of warning guards. The use of a `TreeSet` with a comparator that depends on external state (`orderOfAddition`) that changes over time is fundamentally flawed for maintaining a sorted order in Java's `TreeSet`.",
+  "evidence_used": [
+    "Observation #3: The `guardComparator` uses `orderOfAddition` and `addGuard` updates `orderOfAddition` but the `TreeSet` is not re-sorted."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Relationship",
+      "why_not_primary": "The issue is not about the relationship between classes, but the internal algorithm for maintaining the order of guards."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The command-line flags for warning guards (jscomp_error, jscomp_warning, jscomp_off) are processed in a fixed order or stored in a way that ignores their relative order on the command line, preventing the last-specified flag from taking precedence as expected.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The code responsible for parsing these flags will iterate through them in a way that overwrites or ignores later flags if an earlier one was already set, or it will use a data structure that does not preserve the order of specification.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.CompilerOptions"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.CompilerOptions\",\n  \"total_lines\": 1336,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 661,\n      \"end_line\": 808,\n      \"signature\": \"public CompilerOptions() {\",\n      \"executed_lines\": 132\n    },\n    {\n      \"line\": 813,\n      \"end_line\": 815,\n      \"signature\": \"public Map<String, Node> getDefineReplacements() {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 820,\n      \"end_line\": 822,\n      \"signature\": \"public Map<String, Node> getTweakReplacements() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 827,\n      \"end_line\": 846,\n      \"signature\": \"private static Map<String, Node> getReplacementsHelper(\",\n      \"executed_lines\": 3\n    },\n    {\n      \"line\": 852,\n      \"end_line\": 854,\n      \"signature\": \"public void setDefineToBooleanLiteral(String defineName, boolean value) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 860,\n      \"end_line\": 862,\n      \"signature\": \"public void setDefineToStringLiteral(String defineName, String value) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 868,\n      \"end_line\": 870,\n      \"signature\": \"public void setDefineToNumberLiteral(String defineName, int value) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 876,\n      \"end_line\": 878,\n      \"signature\": \"public void setDefineToDoubleLiteral(String defineName, double value) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 884,\n      \"end_line\": 886,\n      \"signature\": \"public void setTweakToBooleanLiteral(String tweakId, boolean value) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 892,\n      \"end_line\": 894,\n      \"signature\": \"public void setTweakToStringLiteral(String tweakId, String value) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 900,\n      \"end_line\": 902,\n      \"signature\": \"public void setTweakToNumberLiteral(String tweakId, int value) {\",\n      \"executed_lines\": 0\n    },\n    {\n ",
+      "observation_truncated": true,
+      "observation_chars": 9871,
+      "duration_seconds": 2.239
+    },
+    {
+      "turn": 2,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The `CompilerOptions` class uses a `WarningsGuard` mechanism that does not correctly handle the order of command-line flags. Specifically, when multiple flags like `--jscomp_error` and `--jscomp_off` are provided, the internal `WarningsGuard` list might be constructed in a way that the first-specified flag always takes precedence, or the order is not preserved, violating the requirement that the last argument should have the highest precedence.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The `addWarningsGuard` method or the code that processes the command-line flags (likely in `CommandLineRunner` or `CompilerOptions`) will show that guards are added to a list in a way that prevents later guards from overriding earlier ones, or that the `WarningsGuard` implementation itself does not respect the order of the list.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.CompilerOptions:949-955"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.CompilerOptions\",\n  \"total_lines\": 1336,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    949:   public void addWarningsGuard(WarningsGuard guard) {\\n*   950:     if (warningsGuard == null) {\\n*   951:       warningsGuard = new ComposeWarningsGuard(guard);\\n    952:     } else {\\n*   953:       warningsGuard.addGuard(guard);\\n    954:     }\\n*   955:   }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 456,
+      "duration_seconds": 3.002
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "warningsGuard.addGuard(guard);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The `ComposeWarningsGuard` class, which is used to manage multiple warning guards, likely appends new guards to the end of its internal list. If the `addGuard` method adds them in a way that the first-added guard takes precedence (or if the evaluation order in `ComposeWarningsGuard` is fixed), then the last-specified command-line flag will not override the earlier ones as expected.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Relationship",
+      "prediction": "The `ComposeWarningsGuard.addGuard` method or the `ComposeWarningsGuard` class itself will show that it stores guards in a list and evaluates them in a fixed order (e.g., first-to-last), meaning the first guard added (from the first command-line flag) will always take precedence.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.ComposeWarningsGuard"
+      },
+      "observation_number": 3,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.ComposeWarningsGuard\",\n  \"total_lines\": 147,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"      1: /*\\n      2:  * Copyright 2008 The Closure Compiler Authors.\\n      3:  *\\n      4:  * Licensed under the Apache License, Version 2.0 (the \\\"License\\\");\\n      5:  * you may not use this file except in compliance with the License.\\n      6:  * You may obtain a copy of the License at\\n      7:  *\\n      8:  *     http://www.apache.org/licenses/LICENSE-2.0\\n      9:  *\\n     10:  * Unless required by applicable law or agreed to in writing, software\\n     11:  * distributed under the License is distributed on an \\\"AS IS\\\" BASIS,\\n     12:  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\\n     13:  * See the License for the specific language governing permissions and\\n     14:  * limitations under the License.\\n     15:  */\\n     16: \\n     17: package com.google.javascript.jscomp;\\n     18: \\n     19: import com.google.common.base.Joiner;\\n     20: import com.google.common.collect.Lists;\\n     21: import com.google.common.collect.Maps;\\n     22: import com.google.javascript.jscomp.CheckLevel;\\n     23: \\n     24: import java.util.*;\\n     25: import java.util.Map;\\n     26: import java.util.TreeSet;\\n     27: \\n     28: /**\\n     29:  * WarningsGuard that represents just a chain of other guards. For example we\\n     30:  * could have following chain\\n     31:  * 1) all warnings outside of /foo/ should be suppressed\\n     32:  * 2) errors with key JSC_BAR should be marked as warning\\n     33:  * 3) the rest should be reported as error\\n     34:  *\\n     35:  * This class is designed for such behaviour.\\n     36:  *\\n     37:  * @author anatol@google.com (Anatol Pomazau)\\n     38:  */\\n*    39: public class ComposeWarningsGuard extends WarningsGuard {\\n     40: \\n     41:   // The order that the guards were added in.\\n*    42:   private final Map<Warni",
+      "observation_truncated": true,
+      "observation_chars": 5803,
+      "duration_seconds": 2.447
+    },
+    {
+      "turn": 4,
+      "verdict": "supported",
+      "evidence_quote": "return orderOfAddition.get(b).intValue() - orderOfAddition.get(a).intValue();",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The `ComposeWarningsGuard` uses a `TreeSet` with a `guardComparator` that sorts guards primarily by priority and secondarily by the order of addition. The comparator logic `orderOfAddition.get(b) - orderOfAddition.get(a)` sorts guards such that the one added LAST has the HIGHEST value (and thus appears first in the `TreeSet` iteration). However, the `addGuard` method removes and re-adds the guard to the `TreeSet` every time it is added, which might be causing issues with the `TreeSet` ordering if the `orderOfAddition` map is not updated correctly or if the `TreeSet` is not re-sorted properly after the `orderOfAddition` value changes. Actually, the logic seems to be that the `TreeSet` iteration order is determined by the comparator, and the comparator uses `orderOfAddition`. If `orderOfAddition` is updated but the `TreeSet` is not re-sorted, the iteration order will be incorrect.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Relationship",
+      "prediction": "The `TreeSet` in `ComposeWarningsGuard` will not correctly re-sort when a guard is re-added because `TreeSet` does not automatically re-sort its elements when the values used by the comparator change. The fix will involve either using a `List` instead of a `TreeSet` to maintain explicit order or ensuring the `TreeSet` is rebuilt when the order changes.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Change the `guards` field from a `TreeSet` to a `List` to maintain the order of addition explicitly, or rebuild the `TreeSet` whenever a guard is added to ensure the comparator reflects the updated `orderOfAddition` values.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 3,
+      "gate_failure": null,
+      "duration_seconds": 5.963
+    }
+  ],
+  "llm_calls_used": 4,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 13.651,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Change the `guards` field from a `TreeSet` to a `List` to maintain the order of addition explicitly, or rebuild the `TreeSet` whenever a guard is added to ensure the comparator reflects the updated `orderOfAddition` values.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The `ComposeWarningsGuard` uses a `TreeSet` with a custom comparator that relies on an `orderOfAddition` map. When a guard is re-added, the `orderOfAddition` value is updated, but the `TreeSet` is not re-sorted, leading to incorrect iteration order.\", \"hypothesis\": \"The `TreeSet` does not re-sort its elements when the values used by the comparator change, causing the iteration order to be incorrect.\", \"prediction\": \"The `TreeSet` will not correctly re-sort when a guard is re-added.\", \"experiment_rationale\": \"The `TreeSet` implementation in Java does not re-sort elements if the values used by the comparator change after insertion. Since `addGuard` updates `orderOfAddition` and then re-adds the guard, the `TreeSet` order remains stale.\", \"reasoning_summary\": \"The bug is in the algorithm used to maintain the order of warning guards. The use of a `TreeSet` with a comparator that depends on external state (`orderOfAddition`) that changes over time is fundamentally flawed for maintaining a sorted order in Java's `TreeSet`.\", \"evidence_used\": [\"Observation #3: The `guardComparator` uses `orderOfAddition` and `addGuard` updates `orderOfAddition` but the `TreeSet` is not re-sorted.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Relationship\", \"why_not_primary\": \"The issue is not about the relationship between classes, but the internal algorithm for maintaining the order of guards.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

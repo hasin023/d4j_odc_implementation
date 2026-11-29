@@ -1,0 +1,129 @@
+{
+  "project_id": "Closure",
+  "bug_id": 79,
+  "version_id": "79b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T14:08:54+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The compiler crashes with an INTERNAL COMPILER ERROR due to a failed Preconditions.checkState(parent.hasOneChild()) in Normalize$DuplicateDeclarationHandler.onRedeclaration. This check is too restrictive for valid JavaScript VAR nodes that contain multiple declarations.",
+  "hypothesis": "The checkState assertion is an incorrect validation of the input data (the structure of the VAR node), which is valid in JavaScript but not anticipated by the compiler's normalization logic.",
+  "prediction": "Removing the assertion will allow the compiler to correctly process VAR nodes with multiple children.",
+  "experiment_rationale": "The source code confirmed the existence of the restrictive check in the exact location identified by the stack trace.",
+  "reasoning_summary": "The bug is a classic 'Checking' defect where an overly restrictive validation (Preconditions.checkState) causes a crash on valid input. The fix is to remove the check.",
+  "evidence_used": [
+    "Preconditions.checkState(parent.hasOneChild());"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "The fix is not about changing the algorithm or logic, but about removing an incorrect validation check that prevents the existing algorithm from running on valid input."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The compiler is encountering a variable redeclaration in a scope where it expects only one declaration (e.g., a VAR node with multiple children or a redeclaration that should have been handled). The Preconditions.checkState(parent.hasOneChild()) in Normalize$DuplicateDeclarationHandler.onRedeclaration is failing because the parent VAR node has more than one child, which is a valid JS construct that the compiler's normalization logic is not prepared to handle in this specific context.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The failing test will show that the parent of the redeclared variable is a VAR node with multiple children, and the current implementation of onRedeclaration assumes it only ever has one child, causing the assertion failure.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.Normalize"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.Normalize\",\n  \"total_lines\": 779,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 85,\n      \"end_line\": 97,\n      \"signature\": \"static Node parseAndNormalizeSyntheticCode(\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 99,\n      \"end_line\": 108,\n      \"signature\": \"static Node parseAndNormalizeTestCode(\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 110,\n      \"end_line\": 116,\n      \"signature\": \"private void reportCodeChange(String changeDescription) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 119,\n      \"end_line\": 149,\n      \"signature\": \"public void process(Node externs, Node root) {\",\n      \"executed_lines\": 6\n    },\n    {\n      \"line\": 167,\n      \"end_line\": 169,\n      \"signature\": \"public void process(Node externs, Node root) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 172,\n      \"end_line\": 202,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 220,\n      \"end_line\": 227,\n      \"signature\": \"public void process(Node externs, Node root) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 232,\n      \"end_line\": 280,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 302,\n      \"end_line\": 308,\n      \"signature\": \"private void reportCodeChange(String changeDescription) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 311,\n      \"end_line\": 315,\n      \"signature\": \"public boolean shouldTraverse(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 318,\n      \"end_line\": 345,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 350,\n      \"end_line\": 379,\n      \"signature\": \"private void annotateConstantsByConventio",
+      "observation_truncated": true,
+      "observation_chars": 4428,
+      "duration_seconds": 6.892
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "Preconditions.checkState(parent.hasOneChild());",
+      "quote_verified": true,
+      "quote_matched": "class_file",
+      "hypothesis": "The compiler's Normalize$DuplicateDeclarationHandler.onRedeclaration method incorrectly assumes that a VAR node being processed for redeclaration always has exactly one child. When a VAR node contains multiple declarations (e.g., 'var a, b;'), this assumption is violated, triggering the Preconditions.checkState failure.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "If I examine the code in onRedeclaration, I will see that it performs a checkState(parent.hasOneChild()) which is too restrictive for valid JavaScript VAR nodes that contain multiple declarations, and the fix will involve relaxing this check or handling multiple children correctly.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.Normalize:686-702"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.Normalize\",\n  \"total_lines\": 779,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    686:         compiler.report(\\n    687:             JSError.make(\\n    688:                 input.getName(), n,\\n    689:                 CATCH_BLOCK_VAR_ERROR, name));\\n    690:       } else if (v != null && parent.getType() == Token.FUNCTION) {\\n    691:         if (v.getParentNode().getType() == Token.VAR) {\\n    692:           s.undeclare(v);\\n    693:           s.declare(name, n, n.getJSType(), v.input);\\n    694:           replaceVarWithAssignment(v.getNameNode(), v.getParentNode(),\\n    695:               v.getParentNode().getParent());\\n    696:         }\\n    697:       } else if (parent.getType() == Token.VAR) {\\n    698:         Preconditions.checkState(parent.hasOneChild());\\n    699: \\n    700:         replaceVarWithAssignment(n, parent, parent.getParent());\\n    701:       }\\n    702:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 998,
+      "duration_seconds": 4.465
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "Preconditions.checkState(parent.hasOneChild());",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The compiler's Normalize$DuplicateDeclarationHandler.onRedeclaration method incorrectly assumes that a VAR node being processed for redeclaration always has exactly one child. When a VAR node contains multiple declarations (e.g., 'var a, b;'), this assumption is violated, triggering the Preconditions.checkState failure. The fix is to remove this overly restrictive check, as the subsequent logic (replaceVarWithAssignment) can handle the node correctly even if it has multiple children.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "Removing the Preconditions.checkState(parent.hasOneChild()) line will allow the compiler to proceed with the normalization process for VAR nodes with multiple children, resolving the INTERNAL COMPILER ERROR.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Remove the line 'Preconditions.checkState(parent.hasOneChild());' from Normalize.java.",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 265.203
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 276.56,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Remove the line 'Preconditions.checkState(parent.hasOneChild());' from Normalize.java.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The compiler crashes with an INTERNAL COMPILER ERROR due to a failed Preconditions.checkState(parent.hasOneChild()) in Normalize$DuplicateDeclarationHandler.onRedeclaration. This check is too restrictive for valid JavaScript VAR nodes that contain multiple declarations.\", \"hypothesis\": \"The checkState assertion is an incorrect validation of the input data (the structure of the VAR node), which is valid in JavaScript but not anticipated by the compiler's normalization logic.\", \"prediction\": \"Removing the assertion will allow the compiler to correctly process VAR nodes with multiple children.\", \"experiment_rationale\": \"The source code confirmed the existence of the restrictive check in the exact location identified by the stack trace.\", \"reasoning_summary\": \"The bug is a classic 'Checking' defect where an overly restrictive validation (Preconditions.checkState) causes a crash on valid input. The fix is to remove the check.\", \"evidence_used\": [\"Preconditions.checkState(parent.hasOneChild());\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"The fix is not about changing the algorithm or logic, but about removing an incorrect validation check that prevents the existing algorithm from running on valid input.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

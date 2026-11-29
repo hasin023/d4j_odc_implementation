@@ -1,0 +1,129 @@
+{
+  "project_id": "Closure",
+  "bug_id": 125,
+  "version_id": "125b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-29T00:36:33+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The `TypeCheck.visitNew` method calls `fnType.getInstanceType()` without verifying `fnType.hasInstanceType()`, leading to an `IllegalStateException` when `hasInstanceType()` is false.",
+  "hypothesis": "The `visitNew` method in `TypeCheck` assumes that if a `FunctionType` is not null, it must have an instance type. However, `FunctionType.getInstanceType()` contains a `Preconditions.checkState(hasInstanceType())` which fails if the function is not a constructor. The `visitNew` method checks `type.isConstructor()` at line 1659, but it does not verify that the `fnType` itself is a constructor before calling `getInstanceType()` at line 1663. The fix is to add a check to ensure `fnType.hasInstanceType()` is true before calling `getInstanceType()`.",
+  "prediction": "Adding a check `if (fnType.hasInstanceType())` before calling `fnType.getInstanceType()` will prevent the `IllegalStateException` and allow the compiler to proceed correctly.",
+  "experiment_rationale": "The source code of `visitNew` confirms that `getInstanceType()` is called unconditionally if `fnType` is not null, despite the `Preconditions` check inside `getInstanceType` requiring `hasInstanceType()` to be true.",
+  "reasoning_summary": "The bug is a missing validation check. The code assumes that a non-null `FunctionType` always has an instance type, but the `FunctionType` class explicitly defines a precondition `hasInstanceType()` that is not always met. The fix is to add this check.",
+  "evidence_used": [
+    "Observation #1: FunctionType.hasInstanceType() returns isConstructor() || isInterface().",
+    "Observation #2: TypeCheck.visitNew() calls fnType.getInstanceType() without checking hasInstanceType()."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "The fix is a simple conditional check to validate the state of the object before calling a method, which fits the definition of 'Checking' better than 'Algorithm/Method'."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The `FunctionType.getInstanceType()` method is called on a `FunctionType` that is not a constructor, violating the precondition `hasInstanceType()`. In `TypeCheck.visitNew`, the code assumes that if `fnType` is not null, it must have an instance type, but this assumption is incorrect for certain function types (e.g., interfaces or functions that are not constructors).",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The `hasInstanceType()` check in `FunctionType.getInstanceType()` will return false for the `fnType` object passed from `TypeCheck.visitNew` in the failing test case, indicating that the `visitNew` method is incorrectly calling `getInstanceType()` without verifying if the function is actually a constructor.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.rhino.jstype.FunctionType#hasInstanceType"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.rhino.jstype.FunctionType\",\n  \"total_lines\": 1275,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"   1086:   public boolean hasInstanceType() {\\n   1087:     return isConstructor() || isInterface();\\n   1088:   }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 303,
+      "duration_seconds": 2.144
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "return isConstructor() || isInterface();",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The `TypeCheck.visitNew` method incorrectly assumes that any `FunctionType` object has an instance type, but `FunctionType.getInstanceType()` requires `hasInstanceType()` to be true. The failing test case involves an interface, which `hasInstanceType()` returns true for, but `getInstanceType()` might still fail if the internal `typeOfThis` is not properly initialized for that specific interface or constructor context.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The `TypeCheck.visitNew` method will be found to call `fnType.getInstanceType()` without checking `fnType.hasInstanceType()` first, or the `hasInstanceType()` check is insufficient for the specific case of `new` expressions on interfaces.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.TypeCheck#visitNew"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.TypeCheck\",\n  \"total_lines\": 2119,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"   1656:   private void visitNew(NodeTraversal t, Node n) {\\n*  1657:     Node constructor = n.getFirstChild();\\n*  1658:     JSType type = getJSType(constructor).restrictByNotNullOrUndefined();\\n*  1659:     if (type.isConstructor() || type.isEmptyType() || type.isUnknownType()) {\\n*  1660:       FunctionType fnType = type.toMaybeFunctionType();\\n*  1661:       if (fnType != null) {\\n*  1662:         visitParameterList(t, n, fnType);\\n*  1663:         ensureTyped(t, n, fnType.getInstanceType());\\n   1664:       } else {\\n   1665:         ensureTyped(t, n);\\n   1666:       }\\n   1667:     } else {\\n   1668:       report(t, n, NOT_A_CONSTRUCTOR);\\n   1669:       ensureTyped(t, n);\\n   1670:     }\\n   1671:   }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 898,
+      "duration_seconds": 6.168
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "ensureTyped(t, n, fnType.getInstanceType());",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The `visitNew` method in `TypeCheck` assumes that if a `FunctionType` is not null, it must have an instance type. However, `FunctionType.getInstanceType()` contains a `Preconditions.checkState(hasInstanceType())` which fails if the function is not a constructor. The `visitNew` method checks `type.isConstructor()` at line 1659, but it does not verify that the `fnType` itself is a constructor before calling `getInstanceType()` at line 1663. The fix is to add a check to ensure `fnType.hasInstanceType()` is true before calling `getInstanceType()`.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "Adding a check `if (fnType.hasInstanceType())` before calling `fnType.getInstanceType()` will prevent the `IllegalStateException` and allow the compiler to proceed correctly.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "if (fnType != null && fnType.hasInstanceType()) { ensureTyped(t, n, fnType.getInstanceType()); } else { ensureTyped(t, n); }",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 7.591
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 15.903,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "if (fnType != null && fnType.hasInstanceType()) { ensureTyped(t, n, fnType.getInstanceType()); } else { ensureTyped(t, n); }",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The `TypeCheck.visitNew` method calls `fnType.getInstanceType()` without verifying `fnType.hasInstanceType()`, leading to an `IllegalStateException` when `hasInstanceType()` is false.\", \"hypothesis\": \"The `visitNew` method in `TypeCheck` assumes that if a `FunctionType` is not null, it must have an instance type. However, `FunctionType.getInstanceType()` contains a `Preconditions.checkState(hasInstanceType())` which fails if the function is not a constructor. The `visitNew` method checks `type.isConstructor()` at line 1659, but it does not verify that the `fnType` itself is a constructor before calling `getInstanceType()` at line 1663. The fix is to add a check to ensure `fnType.hasInstanceType()` is true before calling `getInstanceType()`.\", \"prediction\": \"Adding a check `if (fnType.hasInstanceType())` before calling `fnType.getInstanceType()` will prevent the `IllegalStateException` and allow the compiler to proceed correctly.\", \"experiment_rationale\": \"The source code of `visitNew` confirms that `getInstanceType()` is called unconditionally if `fnType` is not null, despite the `Preconditions` check inside `getInstanceType` requiring `hasInstanceType()` to be true.\", \"reasoning_summary\": \"The bug is a missing validation check. The code assumes that a non-null `FunctionType` always has an instance type, but the `FunctionType` class explicitly defines a precondition `hasInstanceType()` that is not always met. The fix is to add this check.\", \"evidence_used\": [\"Observation #1: FunctionType.hasInstanceType() returns isConstructor() || isInterface().\", \"Observation #2: TypeCheck.visitNew() calls fnType.getInstanceType() without checking hasInstanceType().\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"The fix is a simple conditional check to validate the state of the object before calling a method, which fits the definition of 'Checking' better than 'Algorithm/Method'.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

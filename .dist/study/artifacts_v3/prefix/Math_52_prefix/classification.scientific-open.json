@@ -1,0 +1,129 @@
+{
+  "project_id": "Math",
+  "bug_id": 52,
+  "version_id": "52b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T02:07:59+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The Rotation constructor calculates a scalar product 'c' (line 343) which is then used in a square root (line 378). When input vectors are nearly orthogonal, floating-point cancellation causes 'c' to become slightly negative, leading to NaN.",
+  "hypothesis": "The algorithm for computing the rotation quaternion is numerically unstable for nearly orthogonal vectors, causing the intermediate scalar product 'c' to become negative due to precision loss.",
+  "prediction": "The fix will involve clamping 'c' to 0.0 before the square root to handle the precision loss.",
+  "experiment_rationale": "The source code confirms the calculation of 'c' and its direct use in FastMath.sqrt(c) without any validation or clamping, confirming the algorithm's susceptibility to floating-point errors.",
+  "reasoning_summary": "The bug is a classic numerical stability issue in an algorithm. The code performs a series of vector operations that are mathematically sound but numerically fragile. The fix is to improve the robustness of the algorithm by handling the negative result of the scalar product, which is a standard correction for numerical algorithms.",
+  "evidence_used": [
+    "Observation #2: The code at line 343 computes 'c' and line 378 computes 'FastMath.sqrt(c)' without any check for negative values."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix involves a check (clamping), the root cause is the numerical instability of the algorithm itself, not a missing validation of input parameters."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The Rotation constructor performs vector calculations that suffer from catastrophic cancellation when the input vectors are nearly orthogonal, leading to a negative value for the scalar product 'c' which should be non-negative. This results in a square root of a negative number, producing NaN.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for the Rotation constructor will show a direct calculation of 'c' using vector operations that are susceptible to precision loss, and there will be no logic to handle the case where 'c' becomes slightly negative due to floating-point errors.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math.geometry.euclidean.threed.Rotation"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math.geometry.euclidean.threed.Rotation\",\n  \"total_lines\": 1031,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 133,\n      \"end_line\": 150,\n      \"signature\": \"public Rotation(double q0, double q1, double q2, double q3,\",\n      \"executed_lines\": 7\n    },\n    {\n      \"line\": 173,\n      \"end_line\": 188,\n      \"signature\": \"public Rotation(Vector3D axis, double angle) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 220,\n      \"end_line\": 293,\n      \"signature\": \"public Rotation(double[][] m, double threshold)\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 313,\n      \"end_line\": 390,\n      \"signature\": \"public Rotation(Vector3D u1, Vector3D u2, Vector3D v1, Vector3D v2) {\",\n      \"executed_lines\": 32\n    },\n    {\n      \"line\": 405,\n      \"end_line\": 433,\n      \"signature\": \"public Rotation(Vector3D u, Vector3D v) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 454,\n      \"end_line\": 464,\n      \"signature\": \"public Rotation(RotationOrder order,\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 473,\n      \"end_line\": 475,\n      \"signature\": \"public Rotation revert() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 480,\n      \"end_line\": 482,\n      \"signature\": \"public double getQ0() {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 487,\n      \"end_line\": 489,\n      \"signature\": \"public double getQ1() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 494,\n      \"end_line\": 496,\n      \"signature\": \"public double getQ2() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 501,\n      \"end_line\": 503,\n      \"signature\": \"public double getQ3() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 509,\n      \"end_line\": 519,\n      \"signature\": \"public Vector3D getAxis() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 525,\n      \"end_line\": 532,\n      \"signature\": \"public double getAngle() {\",\n      \"execut",
+      "observation_truncated": true,
+      "observation_chars": 3322,
+      "duration_seconds": 3.406
+    },
+    {
+      "turn": 2,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The Rotation constructor (lines 313-390) calculates the quaternion components using a formula that involves intermediate vector cross products and scalar products. When input vectors are nearly orthogonal, these calculations suffer from catastrophic cancellation, leading to a negative value for the scalar product 'c' which should be non-negative. The subsequent square root of this negative value results in NaN.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for the Rotation constructor (lines 313-390) will show the calculation of 'c' as a direct scalar product of vectors that have lost precision, and there will be no check or correction for the case where 'c' becomes slightly negative due to floating-point errors.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math.geometry.euclidean.threed.Rotation:313-390"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math.geometry.euclidean.threed.Rotation\",\n  \"total_lines\": 1031,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"*   313:   public Rotation(Vector3D u1, Vector3D u2, Vector3D v1, Vector3D v2) {\\n    314: \\n    315:   // norms computation\\n*   316:   double u1u1 = u1.getNormSq();\\n*   317:   double u2u2 = u2.getNormSq();\\n*   318:   double v1v1 = v1.getNormSq();\\n*   319:   double v2v2 = v2.getNormSq();\\n*   320:   if ((u1u1 == 0) || (u2u2 == 0) || (v1v1 == 0) || (v2v2 == 0)) {\\n    321:     throw MathRuntimeException.createIllegalArgumentException(LocalizedFormats.ZERO_NORM_FOR_ROTATION_DEFINING_VECTOR);\\n    322:   }\\n    323: \\n    324:   // normalize v1 in order to have (v1'|v1') = (u1|u1)\\n*   325:   v1 = new Vector3D(FastMath.sqrt(u1u1 / v1v1), v1);\\n    326: \\n    327:   // adjust v2 in order to have (u1|u2) = (v1'|v2') and (v2'|v2') = (u2|u2)\\n*   328:   double u1u2   = u1.dotProduct(u2);\\n*   329:   double v1v2   = v1.dotProduct(v2);\\n*   330:   double coeffU = u1u2 / u1u1;\\n*   331:   double coeffV = v1v2 / u1u1;\\n*   332:   double beta   = FastMath.sqrt((u2u2 - u1u2 * coeffU) / (v2v2 - v1v2 * coeffV));\\n*   333:   double alpha  = coeffU - beta * coeffV;\\n*   334:   v2 = new Vector3D(alpha, v1, beta, v2);\\n    335: \\n    336:   // preliminary computation\\n*   337:   Vector3D uRef  = u1;\\n*   338:   Vector3D vRef  = v1;\\n*   339:   Vector3D v1Su1 = v1.subtract(u1);\\n*   340:   Vector3D v2Su2 = v2.subtract(u2);\\n*   341:   Vector3D k     = v1Su1.crossProduct(v2Su2);\\n*   342:   Vector3D u3    = u1.crossProduct(u2);\\n*   343:   double c       = k.dotProduct(u3);\\n*   344:   if (c == 0) {\\n    345:     // the (q1, q2, q3) vector is close to the (u1, u2) plane\\n    346:     // we try other vectors\\n    347:     Vector3D v3 = Vector3D.crossProduct(v1, v2);\\n    348:     Vector3D v3Su3 = v3.subtract(u3);\\n    349:     k = v1Su1.crossProduct(v3Su3);\\n    350:     Vector3D u2Prime = ",
+      "observation_truncated": true,
+      "observation_chars": 3447,
+      "duration_seconds": 3.267
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "double c = k.dotProduct(u3);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The calculation of the scalar product 'c' (line 343) is susceptible to catastrophic cancellation when vectors are nearly orthogonal. Due to floating-point inaccuracies, 'c' can become a very small negative number instead of zero or a small positive number. When this negative value is passed to FastMath.sqrt(c) at line 378, it results in NaN.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve ensuring that 'c' is treated as at least 0.0 before the square root operation, or using a more numerically stable way to compute the scalar product to avoid the negative result.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Add a check or use Math.max(0.0, c) before the square root at line 378 to prevent NaN.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 8.837
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 15.51,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Add a check or use Math.max(0.0, c) before the square root at line 378 to prevent NaN.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The Rotation constructor calculates a scalar product 'c' (line 343) which is then used in a square root (line 378). When input vectors are nearly orthogonal, floating-point cancellation causes 'c' to become slightly negative, leading to NaN.\", \"hypothesis\": \"The algorithm for computing the rotation quaternion is numerically unstable for nearly orthogonal vectors, causing the intermediate scalar product 'c' to become negative due to precision loss.\", \"prediction\": \"The fix will involve clamping 'c' to 0.0 before the square root to handle the precision loss.\", \"experiment_rationale\": \"The source code confirms the calculation of 'c' and its direct use in FastMath.sqrt(c) without any validation or clamping, confirming the algorithm's susceptibility to floating-point errors.\", \"reasoning_summary\": \"The bug is a classic numerical stability issue in an algorithm. The code performs a series of vector operations that are mathematically sound but numerically fragile. The fix is to improve the robustness of the algorithm by handling the negative result of the scalar product, which is a standard correction for numerical algorithms.\", \"evidence_used\": [\"Observation #2: The code at line 343 computes 'c' and line 378 computes 'FastMath.sqrt(c)' without any check for negative values.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix involves a check (clamping), the root cause is the numerical instability of the algorithm itself, not a missing validation of input parameters.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

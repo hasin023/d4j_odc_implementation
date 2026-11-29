@@ -1,0 +1,100 @@
+{
+  "project_id": "Lang",
+  "bug_id": 42,
+  "version_id": "42b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T19:01:23+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The code uses charAt(i) to iterate over the string, which fails to correctly handle supplementary Unicode characters that consist of two surrogate characters in Java. This causes the escape logic to process each surrogate individually.",
+  "hypothesis": "The escape method iterates through the string using charAt(i), which incorrectly treats supplementary Unicode characters (represented as surrogate pairs in Java) as two separate characters. This leads to the generation of two separate HTML entities instead of one combined entity for the full Unicode codepoint.",
+  "prediction": "The fix will involve replacing charAt(i) with Character.codePointAt(str, i) and adjusting the loop index to handle the 2-char surrogate pair correctly.",
+  "experiment_rationale": "The source code confirms the use of charAt(i) in a loop, which is the root cause of the failure to handle supplementary characters correctly.",
+  "reasoning_summary": "The defect is a failure to correctly process Unicode supplementary characters. The fix requires changing the algorithm used to iterate over the string (from char-based to code-point-based) and updating the loop control flow. This is a classic Algorithm/Method defect as it involves reimplementing the processing logic for characters.",
+  "evidence_used": [
+    "org.apache.commons.lang.Entities#escape"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix involves adding a conditional check for supplementary characters, the core issue is the fundamental algorithm used to traverse and process the string, which is incorrect for the given input."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The StringEscapeUtils.escapeHtml method iterates over the string using charAt(i), which treats supplementary characters (represented as surrogate pairs in Java) as two separate characters. This causes the escape logic to process each surrogate individually, resulting in two separate HTML entities instead of one combined entity for the full Unicode codepoint.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code of Entities.escape will show a loop using charAt(i) and processing each char independently, failing to account for Character.isSupplementaryCodePoint or similar mechanisms to handle surrogate pairs.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.lang.Entities#escape"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang.Entities\",\n  \"total_lines\": 990,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    796:     public String escape(String str) {\\n    797:         StringWriter stringWriter = createStringWriter(str);\\n    798:         try {\\n    799:             this.escape(stringWriter, str);\\n    800:         } catch (IOException e) {\\n    801:             // This should never happen because ALL the StringWriter methods called by #escape(Writer, String) do not\\n    802:             // throw IOExceptions.\\n    803:             throw new UnhandledException(e);\\n    804:         }\\n    805:         return stringWriter.toString();\\n    806:     }\\n\\n    825:     public void escape(Writer writer, String str) throws IOException {\\n*   826:         int len = str.length();\\n*   827:         for (int i = 0; i < len; i++) {\\n*   828:             char c = str.charAt(i);\\n*   829:             String entityName = this.entityName(c);\\n*   830:             if (entityName == null) {\\n*   831:                 if (c > 0x7F) {\\n*   832:                     writer.write(\\\"&#\\\");\\n*   833:                     writer.write(Integer.toString(c, 10));\\n*   834:                     writer.write(';');\\n    835:                 } else {\\n    836:                     writer.write(c);\\n    837:                 }\\n    838:             } else {\\n    839:                 writer.write('&');\\n    840:                 writer.write(entityName);\\n    841:                 writer.write(';');\\n    842:             }\\n    843:         }\\n*   844:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1613,
+      "duration_seconds": 3.569
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "char c = str.charAt(i);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The escape method iterates through the string using charAt(i), which incorrectly treats supplementary Unicode characters (represented as surrogate pairs in Java) as two separate characters. This leads to the generation of two separate HTML entities instead of one combined entity for the full Unicode codepoint.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve replacing charAt(i) with Character.codePointAt(str, i) and adjusting the loop index to handle the 2-char surrogate pair correctly.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Change 'char c = str.charAt(i);' to 'int c = Character.codePointAt(str, i);' and update the loop logic to increment 'i' when a supplementary character is processed.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 4.257
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 7.827,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Change 'char c = str.charAt(i);' to 'int c = Character.codePointAt(str, i);' and update the loop logic to increment 'i' when a supplementary character is processed.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The code uses charAt(i) to iterate over the string, which fails to correctly handle supplementary Unicode characters that consist of two surrogate characters in Java. This causes the escape logic to process each surrogate individually.\", \"hypothesis\": \"The escape method iterates through the string using charAt(i), which incorrectly treats supplementary Unicode characters (represented as surrogate pairs in Java) as two separate characters. This leads to the generation of two separate HTML entities instead of one combined entity for the full Unicode codepoint.\", \"prediction\": \"The fix will involve replacing charAt(i) with Character.codePointAt(str, i) and adjusting the loop index to handle the 2-char surrogate pair correctly.\", \"experiment_rationale\": \"The source code confirms the use of charAt(i) in a loop, which is the root cause of the failure to handle supplementary characters correctly.\", \"reasoning_summary\": \"The defect is a failure to correctly process Unicode supplementary characters. The fix requires changing the algorithm used to iterate over the string (from char-based to code-point-based) and updating the loop control flow. This is a classic Algorithm/Method defect as it involves reimplementing the processing logic for characters.\", \"evidence_used\": [\"org.apache.commons.lang.Entities#escape\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix involves adding a conditional check for supplementary characters, the core issue is the fundamental algorithm used to traverse and process the string, which is incorrect for the given input.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

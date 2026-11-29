@@ -1,0 +1,101 @@
+{
+  "project_id": "Time",
+  "bug_id": 20,
+  "version_id": "20b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T09:41:58+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The `parseInto` method in `DateTimeFormatterBuilder` iterates through `ALL_IDS` and returns immediately upon finding a prefix match. This causes it to match 'America/Dawson' when the input is 'America/Dawson_Creek', leading to a parsing error.",
+  "hypothesis": "The parser for time zone IDs in DateTimeFormatterBuilder is failing because it greedily matches the first ID it finds in the list of available IDs, even if a longer, more specific ID (like 'America/Dawson_Creek') exists that also matches the input string. This causes it to incorrectly parse 'America/Dawson_Creek' as 'America/Dawson', leaving '_Creek' as unparsed garbage, which triggers the IllegalArgumentException.",
+  "prediction": "The fix will involve changing the loop to iterate through all IDs and keep track of the longest matching ID, rather than returning immediately upon the first match.",
+  "experiment_rationale": "The source code confirmed the greedy, non-longest-match behavior of the loop in `parseInto`.",
+  "reasoning_summary": "The bug is a classic longest-prefix match problem. The current implementation returns the first match it finds in the `ALL_IDS` list. Since 'America/Dawson' appears before 'America/Dawson_Creek' in the list, it matches the shorter one, leaving the rest of the string unparsed. This is an algorithmic flaw in the parsing logic.",
+  "evidence_used": [
+    "The source code of `DateTimeFormatterBuilder` shows the loop returning immediately on `str.startsWith(id)`."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "The error is not about missing validation, but about an incorrect algorithm for selecting the correct time zone ID."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The parser for time zone IDs in DateTimeFormatterBuilder is failing because it greedily matches the first ID it finds in the list of available IDs, even if a longer, more specific ID (like 'America/Dawson_Creek') exists that also matches the input string. This causes it to incorrectly parse 'America/Dawson_Creek' as 'America/Dawson', leaving '_Creek' as unparsed garbage, which triggers the IllegalArgumentException.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for DateTimeFormatterBuilder's time zone parsing logic will show a simple loop that returns immediately upon finding the first matching ID, rather than searching for the longest match.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.joda.time.format.DateTimeFormatterBuilder"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.joda.time.format.DateTimeFormatterBuilder\",\n  \"total_lines\": 2823,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 82,\n      \"end_line\": 85,\n      \"signature\": \"public DateTimeFormatterBuilder() {\",\n      \"executed_lines\": 3\n    },\n    {\n      \"line\": 103,\n      \"end_line\": 117,\n      \"signature\": \"public DateTimeFormatter toFormatter() {\",\n      \"executed_lines\": 9\n    },\n    {\n      \"line\": 131,\n      \"end_line\": 137,\n      \"signature\": \"public DateTimePrinter toPrinter() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 151,\n      \"end_line\": 157,\n      \"signature\": \"public DateTimeParser toParser() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 166,\n      \"end_line\": 168,\n      \"signature\": \"public boolean canBuildFormatter() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 176,\n      \"end_line\": 178,\n      \"signature\": \"public boolean canBuildPrinter() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 186,\n      \"end_line\": 188,\n      \"signature\": \"public boolean canBuildParser() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 195,\n      \"end_line\": 198,\n      \"signature\": \"public void clear() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 208,\n      \"end_line\": 213,\n      \"signature\": \"public DateTimeFormatterBuilder append(DateTimeFormatter formatter) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 223,\n      \"end_line\": 226,\n      \"signature\": \"public DateTimeFormatterBuilder append(DateTimePrinter printer) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 236,\n      \"end_line\": 239,\n      \"signature\": \"public DateTimeFormatterBuilder append(DateTimeParser parser) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 249,\n      \"end_line\": 253,\n      \"signature\": \"public DateTimeFormatterBuilder append(DateTimePrinter printer, DateTimeParser parser) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"li",
+      "observation_truncated": true,
+      "observation_chars": 27761,
+      "duration_seconds": 497.188
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "for (String id : ALL_IDS) {\n                if (str.startsWith(id)) {\n                    bucket.setZone(DateTimeZone.forID(id));\n                    return position + id.length();\n                }\n            }",
+      "quote_verified": true,
+      "quote_matched": "class_file",
+      "hypothesis": "The parser for time zone IDs in DateTimeFormatterBuilder is failing because it greedily matches the first ID it finds in the list of available IDs, even if a longer, more specific ID (like 'America/Dawson_Creek') exists that also matches the input string. This causes it to incorrectly parse 'America/Dawson_Creek' as 'America/Dawson', leaving '_Creek' as unparsed garbage, which triggers the IllegalArgumentException.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve changing the loop to iterate through all IDs and keep track of the longest matching ID, rather than returning immediately upon the first match.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify the loop in `parseInto` to find the longest matching ID from `ALL_IDS` instead of returning on the first match.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 13.019
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 510.207,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify the loop in `parseInto` to find the longest matching ID from `ALL_IDS` instead of returning on the first match.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The `parseInto` method in `DateTimeFormatterBuilder` iterates through `ALL_IDS` and returns immediately upon finding a prefix match. This causes it to match 'America/Dawson' when the input is 'America/Dawson_Creek', leading to a parsing error.\", \"hypothesis\": \"The parser for time zone IDs in DateTimeFormatterBuilder is failing because it greedily matches the first ID it finds in the list of available IDs, even if a longer, more specific ID (like 'America/Dawson_Creek') exists that also matches the input string. This causes it to incorrectly parse 'America/Dawson_Creek' as 'America/Dawson', leaving '_Creek' as unparsed garbage, which triggers the IllegalArgumentException.\", \"prediction\": \"The fix will involve changing the loop to iterate through all IDs and keep track of the longest matching ID, rather than returning immediately upon the first match.\", \"experiment_rationale\": \"The source code confirmed the greedy, non-longest-match behavior of the loop in `parseInto`.\", \"reasoning_summary\": \"The bug is a classic longest-prefix match problem. The current implementation returns the first match it finds in the `ALL_IDS` list. Since 'America/Dawson' appears before 'America/Dawson_Creek' in the list, it matches the shorter one, leaving the rest of the string unparsed. This is an algorithmic flaw in the parsing logic.\", \"evidence_used\": [\"The source code of `DateTimeFormatterBuilder` shows the loop returning immediately on `str.startsWith(id)`.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"The error is not about missing validation, but about an incorrect algorithm for selecting the correct time zone ID.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

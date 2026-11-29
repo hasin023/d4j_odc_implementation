@@ -1,0 +1,129 @@
+{
+  "project_id": "Math",
+  "bug_id": 26,
+  "version_id": "26b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T00:14:26+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The constructor uses a continued fraction algorithm to approximate a double as a fraction. It checks for overflow against Integer.MAX_VALUE (2147483647) but only checks for positive overflow (p2 > overflow || q2 > overflow). When the input is a large negative number, the intermediate values p2 and q2 can become large negative numbers (e.g., -2147483648 or smaller), which are not caught by the current check, leading to incorrect results or invalid state.",
+  "hypothesis": "The continued fraction algorithm fails to correctly detect integer underflow for negative values because it only checks for positive overflow.",
+  "prediction": "The fix will involve checking that the absolute values of p2 and q2 do not exceed Integer.MAX_VALUE.",
+  "experiment_rationale": "The source code inspection revealed the exact logic used for overflow detection and confirmed it is insufficient for negative values.",
+  "reasoning_summary": "The bug is an algorithmic flaw in the continued fraction approximation logic. The code attempts to prevent integer overflow but does so incorrectly for negative numbers. This is a classic Algorithm/Method defect where the procedure for calculating the fraction is flawed in its handling of edge cases (negative values).",
+  "evidence_used": [
+    "The source code of the private Fraction constructor (lines 175-238) shows the overflow check at line 209."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix involves adding a check, the root cause is the incorrect implementation of the approximation algorithm's safety constraints, which is a core part of the algorithm's logic."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The Fraction constructor fails to throw a FractionConversionException when the continued fraction approximation overflows the integer range for the numerator or denominator, because the internal loop does not check for integer overflow before updating the numerator and denominator values.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The source code for the Fraction constructor (or the method it calls) will show that it performs arithmetic on the numerator and denominator without checking if the result exceeds Integer.MAX_VALUE or Integer.MIN_VALUE.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math3.fraction.Fraction"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math3.fraction.Fraction\",\n  \"total_lines\": 666,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 98,\n      \"end_line\": 100,\n      \"signature\": \"public Fraction(double value) throws FractionConversionException {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 118,\n      \"end_line\": 122,\n      \"signature\": \"public Fraction(double value, double epsilon, int maxIterations)\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 138,\n      \"end_line\": 142,\n      \"signature\": \"public Fraction(double value, int maxDenominator)\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 175,\n      \"end_line\": 238,\n      \"signature\": \"private Fraction(double value, double epsilon, int maxDenominator, int maxIterations)\",\n      \"executed_lines\": 34\n    },\n    {\n      \"line\": 245,\n      \"end_line\": 247,\n      \"signature\": \"public Fraction(int num) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 256,\n      \"end_line\": 284,\n      \"signature\": \"public Fraction(int num, int den) {\",\n      \"executed_lines\": 11\n    },\n    {\n      \"line\": 290,\n      \"end_line\": 298,\n      \"signature\": \"public Fraction abs() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 306,\n      \"end_line\": 310,\n      \"signature\": \"public int compareTo(Fraction object) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 318,\n      \"end_line\": 320,\n      \"signature\": \"public double doubleValue() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 332,\n      \"end_line\": 344,\n      \"signature\": \"public boolean equals(Object other) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 352,\n      \"end_line\": 354,\n      \"signature\": \"public float floatValue() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 360,\n      \"end_line\": 362,\n      \"signature\": \"public int getDenominator() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 368,\n      \"end_line\": 370,\n      \"signat",
+      "observation_truncated": true,
+      "observation_chars": 4717,
+      "duration_seconds": 5.114
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "private Fraction(double value, double epsilon, int maxDenominator, int maxIterations)",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The Fraction constructor uses a continued fraction algorithm that fails to detect integer overflow during the iterative calculation of the numerator and denominator, leading to incorrect results or failure to throw the expected FractionConversionException.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The implementation of the private Fraction constructor (lines 175-238) will show that it performs arithmetic on the numerator and denominator without checking for overflow, and the fix will involve adding checks for integer overflow during these calculations.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.math3.fraction.Fraction:175-238"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.math3.fraction.Fraction\",\n  \"total_lines\": 666,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    175:     private Fraction(double value, double epsilon, int maxDenominator, int maxIterations)\\n    176:         throws FractionConversionException\\n*   177:     {\\n*   178:         long overflow = Integer.MAX_VALUE;\\n*   179:         double r0 = value;\\n*   180:         long a0 = (long)FastMath.floor(r0);\\n*   181:         if (a0 > overflow) {\\n*   182:             throw new FractionConversionException(value, a0, 1l);\\n    183:         }\\n    184: \\n    185:         // check for (almost) integer arguments, which should not go\\n    186:         // to iterations.\\n*   187:         if (FastMath.abs(a0 - value) < epsilon) {\\n*   188:             this.numerator = (int) a0;\\n*   189:             this.denominator = 1;\\n*   190:             return;\\n    191:         }\\n    192: \\n*   193:         long p0 = 1;\\n*   194:         long q0 = 0;\\n*   195:         long p1 = a0;\\n*   196:         long q1 = 1;\\n    197: \\n*   198:         long p2 = 0;\\n*   199:         long q2 = 1;\\n    200: \\n*   201:         int n = 0;\\n*   202:         boolean stop = false;\\n    203:         do {\\n*   204:             ++n;\\n*   205:             double r1 = 1.0 / (r0 - a0);\\n*   206:             long a1 = (long)FastMath.floor(r1);\\n*   207:             p2 = (a1 * p1) + p0;\\n*   208:             q2 = (a1 * q1) + q0;\\n*   209:             if ((p2 > overflow) || (q2 > overflow)) {\\n*   210:                 throw new FractionConversionException(value, p2, q2);\\n    211:             }\\n    212: \\n*   213:             double convergent = (double)p2 / (double)q2;\\n*   214:             if (n < maxIterations && FastMath.abs(convergent - value) > epsilon && q2 < maxDenominator) {\\n*   215:                 p0 = p1;\\n*   216:                 p1 = p2;\\n*   217:                 q0 = q1;\\n*   218:                 q1 = q2;\\n*   219",
+      "observation_truncated": true,
+      "observation_chars": 2681,
+      "duration_seconds": 1.908
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "if ((p2 > overflow) || (q2 > overflow)) {\n                throw new FractionConversionException(value, p2, q2);\n            }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The continued fraction algorithm correctly checks for overflow against Integer.MAX_VALUE, but it fails to handle negative values correctly because it only checks for positive overflow (p2 > overflow). When dealing with negative numbers, the numerator or denominator can underflow (become less than Integer.MIN_VALUE), which is not caught by the current check.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve updating the overflow check to also verify if p2 or q2 are less than Integer.MIN_VALUE, or more generally, checking if they fall outside the valid range of a 32-bit signed integer.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Update the overflow check at line 209 to: if ((p2 > overflow) || (p2 < -overflow) || (q2 > overflow) || (q2 < -overflow)) { throw new FractionConversionException(value, p2, q2); }",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 3.037
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 10.059,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Update the overflow check at line 209 to: if ((p2 > overflow) || (p2 < -overflow) || (q2 > overflow) || (q2 < -overflow)) { throw new FractionConversionException(value, p2, q2); }",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The constructor uses a continued fraction algorithm to approximate a double as a fraction. It checks for overflow against Integer.MAX_VALUE (2147483647) but only checks for positive overflow (p2 > overflow || q2 > overflow). When the input is a large negative number, the intermediate values p2 and q2 can become large negative numbers (e.g., -2147483648 or smaller), which are not caught by the current check, leading to incorrect results or invalid state.\", \"hypothesis\": \"The continued fraction algorithm fails to correctly detect integer underflow for negative values because it only checks for positive overflow.\", \"prediction\": \"The fix will involve checking that the absolute values of p2 and q2 do not exceed Integer.MAX_VALUE.\", \"experiment_rationale\": \"The source code inspection revealed the exact logic used for overflow detection and confirmed it is insufficient for negative values.\", \"reasoning_summary\": \"The bug is an algorithmic flaw in the continued fraction approximation logic. The code attempts to prevent integer overflow but does so incorrectly for negative numbers. This is a classic Algorithm/Method defect where the procedure for calculating the fraction is flawed in its handling of edge cases (negative values).\", \"evidence_used\": [\"The source code of the private Fraction constructor (lines 175-238) shows the overflow check at line 209.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix involves adding a check, the root cause is the incorrect implementation of the approximation algorithm's safety constraints, which is a core part of the algorithm's logic.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

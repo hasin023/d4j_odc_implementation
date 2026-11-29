@@ -1,0 +1,129 @@
+{
+  "project_id": "Lang",
+  "bug_id": 62,
+  "version_id": "62b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T21:07:15+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The `unescape` method parses numeric entities into an `entityValue` integer and directly casts it to `char` at line 862 without validating if the value is a valid character (<= 0xFFFF).",
+  "hypothesis": "The `Entities.unescape` method lacks a validation check for the numeric value of character entities, leading to incorrect casting of values > 0xFFFF.",
+  "prediction": "Adding a check for `entityValue > 0xFFFF` will fix the issue.",
+  "experiment_rationale": "The source code confirms the direct cast at line 862 without any prior range validation.",
+  "reasoning_summary": "The bug is a classic missing validation check. The code parses a numeric entity and immediately casts it to a char. When the number is too large (like 12345678), the cast results in an incorrect character. The fix is to check if the value is within the valid range [0, 0xFFFF] before casting.",
+  "evidence_used": [
+    "The source code of Entities.unescape (lines 813-870) shows the direct cast at line 862."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "The fix is not about changing the parsing algorithm itself, but about adding a validation check to handle invalid input values correctly."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The `Entities.unescape` method attempts to parse numeric character references (like `&#12345678;`) into characters without checking if the parsed integer value exceeds the maximum valid character value (0xFFFF), leading to an incorrect character conversion instead of returning the original string.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The `Entities.unescape` method (or the method it calls to parse numeric entities) will lack a conditional check that validates if the parsed integer value is within the range [0, 0xFFFF] before attempting to cast it to a char.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "Entities"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang.Entities\",\n  \"total_lines\": 947,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 387,\n      \"end_line\": 391,\n      \"signature\": \"static void fillWithHtml40Entities(Entities entities) {\",\n      \"executed_lines\": 4\n    },\n    {\n      \"line\": 400,\n      \"end_line\": 400,\n      \"signature\": \"void add(String name, int value);\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 408,\n      \"end_line\": 408,\n      \"signature\": \"String name(int value);\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 416,\n      \"end_line\": 416,\n      \"signature\": \"int value(String name);\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 426,\n      \"end_line\": 429,\n      \"signature\": \"public void add(String name, int value) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 434,\n      \"end_line\": 436,\n      \"signature\": \"public String name(int value) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 441,\n      \"end_line\": 447,\n      \"signature\": \"public int value(String name) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 458,\n      \"end_line\": 461,\n      \"signature\": \"public void add(String name, int value) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 466,\n      \"end_line\": 468,\n      \"signature\": \"public String name(int value) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 473,\n      \"end_line\": 479,\n      \"signature\": \"public int value(String name) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 486,\n      \"end_line\": 489,\n      \"signature\": \"public HashEntityMap() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 496,\n      \"end_line\": 499,\n      \"signature\": \"public TreeEntityMap() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 509,\n      \"end_line\": 514,\n      \"signature\": \"public String name(int value) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 522,\n      \"end_line\": 527,\n      \"sig",
+      "observation_truncated": true,
+      "observation_chars": 5047,
+      "duration_seconds": 5.494
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "public String unescape(String str) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The `Entities.unescape` method parses numeric character references without validating if the parsed integer value is within the valid character range (0xFFFF), causing it to incorrectly convert large numbers into characters.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The `unescape` method will contain a loop or parsing logic that converts the numeric string to an integer and immediately casts it to a char without checking if the integer is > 0xFFFF.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "Entities:813-870"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang.Entities\",\n  \"total_lines\": 947,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    813:     public String unescape(String str) {\\n*   814:         int firstAmp = str.indexOf('&');\\n*   815:         if (firstAmp < 0) {\\n    816:             return str;\\n    817:         }\\n    818: \\n*   819:         StringBuffer buf = new StringBuffer(str.length());\\n*   820:         buf.append(str.substring(0, firstAmp));\\n*   821:         for (int i = firstAmp; i < str.length(); ++i) {\\n*   822:             char ch = str.charAt(i);\\n*   823:             if (ch == '&') {\\n*   824:                 int semi = str.indexOf(';', i + 1);\\n*   825:                 if (semi == -1) {\\n    826:                     buf.append(ch);\\n    827:                     continue;\\n    828:                 }\\n*   829:                 int amph = str.indexOf('&', i + 1);\\n*   830:                 if( amph != -1 && amph < semi ) {\\n    831:                     // Then the text looks like &...&...;\\n    832:                     buf.append(ch);\\n    833:                     continue;\\n    834:                 }\\n*   835:                 String entityName = str.substring(i + 1, semi);\\n    836:                 int entityValue;\\n*   837:                 if (entityName.length() == 0) {\\n    838:                     entityValue = -1;\\n*   839:                 } else if (entityName.charAt(0) == '#') {\\n*   840:                     if (entityName.length() == 1) {\\n    841:                         entityValue = -1;\\n    842:                     } else {\\n*   843:                         char charAt1 = entityName.charAt(1);\\n    844:                         try {\\n*   845:                             if (charAt1 == 'x' || charAt1=='X') {\\n    846:                                 entityValue = Integer.valueOf(entityName.substring(2), 16).intValue();\\n    847:                             } else {\\n*   848:                       ",
+      "observation_truncated": true,
+      "observation_chars": 2977,
+      "duration_seconds": 4.361
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "buf.append((char) (entityValue));",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The `Entities.unescape` method parses numeric character references into integers and casts them directly to `char` at line 862 without checking if the value exceeds the maximum valid character value (0xFFFF), causing overflow and incorrect character conversion for large numeric entities.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "Adding a check `if (entityValue > 0xFFFF)` before the `buf.append((char) (entityValue))` line will prevent the incorrect conversion and allow the original string to be preserved, fixing the test failure.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "if (entityValue > 0xFFFF) { buf.append('&'); buf.append(entityName); buf.append(';'); } else { buf.append((char) (entityValue)); }",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 3.424
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 13.279,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "if (entityValue > 0xFFFF) { buf.append('&'); buf.append(entityName); buf.append(';'); } else { buf.append((char) (entityValue)); }",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The `unescape` method parses numeric entities into an `entityValue` integer and directly casts it to `char` at line 862 without validating if the value is a valid character (<= 0xFFFF).\", \"hypothesis\": \"The `Entities.unescape` method lacks a validation check for the numeric value of character entities, leading to incorrect casting of values > 0xFFFF.\", \"prediction\": \"Adding a check for `entityValue > 0xFFFF` will fix the issue.\", \"experiment_rationale\": \"The source code confirms the direct cast at line 862 without any prior range validation.\", \"reasoning_summary\": \"The bug is a classic missing validation check. The code parses a numeric entity and immediately casts it to a char. When the number is too large (like 12345678), the cast results in an incorrect character. The fix is to check if the value is within the valid range [0, 0xFFFF] before casting.\", \"evidence_used\": [\"The source code of Entities.unescape (lines 813-870) shows the direct cast at line 862.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"The fix is not about changing the parsing algorithm itself, but about adding a validation check to handle invalid input values correctly.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

@@ -1,0 +1,100 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 5,
+  "version_id": "5b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T12:30:20+00:00",
+  "odc_type": "Relationship",
+  "family": "Structural",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The class VerificationOverTimeImpl explicitly imports and catches org.mockito.exceptions.verification.junit.ArgumentsAreDifferent. This class transitively depends on JUnit. When JUnit is missing, the JVM fails to load VerificationOverTimeImpl due to a LinkageError (VerifyError/NoClassDefFoundError).",
+  "hypothesis": "The hard dependency on a JUnit-related class in the catch block causes the class loading failure when JUnit is absent.",
+  "prediction": "Replacing the specific JUnit-dependent exception with a generic AssertionError will resolve the linkage error.",
+  "experiment_rationale": "The source code confirms the presence of the problematic import and catch block, which directly explains the reported LinkageError when JUnit is missing.",
+  "reasoning_summary": "The bug is a classic 'Relationship' defect where the structure of the code (the catch block) assumes the presence of a library (JUnit) that is not guaranteed to be on the classpath. The fix is to decouple this relationship by using a more generic exception type that is already available in the JDK.",
+  "evidence_used": [
+    "Observation #1 (source code of VerificationOverTimeImpl)"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix involves a catch block (which is related to checking), the root cause is the structural dependency on an external library that shouldn't be required, making 'Relationship' the more accurate ODC classification."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The class org.mockito.internal.verification.VerificationOverTimeImpl has a hard dependency on org.mockito.exceptions.verification.junit.ArgumentsAreDifferent, which in turn extends junit.framework.ComparisonFailure. When JUnit is not on the classpath, the JVM fails to load VerificationOverTimeImpl because it cannot resolve the JUnit dependency, leading to a NoClassDefFoundError or VerifyError. The fix should replace the specific catch block for ArgumentsAreDifferent with a more generic catch block (e.g., AssertionError) to remove the hard dependency on JUnit classes.",
+      "leading_type": "Relationship",
+      "rival_type": "Checking",
+      "prediction": "The source code of org.mockito.internal.verification.VerificationOverTimeImpl will show a catch block explicitly referencing org.mockito.exceptions.verification.junit.ArgumentsAreDifferent, which is a class that transitively depends on JUnit.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.verification.VerificationOverTimeImpl"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.verification.VerificationOverTimeImpl\",\n  \"total_lines\": 134,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"      1: /*\\n      2:  * Copyright (c) 2007 Mockito contributors\\n      3:  * This program is made available under the terms of the MIT License.\\n      4:  */\\n      5: package org.mockito.internal.verification;\\n      6: \\n      7: import org.mockito.exceptions.base.MockitoAssertionError;\\n      8: import org.mockito.internal.util.Timer;\\n      9: import org.mockito.internal.verification.api.VerificationData;\\n     10: import org.mockito.verification.VerificationMode;\\n     11: \\n     12: /**\\n     13:  * Verifies that another verification mode (the delegate) is satisfied within a certain timeframe\\n     14:  * (before timeoutMillis has passed, measured from the call to verify()), and either returns immediately\\n     15:  * once it does, or waits until it is definitely satisfied once the full time has passed.\\n     16:  */\\n     17: public class VerificationOverTimeImpl implements VerificationMode {\\n     18: \\n     19:     private final long pollingPeriodMillis;\\n     20:     private final long durationMillis;\\n     21:     private final VerificationMode delegate;\\n     22:     private final boolean returnOnSuccess;\\n     23:     private final Timer timer;\\n     24: \\n     25:     /**\\n     26:      * Create this verification mode, to be used to verify invocation ongoing data later.\\n     27:      *\\n     28:      * @param pollingPeriodMillis The frequency to poll delegate.verify(), to check whether the delegate has been satisfied\\n     29:      * @param durationMillis The max time to wait (in millis) for the delegate verification mode to be satisfied\\n     30:      * @param delegate The verification mode to delegate overall success or failure to\\n     31:      * @param returnOnSuccess Whether to immediately return successfully once the delegate is satisfied (as in\\n     ",
+      "observation_truncated": true,
+      "observation_chars": 7462,
+      "duration_seconds": 467.827
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "91:             catch (org.mockito.exceptions.verification.junit.ArgumentsAreDifferent e) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The class org.mockito.internal.verification.VerificationOverTimeImpl has a hard dependency on org.mockito.exceptions.verification.junit.ArgumentsAreDifferent, which in turn extends junit.framework.ComparisonFailure. When JUnit is not on the classpath, the JVM fails to load VerificationOverTimeImpl because it cannot resolve the JUnit dependency, leading to a NoClassDefFoundError or VerifyError. The fix should replace the specific catch block for ArgumentsAreDifferent with a more generic catch block (e.g., AssertionError) to remove the hard dependency on JUnit classes.",
+      "leading_type": "Relationship",
+      "rival_type": "Checking",
+      "prediction": "Replacing the catch block for 'org.mockito.exceptions.verification.junit.ArgumentsAreDifferent' with 'AssertionError' will remove the hard dependency on JUnit classes, allowing the class to load even when JUnit is absent from the classpath.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Change line 91 from 'catch (org.mockito.exceptions.verification.junit.ArgumentsAreDifferent e) {' to 'catch (AssertionError e) {'.",
+      "conclusion_odc_type": "Relationship",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 2.755
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 470.582,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Change line 91 from 'catch (org.mockito.exceptions.verification.junit.ArgumentsAreDifferent e) {' to 'catch (AssertionError e) {'.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Relationship\", \"family\": \"Structural\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The class VerificationOverTimeImpl explicitly imports and catches org.mockito.exceptions.verification.junit.ArgumentsAreDifferent. This class transitively depends on JUnit. When JUnit is missing, the JVM fails to load VerificationOverTimeImpl due to a LinkageError (VerifyError/NoClassDefFoundError).\", \"hypothesis\": \"The hard dependency on a JUnit-related class in the catch block causes the class loading failure when JUnit is absent.\", \"prediction\": \"Replacing the specific JUnit-dependent exception with a generic AssertionError will resolve the linkage error.\", \"experiment_rationale\": \"The source code confirms the presence of the problematic import and catch block, which directly explains the reported LinkageError when JUnit is missing.\", \"reasoning_summary\": \"The bug is a classic 'Relationship' defect where the structure of the code (the catch block) assumes the presence of a library (JUnit) that is not guaranteed to be on the classpath. The fix is to decouple this relationship by using a more generic exception type that is already available in the JDK.\", \"evidence_used\": [\"Observation #1 (source code of VerificationOverTimeImpl)\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix involves a catch block (which is related to checking), the root cause is the structural dependency on an external library that shouldn't be required, making 'Relationship' the more accurate ODC classification.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

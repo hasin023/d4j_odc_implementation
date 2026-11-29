@@ -1,0 +1,100 @@
+{
+  "project_id": "Closure",
+  "bug_id": 117,
+  "version_id": "117b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T18:19:17+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The method getReadableJSTypeName prioritizes constructing a qualified name (Type.property) for GETPROP nodes before checking if the type itself has a readable name, leading to incorrect error messages.",
+  "hypothesis": "The method getReadableJSTypeName incorrectly prioritizes the qualified name (via the GETPROP logic) over the actual type name. When a property is missing, it returns 'Type.property' instead of just 'Type'. The fix is to check for the actual type name (using the logic currently at lines 763-766) before attempting to construct the 'Type.property' string in the GETPROP block.",
+  "prediction": "Moving the type-name resolution logic (lines 763-766) to the beginning of the method will cause the compiler to return the correct type name ('C2') instead of the qualified name ('C3.c2_') when the property is missing.",
+  "experiment_rationale": "The source code confirms that the GETPROP block (lines 731-754) executes and returns a qualified name before the general type name resolution (lines 763-766) is even reached.",
+  "reasoning_summary": "The bug is an algorithmic error in the order of operations within getReadableJSTypeName. The code attempts to build a specific 'Type.property' string for GETPROP nodes, which is too specific and incorrect in this context, before checking if a simpler, more accurate type name is available. Reordering these checks fixes the issue.",
+  "evidence_used": [
+    "The source code of getReadableJSTypeName shows the GETPROP block returning early at line 751."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Interface/O-O Messages",
+      "why_not_primary": "The issue is not about communication between modules or incorrect parameter passing, but about the internal logic of how a type name is formatted."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The TypeValidator.getReadableJSTypeName method is incorrectly ordering its logic, causing it to return a qualified name (like 'C3.c2_') instead of the actual type name ('C2') when a property is missing. By moving the check for function prototype types and constructor types before the qualified name check, the compiler will correctly identify the underlying type of the object being accessed.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "The source code of TypeValidator.getReadableJSTypeName will show that the logic for identifying the type name (via toString()) is currently executed after the logic that attempts to resolve a qualified name, leading to the observed incorrect error message.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.TypeValidator#getReadableJSTypeName"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.TypeValidator\",\n  \"total_lines\": 849,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    724:   String getReadableJSTypeName(Node n, boolean dereference) {\\n    725: \\n    726:     // The best type name is the actual type name.\\n    727: \\n    728:     // If we're analyzing a GETPROP, the property may be inherited by the\\n    729:     // prototype chain. So climb the prototype chain and find out where\\n    730:     // the property was originally defined.\\n*   731:     if (n.isGetProp()) {\\n*   732:       ObjectType objectType = getJSType(n.getFirstChild()).dereference();\\n*   733:       if (objectType != null) {\\n*   734:         String propName = n.getLastChild().getString();\\n*   735:         if (objectType.getConstructor() != null &&\\n*   736:             objectType.getConstructor().isInterface()) {\\n    737:           objectType = FunctionType.getTopDefiningInterface(\\n    738:               objectType, propName);\\n    739:         } else {\\n    740:           // classes\\n*   741:           while (objectType != null && !objectType.hasOwnProperty(propName)) {\\n    742:             objectType = objectType.getImplicitPrototype();\\n    743:           }\\n    744:         }\\n    745: \\n    746:         // Don't show complex function names or anonymous types.\\n    747:         // Instead, try to get a human-readable type name.\\n*   748:         if (objectType != null &&\\n*   749:             (objectType.getConstructor() != null ||\\n    750:              objectType.isFunctionPrototypeType())) {\\n*   751:           return objectType.toString() + \\\".\\\" + propName;\\n    752:         }\\n    753:       }\\n    754:     }\\n    755: \\n    756:     JSType type = getJSType(n);\\n    757:     if (dereference) {\\n    758:       ObjectType dereferenced = type.dereference();\\n    759:       if (dereferenced != null) {\\n    760:         type = dereferenced;\\n    761:       }\\n    762:     }\\n",
+      "observation_truncated": true,
+      "observation_chars": 2601,
+      "duration_seconds": 2.326
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "if (objectType != null &&\n*   749:             (objectType.getConstructor() != null ||\n    750:              objectType.isFunctionPrototypeType())) {\n*   751:           return objectType.toString() + \".\" + propName;\n    752:         }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method getReadableJSTypeName incorrectly prioritizes the qualified name (via the GETPROP logic) over the actual type name. When a property is missing, it returns 'Type.property' instead of just 'Type'. The fix is to check for the actual type name (using the logic currently at lines 763-766) before attempting to construct the 'Type.property' string in the GETPROP block.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "Moving the type-name resolution logic (lines 763-766) to the beginning of the method will cause the compiler to return the correct type name ('C2') instead of the qualified name ('C3.c2_') when the property is missing.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Move the logic that checks for function prototype types and constructor types (lines 763-766) to the beginning of the getReadableJSTypeName method, before the GETPROP handling block.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 18.64
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 20.966,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Move the logic that checks for function prototype types and constructor types (lines 763-766) to the beginning of the getReadableJSTypeName method, before the GETPROP handling block.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The method getReadableJSTypeName prioritizes constructing a qualified name (Type.property) for GETPROP nodes before checking if the type itself has a readable name, leading to incorrect error messages.\", \"hypothesis\": \"The method getReadableJSTypeName incorrectly prioritizes the qualified name (via the GETPROP logic) over the actual type name. When a property is missing, it returns 'Type.property' instead of just 'Type'. The fix is to check for the actual type name (using the logic currently at lines 763-766) before attempting to construct the 'Type.property' string in the GETPROP block.\", \"prediction\": \"Moving the type-name resolution logic (lines 763-766) to the beginning of the method will cause the compiler to return the correct type name ('C2') instead of the qualified name ('C3.c2_') when the property is missing.\", \"experiment_rationale\": \"The source code confirms that the GETPROP block (lines 731-754) executes and returns a qualified name before the general type name resolution (lines 763-766) is even reached.\", \"reasoning_summary\": \"The bug is an algorithmic error in the order of operations within getReadableJSTypeName. The code attempts to build a specific 'Type.property' string for GETPROP nodes, which is too specific and incorrect in this context, before checking if a simpler, more accurate type name is available. Reordering these checks fixes the issue.\", \"evidence_used\": [\"The source code of getReadableJSTypeName shows the GETPROP block returning early at line 751.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Interface/O-O Messages\", \"why_not_primary\": \"The issue is not about communication between modules or incorrect parameter passing, but about the internal logic of how a type name is formatted.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

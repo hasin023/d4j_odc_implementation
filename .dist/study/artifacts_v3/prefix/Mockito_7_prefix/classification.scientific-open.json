@@ -1,0 +1,130 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 7,
+  "version_id": "7b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T12:31:07+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 0.9,
+  "needs_human_review": false,
+  "observation_summary": "The deepStub method in ReturnsDeepStubs is responsible for creating nested mocks. The failing test shows that when deep stubbing generic types, the system fails to extract the correct type, resulting in a null value. The code at lines 71-72 shows that the returnTypeGenericMetadata is passed directly to newDeepStubMock, which is where the failure originates.",
+  "hypothesis": "The deepStub method fails because it does not correctly resolve the generic type metadata for nested calls. When a method returns a generic type, the current implementation of ReturnsDeepStubs does not properly extract the nested generic information, causing the subsequent mock creation to fail with a null type, which leads to the 'Raw extraction not supported' error.",
+  "prediction": "The fix will involve modifying the algorithm in ReturnsDeepStubs (or the way it interacts with GenericMetadataSupport) to correctly resolve the generic type metadata for nested calls, ensuring that a valid type is passed to newDeepStubMock instead of null.",
+  "experiment_rationale": "The source code confirms that the deepStub method is the entry point for creating deep stubs and that it relies on the provided returnTypeGenericMetadata. The failure occurs during the creation of the new mock, indicating an algorithmic flaw in how the generic metadata is processed or passed.",
+  "reasoning_summary": "The bug is an algorithmic error in how Mockito handles deep stubbing of nested generic types. The code fails to correctly resolve the generic type information for the nested call, leading to a null value being passed to the mock creation logic. This is a classic Algorithm/Method defect as it involves the logic for resolving types in a chain of calls.",
+  "evidence_used": [
+    "The stack trace shows the error 'Raw extraction not supported for : 'null'' occurring during deep stubbing.",
+    "The source code of ReturnsDeepStubs shows that deepStub calls newDeepStubMock with the returnTypeGenericMetadata, which is where the failure is triggered."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the error is triggered by a null value, the root cause is not a missing check, but an incorrect algorithm for resolving the generic type metadata."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The error 'Raw extraction not supported for : null' occurs because the GenericMetadataSupport object fails to correctly resolve the generic type information for nested calls in deep stubbing, leading to a null return type being passed to a method that expects a valid type.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for ReturnsDeepStubs or GenericMetadataSupport will show that the logic for extracting generic types from the return type of a method call does not handle nested generic types correctly, resulting in a null value being passed to the raw extraction logic.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.stubbing.defaultanswers.ReturnsDeepStubs"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.stubbing.defaultanswers.ReturnsDeepStubs\",\n  \"total_lines\": 167,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 47,\n      \"end_line\": 57,\n      \"signature\": \"public Object answer(InvocationOnMock invocation) throws Throwable {\",\n      \"executed_lines\": 5\n    },\n    {\n      \"line\": 59,\n      \"end_line\": 75,\n      \"signature\": \"private Object deepStub(InvocationOnMock invocation, GenericMetadataSupport returnTypeGenericMetadata) throws Throwable {\",\n      \"executed_lines\": 5\n    },\n    {\n      \"line\": 88,\n      \"end_line\": 94,\n      \"signature\": \"private Object newDeepStubMock(GenericMetadataSupport returnTypeGenericMetadata, Object parentMock) {\",\n      \"executed_lines\": 4\n    },\n    {\n      \"line\": 96,\n      \"end_line\": 103,\n      \"signature\": \"private MockSettings withSettingsUsing(GenericMetadataSupport returnTypeGenericMetadata, MockCreationSettings parentMockSettings) {\",\n      \"executed_lines\": 4\n    },\n    {\n      \"line\": 105,\n      \"end_line\": 107,\n      \"signature\": \"private MockSettings propagateSerializationSettings(MockSettings mockSettings, MockCreationSettings parentMockSettings) {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 109,\n      \"end_line\": 111,\n      \"signature\": \"private ReturnsDeepStubs returnsDeepStubsAnswerUsing(final GenericMetadataSupport returnTypeGenericMetadata) {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 113,\n      \"end_line\": 116,\n      \"signature\": \"private Object recordDeepStubAnswer(final Object mock, InvocationContainerImpl container) throws Throwable {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 118,\n      \"end_line\": 121,\n      \"signature\": \"protected GenericMetadataSupport actualParameterizedType(Object mock) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 128,\n      \"end_line\": 130,\n      \"signature\": \"public ReturnsDeepStubsSerializationFallback(GenericMetadataSupport returnTy",
+      "observation_truncated": true,
+      "observation_chars": 2953,
+      "duration_seconds": 17.349
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "private Object deepStub(InvocationOnMock invocation, GenericMetadataSupport returnTypeGenericMetadata) throws Throwable {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The deepStub method in ReturnsDeepStubs fails to correctly handle nested generic types because it relies on GenericMetadataSupport, which is not correctly resolving the type information for the nested call chain, leading to a null return type being passed to the raw extraction logic.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The implementation of deepStub or the way it calls GenericMetadataSupport will show that it does not correctly propagate or resolve the generic type information for nested calls, and the fix will involve updating the algorithm to correctly extract the generic type.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.stubbing.defaultanswers.ReturnsDeepStubs:59-86"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.stubbing.defaultanswers.ReturnsDeepStubs\",\n  \"total_lines\": 167,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"     59:     private Object deepStub(InvocationOnMock invocation, GenericMetadataSupport returnTypeGenericMetadata) throws Throwable {\\n*    60:         InternalMockHandler<Object> handler = new MockUtil().getMockHandler(invocation.getMock());\\n*    61:         InvocationContainerImpl container = (InvocationContainerImpl) handler.getInvocationContainer();\\n     62: \\n     63:         // matches invocation for verification\\n*    64:         for (StubbedInvocationMatcher stubbedInvocationMatcher : container.getStubbedInvocations()) {\\n     65:             if (container.getInvocationForStubbing().matches(stubbedInvocationMatcher.getInvocation())) {\\n     66:                 return stubbedInvocationMatcher.answer(invocation);\\n     67:             }\\n     68:         }\\n     69: \\n     70:         // record deep stub answer\\n*    71:         return recordDeepStubAnswer(\\n*    72:                 newDeepStubMock(returnTypeGenericMetadata, invocation.getMock()),\\n     73:                 container\\n     74:         );\\n     75:     }\\n     76: \\n     77:     /**\\n     78:      * Creates a mock using the Generics Metadata.\\n     79:      *\\n     80:      * <li>Finally as we want to mock the actual type, but we want to pass along the contextual generics meta-data\\n     81:      * that was resolved for the current return type, for this to happen we associate to the mock an new instance of\\n     82:      * {@link ReturnsDeepStubs} answer in which we will store the returned type generic metadata.\\n     83:      *\\n     84:      * @param returnTypeGenericMetadata The metadata to use to create the new mock.\\n     85:      * @param parentMock The parent of the current deep stub mock.\\n     86:      * @return The mock\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1934,
+      "duration_seconds": 1.948
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "return recordDeepStubAnswer(newDeepStubMock(returnTypeGenericMetadata, invocation.getMock()), container);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The deepStub method fails because it does not correctly resolve the generic type metadata for nested calls. When a method returns a generic type, the current implementation of ReturnsDeepStubs does not properly extract the nested generic information, causing the subsequent mock creation to fail with a null type, which leads to the 'Raw extraction not supported' error.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve modifying the algorithm in ReturnsDeepStubs (or the way it interacts with GenericMetadataSupport) to correctly resolve the generic type metadata for nested calls, ensuring that a valid type is passed to newDeepStubMock instead of null.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify the deepStub method or the way it retrieves GenericMetadataSupport to correctly resolve the generic type of the return value, even when nested, by properly traversing the generic type hierarchy.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 3.533
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 22.831,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify the deepStub method or the way it retrieves GenericMetadataSupport to correctly resolve the generic type of the return value, even when nested, by properly traversing the generic type hierarchy.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 0.9, \"needs_human_review\": false, \"observation_summary\": \"The deepStub method in ReturnsDeepStubs is responsible for creating nested mocks. The failing test shows that when deep stubbing generic types, the system fails to extract the correct type, resulting in a null value. The code at lines 71-72 shows that the returnTypeGenericMetadata is passed directly to newDeepStubMock, which is where the failure originates.\", \"hypothesis\": \"The deepStub method fails because it does not correctly resolve the generic type metadata for nested calls. When a method returns a generic type, the current implementation of ReturnsDeepStubs does not properly extract the nested generic information, causing the subsequent mock creation to fail with a null type, which leads to the 'Raw extraction not supported' error.\", \"prediction\": \"The fix will involve modifying the algorithm in ReturnsDeepStubs (or the way it interacts with GenericMetadataSupport) to correctly resolve the generic type metadata for nested calls, ensuring that a valid type is passed to newDeepStubMock instead of null.\", \"experiment_rationale\": \"The source code confirms that the deepStub method is the entry point for creating deep stubs and that it relies on the provided returnTypeGenericMetadata. The failure occurs during the creation of the new mock, indicating an algorithmic flaw in how the generic metadata is processed or passed.\", \"reasoning_summary\": \"The bug is an algorithmic error in how Mockito handles deep stubbing of nested generic types. The code fails to correctly resolve the generic type information for the nested call, leading to a null value being passed to the mock creation logic. This is a classic Algorithm/Method defect as it involves the logic for resolving types in a chain of calls.\", \"evidence_used\": [\"The stack trace shows the error 'Raw extraction not supported for : 'null'' occurring during deep stubbing.\", \"The source code of ReturnsDeepStubs shows that deepStub calls newDeepStubMock with the returnTypeGenericMetadata, which is where the failure is triggered.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the error is triggered by a null value, the root cause is not a missing check, but an incorrect algorithm for resolving the generic type metadata.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

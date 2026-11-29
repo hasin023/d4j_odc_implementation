@@ -1,0 +1,100 @@
+{
+  "project_id": "Closure",
+  "bug_id": 133,
+  "version_id": "133b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-29T01:33:31+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The parser uses the stream's current position (which has advanced past the end of the text) as the end position for the JSDoc block, causing an invalid range (end < start) when the block is short or formatted in a way that the stream position is not representative of the text's end.",
+  "hypothesis": "The JsDocInfoParser incorrectly uses the current stream position (endLineno, endCharno) as the end position of the multiline text block. When the parser encounters a token that terminates the block (like EOC), the stream position is already past the actual end of the textual content, leading to an end position that can be smaller than the start position if the block is short or spans specific line boundaries, triggering the IllegalStateException.",
+  "prediction": "The fix will involve calculating the end position based on the actual length of the extracted multilineText rather than relying on the stream's current position, which is inconsistent with the start position.",
+  "experiment_rationale": "The source code analysis confirms that the end position is derived directly from the stream state after the parser has already consumed the terminating token, which is logically incorrect for defining the extent of the text block.",
+  "reasoning_summary": "The code at lines 1499-1500 captures the stream position after the loop has already advanced to the terminating token (EOC). This position does not correspond to the end of the text block, but rather to the position of the EOC token itself. This mismatch causes the IllegalStateException when the calculated end position is less than the start position.",
+  "evidence_used": [
+    "The source code of JsDocInfoParser#extractMultilineTextualBlock shows that endLineno and endCharno are taken from the stream after the loop terminates (lines 1499-1500), while startLineno and startCharno are captured at the beginning (lines 1419-1420)."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the error is caught by a check, the root cause is the incorrect algorithm used to calculate the end position of the text block."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The JsDocInfoParser is incorrectly calculating the end position of a multiline JSDoc block when it encounters certain characters or formatting, leading to an end position that is less than the start position, which triggers the IllegalStateException in SourcePosition.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for JsDocInfoParser.extractMultilineTextualBlock will show that the endLineno and endCharno are being derived from the stream state after some processing that does not correctly account for the length of the consumed text or the structure of the JSDoc block.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.parsing.JsDocInfoParser#extractMultilineTextualBlock"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.parsing.JsDocInfoParser\",\n  \"total_lines\": 2452,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"   1378:   private ExtractionInfo extractMultilineTextualBlock(JsDocToken token) {\\n*  1379:     return extractMultilineTextualBlock(token, WhitespaceOption.SINGLE_LINE);\\n   1380:   }\\n\\n   1410:   private ExtractionInfo extractMultilineTextualBlock(JsDocToken token,\\n   1411:                                                       WhitespaceOption option) {\\n   1412: \\n*  1413:     if (token == JsDocToken.EOC || token == JsDocToken.EOL ||\\n   1414:         token == JsDocToken.EOF) {\\n   1415:       return new ExtractionInfo(\\\"\\\", token);\\n   1416:     }\\n   1417: \\n*  1418:     stream.update();\\n*  1419:     int startLineno = stream.getLineno();\\n*  1420:     int startCharno = stream.getCharno() + 1;\\n   1421: \\n   1422:     // Read the content from the first line.\\n*  1423:     String line = getRemainingJSDocLine();\\n*  1424:     if (option != WhitespaceOption.PRESERVE) {\\n*  1425:       line = line.trim();\\n   1426:     }\\n   1427: \\n*  1428:     StringBuilder builder = new StringBuilder();\\n*  1429:     builder.append(line);\\n   1430: \\n*  1431:     state = State.SEARCHING_ANNOTATION;\\n*  1432:     token = next();\\n   1433: \\n*  1434:     boolean ignoreStar = false;\\n   1435: \\n   1436:     // Track the start of the line to count whitespace that\\n   1437:     // the tokenizer skipped. Because this case is rare, it's easier\\n   1438:     // to do this here than in the tokenizer.\\n*  1439:     int lineStartChar = -1;\\n   1440: \\n   1441:     do {\\n*  1442:       switch (token) {\\n   1443:         case STAR:\\n   1444:           if (ignoreStar) {\\n   1445:             // Mark the position after the star as the new start of the line.\\n   1446:             lineStartChar = stream.getCharno() + 1;\\n   1447:           } else {\\n   1448:             // The star is part of the comment.\\",
+      "observation_truncated": true,
+      "observation_chars": 4869,
+      "duration_seconds": 28.787
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "int endLineno = stream.getLineno();\n            int endCharno = stream.getCharno();\n\n            if (multilineText.length() > 0) {\n              jsdocBuilder.markText(multilineText, startLineno, startCharno,\n                  endLineno, endCharno);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The JsDocInfoParser incorrectly uses the current stream position (endLineno, endCharno) as the end position of the multiline text block. When the parser encounters a token that terminates the block (like EOC), the stream position is already past the actual end of the textual content, leading to an end position that can be smaller than the start position if the block is short or spans specific line boundaries, triggering the IllegalStateException.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve calculating the end position based on the actual length of the extracted multilineText rather than relying on the stream's current position, which is inconsistent with the start position.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify the calculation of endCharno to be based on the length of the multilineText relative to the start position, or ensure the stream position is correctly synchronized with the end of the text before calling markText.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 3.796
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 32.583,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify the calculation of endCharno to be based on the length of the multilineText relative to the start position, or ensure the stream position is correctly synchronized with the end of the text before calling markText.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The parser uses the stream's current position (which has advanced past the end of the text) as the end position for the JSDoc block, causing an invalid range (end < start) when the block is short or formatted in a way that the stream position is not representative of the text's end.\", \"hypothesis\": \"The JsDocInfoParser incorrectly uses the current stream position (endLineno, endCharno) as the end position of the multiline text block. When the parser encounters a token that terminates the block (like EOC), the stream position is already past the actual end of the textual content, leading to an end position that can be smaller than the start position if the block is short or spans specific line boundaries, triggering the IllegalStateException.\", \"prediction\": \"The fix will involve calculating the end position based on the actual length of the extracted multilineText rather than relying on the stream's current position, which is inconsistent with the start position.\", \"experiment_rationale\": \"The source code analysis confirms that the end position is derived directly from the stream state after the parser has already consumed the terminating token, which is logically incorrect for defining the extent of the text block.\", \"reasoning_summary\": \"The code at lines 1499-1500 captures the stream position after the loop has already advanced to the terminating token (EOC). This position does not correspond to the end of the text block, but rather to the position of the EOC token itself. This mismatch causes the IllegalStateException when the calculated end position is less than the start position.\", \"evidence_used\": [\"The source code of JsDocInfoParser#extractMultilineTextualBlock shows that endLineno and endCharno are taken from the stream after the loop terminates (lines 1499-1500), while startLineno and startCharno are captured at the beginning (lines 1419-1420).\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the error is caught by a check, the root cause is the incorrect algorithm used to calculate the end position of the text block.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

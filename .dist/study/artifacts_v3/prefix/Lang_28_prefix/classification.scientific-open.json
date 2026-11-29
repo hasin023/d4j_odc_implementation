@@ -1,0 +1,100 @@
+{
+  "project_id": "Lang",
+  "bug_id": 28,
+  "version_id": "28b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T18:00:57+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The NumericEntityUnescaper.translate method correctly parses the numeric entity value but writes it using out.write(int), which only handles BMP characters. Supplementary characters (code points > 0xFFFF) are truncated or incorrectly written because they require two UTF-16 code units (a surrogate pair).",
+  "hypothesis": "The NumericEntityUnescaper.translate method uses out.write(int) which writes a single char (UTF-16 code unit) for the entityValue. When the entityValue is a supplementary character (code point > 0xFFFF), it requires a surrogate pair (two chars) to be represented in Java. The current implementation fails to convert the code point into a surrogate pair before writing it to the output stream.",
+  "prediction": "The fix will involve replacing out.write(entityValue) with a call that handles supplementary characters, such as Character.toChars(entityValue) or a similar mechanism that writes the surrogate pair to the writer.",
+  "experiment_rationale": "The source code inspection confirmed that the method directly writes the parsed integer value to the writer, which is insufficient for supplementary characters.",
+  "reasoning_summary": "The bug is a classic case of failing to handle Unicode supplementary characters. The code correctly parses the numeric entity but uses an API (Writer.write(int)) that only supports the Basic Multilingual Plane (BMP). The fix requires using Character.toChars(int) to convert the code point into a char array (surrogate pair) and writing that array to the writer.",
+  "evidence_used": [
+    "The source code of NumericEntityUnescaper#translate shows it calls out.write(entityValue) directly."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "The error is not about missing validation of the input, but about the incorrect implementation of the translation algorithm itself."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The NumericEntityUnescaper is failing to correctly handle supplementary characters (code points > 0xFFFF) because it does not correctly convert the integer entity value back into a surrogate pair (two chars) when writing the result, or it is misinterpreting the input string's structure.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The NumericEntityUnescaper.translate method will be found to be using a single char write or an incorrect conversion method for supplementary characters, which can be verified by examining the implementation of the translate method in NumericEntityUnescaper.java.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "NumericEntityUnescaper#translate"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang3.text.translate.NumericEntityUnescaper\",\n  \"total_lines\": 68,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"     35:     public int translate(CharSequence input, int index, Writer out) throws IOException {\\n     36:         // TODO: Protect from ArrayIndexOutOfBounds\\n*    37:         if(input.charAt(index) == '&' && input.charAt(index + 1) == '#') {\\n*    38:             int start = index + 2;\\n*    39:             boolean isHex = false;\\n     40: \\n*    41:             char firstChar = input.charAt(start);\\n*    42:             if(firstChar == 'x' || firstChar == 'X') {\\n     43:                 start++;\\n     44:                 isHex = true;\\n     45:             }\\n     46: \\n*    47:             int end = start;\\n*    48:             while(input.charAt(end) != ';') {\\n*    49:                 end++;\\n     50:             }\\n     51: \\n     52:             int entityValue;\\n     53:             try {\\n*    54:                 if(isHex) {\\n     55:                     entityValue = Integer.parseInt(input.subSequence(start, end).toString(), 16);\\n     56:                 } else {\\n*    57:                     entityValue = Integer.parseInt(input.subSequence(start, end).toString(), 10);\\n     58:                 }\\n     59:             } catch(NumberFormatException nfe) {\\n     60:                 return 0;\\n*    61:             }\\n     62: \\n*    63:                 out.write(entityValue);\\n*    64:             return 2 + (end - start) + (isHex ? 1 : 0) + 1;\\n     65:         }\\n     66:         return 0;\\n     67:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1643,
+      "duration_seconds": 1.801
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "out.write(entityValue);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The NumericEntityUnescaper.translate method uses out.write(int) which writes a single char (UTF-16 code unit) for the entityValue. When the entityValue is a supplementary character (code point > 0xFFFF), it requires a surrogate pair (two chars) to be represented in Java. The current implementation fails to convert the code point into a surrogate pair before writing it to the output stream.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve replacing out.write(entityValue) with a call that handles supplementary characters, such as Character.toChars(entityValue) or a similar mechanism that writes the surrogate pair to the writer.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Change 'out.write(entityValue);' to 'out.write(Character.toChars(entityValue));' in NumericEntityUnescaper.java.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 3.099
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 4.9,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Change 'out.write(entityValue);' to 'out.write(Character.toChars(entityValue));' in NumericEntityUnescaper.java.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The NumericEntityUnescaper.translate method correctly parses the numeric entity value but writes it using out.write(int), which only handles BMP characters. Supplementary characters (code points > 0xFFFF) are truncated or incorrectly written because they require two UTF-16 code units (a surrogate pair).\", \"hypothesis\": \"The NumericEntityUnescaper.translate method uses out.write(int) which writes a single char (UTF-16 code unit) for the entityValue. When the entityValue is a supplementary character (code point > 0xFFFF), it requires a surrogate pair (two chars) to be represented in Java. The current implementation fails to convert the code point into a surrogate pair before writing it to the output stream.\", \"prediction\": \"The fix will involve replacing out.write(entityValue) with a call that handles supplementary characters, such as Character.toChars(entityValue) or a similar mechanism that writes the surrogate pair to the writer.\", \"experiment_rationale\": \"The source code inspection confirmed that the method directly writes the parsed integer value to the writer, which is insufficient for supplementary characters.\", \"reasoning_summary\": \"The bug is a classic case of failing to handle Unicode supplementary characters. The code correctly parses the numeric entity but uses an API (Writer.write(int)) that only supports the Basic Multilingual Plane (BMP). The fix requires using Character.toChars(int) to convert the code point into a char array (surrogate pair) and writing that array to the writer.\", \"evidence_used\": [\"The source code of NumericEntityUnescaper#translate shows it calls out.write(entityValue) directly.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"The error is not about missing validation of the input, but about the incorrect implementation of the translation algorithm itself.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

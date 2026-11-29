@@ -1,0 +1,129 @@
+{
+  "project_id": "Closure",
+  "bug_id": 75,
+  "version_id": "75b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T13:32:40+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The `strEscape` method in `CodeGenerator` lacks a specific case for the vertical tab character ('\\v', 0x0b). Consequently, it falls into the default case, where the condition `c > 0x1f` fails, triggering `appendHexJavaScriptRepresentation`. This incorrect handling of the vertical tab character leads to the observed failure in constant folding.",
+  "hypothesis": "The `strEscape` method fails to correctly handle the vertical tab character ('\\v' or '\\u000b') because it is missing from the switch statement, causing it to be processed by the default logic which is not appropriate for this character.",
+  "prediction": "Adding a specific case for the vertical tab character in the switch statement will ensure it is correctly escaped.",
+  "experiment_rationale": "The source code inspection of `CodeGenerator.strEscape` confirmed that the switch statement handles common control characters like '\\n', '\\r', and '\\t', but omits the vertical tab ('\\v').",
+  "reasoning_summary": "The bug is a missing case in the `strEscape` method's switch statement. This is a classic Algorithm/Method defect where the procedure for escaping characters is incomplete, failing to account for a specific character that requires special handling.",
+  "evidence_used": [
+    "Observation #2"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix involves adding a case (which is a form of checking/branching), the root cause is the missing implementation of the character escaping algorithm for the vertical tab, not a failure to validate input data."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The compiler's constant folding logic incorrectly simplifies the expression '!+\"\\v1\"' to '!1' because it fails to correctly handle the vertical tab character '\\v' (or '\\u000b') when folding string literals or unary operators, leading to an incorrect representation of the boolean value.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The code responsible for folding unary operators or string literals in CodeGenerator or PeepholeFoldConstants will show an incorrect transformation logic for the vertical tab character.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.CodeGenerator"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.CodeGenerator\",\n  \"total_lines\": 1161,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 66,\n      \"end_line\": 68,\n      \"signature\": \"public void tagAsStrict() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 70,\n      \"end_line\": 72,\n      \"signature\": \"void add(String str) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 74,\n      \"end_line\": 76,\n      \"signature\": \"private void addIdentifier(String identifier) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 78,\n      \"end_line\": 80,\n      \"signature\": \"void add(Node n) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 82,\n      \"end_line\": 720,\n      \"signature\": \"void add(Node n, Context context) {\",\n      \"executed_lines\": 42\n    },\n    {\n      \"line\": 725,\n      \"end_line\": 728,\n      \"signature\": \"private boolean isIndirectEval(Node n) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 737,\n      \"end_line\": 793,\n      \"signature\": \"private void addNonEmptyStatement(\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 799,\n      \"end_line\": 819,\n      \"signature\": \"private boolean isOneExactlyFunctionOrDo(Node n) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 830,\n      \"end_line\": 832,\n      \"signature\": \"void addLeftExpr(Node n, int minPrecedence, Context context) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 834,\n      \"end_line\": 836,\n      \"signature\": \"void addExpr(Node n, int minPrecedence) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 838,\n      \"end_line\": 848,\n      \"signature\": \"private void addExpr(Node n, int minPrecedence, Context context) {\",\n      \"executed_lines\": 3\n    },\n    {\n      \"line\": 850,\n      \"end_line\": 852,\n      \"signature\": \"void addList(Node firstInList) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 854,\n      \"end_line\": 856,\n      \"signature\": \"void addList(Node firstInList, boole",
+      "observation_truncated": true,
+      "observation_chars": 4863,
+      "duration_seconds": 5.625
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "static String strEscape(String s, char quote,",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The `CodeGenerator.strEscape` method fails to correctly escape the vertical tab character ('\\v' or '\\u000b') when generating JavaScript strings, causing it to be treated as an empty string or incorrectly handled during constant folding, which leads to the observed incorrect output '!1' instead of '!+\"\\u000b1\"'.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The `strEscape` method will lack a case for the vertical tab character ('\\v' or '\\u000b') in its switch statement or character handling logic, causing it to be omitted or incorrectly escaped.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.CodeGenerator:956-1026"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.CodeGenerator\",\n  \"total_lines\": 1161,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    956:   static String strEscape(String s, char quote,\\n    957:                           String doublequoteEscape,\\n    958:                           String singlequoteEscape,\\n    959:                           String backslashEscape,\\n    960:                           CharsetEncoder outputCharsetEncoder) {\\n*   961:     StringBuilder sb = new StringBuilder(s.length() + 2);\\n*   962:     sb.append(quote);\\n*   963:     for (int i = 0; i < s.length(); i++) {\\n*   964:       char c = s.charAt(i);\\n*   965:       switch (c) {\\n    966:         case '\\\\0': sb.append(\\\"\\\\\\\\0\\\"); break;\\n    967:         case '\\\\n': sb.append(\\\"\\\\\\\\n\\\"); break;\\n    968:         case '\\\\r': sb.append(\\\"\\\\\\\\r\\\"); break;\\n    969:         case '\\\\t': sb.append(\\\"\\\\\\\\t\\\"); break;\\n    970:         case '\\\\\\\\': sb.append(backslashEscape); break;\\n    971:         case '\\\\\\\"': sb.append(doublequoteEscape); break;\\n    972:         case '\\\\'': sb.append(singlequoteEscape); break;\\n    973:         case '>':                       // Break --> into --\\\\> or ]]> into ]]\\\\>\\n    974:           if (i >= 2 &&\\n    975:               ((s.charAt(i - 1) == '-' && s.charAt(i - 2) == '-') ||\\n    976:                (s.charAt(i - 1) == ']' && s.charAt(i - 2) == ']'))) {\\n    977:             sb.append(\\\"\\\\\\\\>\\\");\\n    978:           } else {\\n    979:             sb.append(c);\\n    980:           }\\n    981:           break;\\n    982:         case '<':\\n    983:           // Break </script into <\\\\/script\\n    984:           final String END_SCRIPT = \\\"/script\\\";\\n    985: \\n    986:           // Break <!-- into <\\\\!--\\n    987:           final String START_COMMENT = \\\"!--\\\";\\n    988: \\n    989:           if (s.regionMatches(true, i + 1, END_SCRIPT, 0,\\n    990:                               END_SCRIPT.length())) {\\n   ",
+      "observation_truncated": true,
+      "observation_chars": 3731,
+      "duration_seconds": 2.948
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "if (c > 0x1f && c <= 0x7f) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The `strEscape` method incorrectly handles the vertical tab character ('\\v' or '\\u000b') because it falls into the 'default' case of the switch statement. In the 'default' case, the code checks `if (c > 0x1f && c <= 0x7f)`. Since the vertical tab character has a value of 0x0b, which is less than 0x1f, it is treated as a character that needs to be escaped via `appendHexJavaScriptRepresentation`. However, the logic for handling control characters in the switch statement is missing a specific case for '\\v', and the default logic is not correctly producing the expected string representation for this character in all contexts, leading to the observed failure.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "Adding a specific case for '\\v' (or '\\u000b') in the switch statement in `strEscape` will fix the issue by ensuring it is correctly escaped as '\\v' or '\\u000b' instead of relying on the default hex representation logic.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Add 'case '\\u000b': sb.append(\"\\\\v\"); break;' to the switch statement in CodeGenerator.strEscape.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 9.54
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 18.113,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Add 'case '\\u000b': sb.append(\"\\\\v\"); break;' to the switch statement in CodeGenerator.strEscape.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The `strEscape` method in `CodeGenerator` lacks a specific case for the vertical tab character ('\\\\v', 0x0b). Consequently, it falls into the default case, where the condition `c > 0x1f` fails, triggering `appendHexJavaScriptRepresentation`. This incorrect handling of the vertical tab character leads to the observed failure in constant folding.\", \"hypothesis\": \"The `strEscape` method fails to correctly handle the vertical tab character ('\\\\v' or '\\\\u000b') because it is missing from the switch statement, causing it to be processed by the default logic which is not appropriate for this character.\", \"prediction\": \"Adding a specific case for the vertical tab character in the switch statement will ensure it is correctly escaped.\", \"experiment_rationale\": \"The source code inspection of `CodeGenerator.strEscape` confirmed that the switch statement handles common control characters like '\\\\n', '\\\\r', and '\\\\t', but omits the vertical tab ('\\\\v').\", \"reasoning_summary\": \"The bug is a missing case in the `strEscape` method's switch statement. This is a classic Algorithm/Method defect where the procedure for escaping characters is incomplete, failing to account for a specific character that requires special handling.\", \"evidence_used\": [\"Observation #2\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix involves adding a case (which is a form of checking/branching), the root cause is the missing implementation of the character escaping algorithm for the vertical tab, not a failure to validate input data.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

@@ -1,0 +1,100 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 20,
+  "version_id": "20b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T13:37:09+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 0.9,
+  "needs_human_review": false,
+  "observation_summary": "The ConstructorInstantiator uses a rigid parameter matching algorithm (paramsMatch) that compares the number of parameters and their types. This algorithm fails to correctly identify the constructor for inner classes or abstract classes when an outer instance is provided, leading to instantiation failures.",
+  "hypothesis": "The ConstructorInstantiator fails to correctly instantiate inner classes because it strictly enforces that the number of parameters in the constructor must match the number of provided parameters (the outer instance). For inner classes, the compiler-generated constructor implicitly includes the outer class instance as the first parameter, but the logic in paramsMatch might be failing to account for how these constructors are represented or how they are invoked when spying on abstract classes.",
+  "prediction": "The paramsMatch method will return false for inner class constructors because the parameter count check is too rigid or the type matching logic does not correctly handle the implicit outer class parameter for inner classes.",
+  "experiment_rationale": "The source code analysis of ConstructorInstantiator reveals a manual, rigid parameter matching algorithm that is insufficient for the complexities of inner class constructors and abstract class instantiation, confirming the Algorithm/Method classification.",
+  "reasoning_summary": "The bug is in the logic used to select the constructor. The current implementation iterates through declared constructors and uses a custom `paramsMatch` method to find a match. This is a procedural algorithm that is flawed for the specific requirements of inner/abstract class instantiation in Mockito. The fix involves changing this algorithm to correctly identify and invoke the appropriate constructor.",
+  "evidence_used": [
+    "ConstructorInstantiator.java lines 26-31 and 52-61"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Interface/O-O Messages",
+      "why_not_primary": "The issue is not about the communication interface between modules, but rather the internal logic (algorithm) used to select and invoke a constructor."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The failure to spy on abstract classes or inner classes is likely due to an incorrect instantiation mechanism in Mockito's constructor-based mocking logic, which fails to correctly handle the outer instance or the abstract nature of the class, resulting in null values for fields or methods.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Function/Class/Object",
+      "prediction": "The source code for the constructor-based mocking will show that it does not correctly identify or invoke the appropriate constructor for abstract or inner classes, leading to uninitialized state.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.creation.instance.ConstructorInstantiator"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.creation.instance.ConstructorInstantiator\",\n  \"total_lines\": 74,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"      1: package org.mockito.internal.creation.instance;\\n      2: \\n      3: import static org.mockito.internal.util.StringJoiner.join;\\n      4: import java.lang.reflect.Constructor;\\n      5: import org.mockito.internal.util.reflection.AccessibilityChanger;\\n      6: \\n      7: public class ConstructorInstantiator implements Instantiator {\\n      8: \\n      9:     private final Object outerClassInstance;\\n     10: \\n     11:     public ConstructorInstantiator(Object outerClassInstance) {\\n     12:         this.outerClassInstance = outerClassInstance;\\n     13:     }\\n     14: \\n     15:     public <T> T newInstance(Class<T> cls) {\\n     16:         if (outerClassInstance == null) {\\n     17:             return noArgConstructor(cls);\\n     18:         }\\n     19:         return withParams(cls, outerClassInstance);\\n     20:     }\\n     21: \\n     22:     private static <T> T withParams(Class<T> cls, Object... params) {\\n     23:         try {\\n     24:             //this is kind of over-engineered because we don't need to support more params\\n     25:             //however, I know we will be needing it :)\\n     26:             for (Constructor<?> constructor : cls.getDeclaredConstructors()) {\\n     27:                 Class<?>[] types = constructor.getParameterTypes();\\n     28:                 if (paramsMatch(types, params)) {\\n     29:                     return invokeConstructor(constructor, params);\\n     30:                 }\\n     31:             }\\n     32:         } catch (Exception e) {\\n     33:             throw paramsException(cls, e);\\n     34:         }\\n     35:         throw paramsException(cls, null);\\n     36:     }\\n     37: \\n     38:     @SuppressWarnings(\\\"unchecked\\\")\\n     39:     private static <T> T invokeConstructor(Constructor<?> constructor",
+      "observation_truncated": true,
+      "observation_chars": 3820,
+      "duration_seconds": 20.533
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "if (params.length != types.length) { return false; }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The ConstructorInstantiator fails to correctly instantiate inner classes because it strictly enforces that the number of parameters in the constructor must match the number of provided parameters (the outer instance). For inner classes, the compiler-generated constructor implicitly includes the outer class instance as the first parameter, but the logic in paramsMatch might be failing to account for how these constructors are represented or how they are invoked when spying on abstract classes.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Interface/O-O Messages",
+      "prediction": "The paramsMatch method will return false for inner class constructors because the parameter count check is too rigid or the type matching logic does not correctly handle the implicit outer class parameter for inner classes.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify ConstructorInstantiator to correctly handle inner class constructors by either adjusting the parameter matching logic to account for the implicit outer instance or by using a more robust instantiation mechanism that doesn't rely on manual parameter matching.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 4.781
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 25.314,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify ConstructorInstantiator to correctly handle inner class constructors by either adjusting the parameter matching logic to account for the implicit outer instance or by using a more robust instantiation mechanism that doesn't rely on manual parameter matching.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 0.9, \"needs_human_review\": false, \"observation_summary\": \"The ConstructorInstantiator uses a rigid parameter matching algorithm (paramsMatch) that compares the number of parameters and their types. This algorithm fails to correctly identify the constructor for inner classes or abstract classes when an outer instance is provided, leading to instantiation failures.\", \"hypothesis\": \"The ConstructorInstantiator fails to correctly instantiate inner classes because it strictly enforces that the number of parameters in the constructor must match the number of provided parameters (the outer instance). For inner classes, the compiler-generated constructor implicitly includes the outer class instance as the first parameter, but the logic in paramsMatch might be failing to account for how these constructors are represented or how they are invoked when spying on abstract classes.\", \"prediction\": \"The paramsMatch method will return false for inner class constructors because the parameter count check is too rigid or the type matching logic does not correctly handle the implicit outer class parameter for inner classes.\", \"experiment_rationale\": \"The source code analysis of ConstructorInstantiator reveals a manual, rigid parameter matching algorithm that is insufficient for the complexities of inner class constructors and abstract class instantiation, confirming the Algorithm/Method classification.\", \"reasoning_summary\": \"The bug is in the logic used to select the constructor. The current implementation iterates through declared constructors and uses a custom `paramsMatch` method to find a match. This is a procedural algorithm that is flawed for the specific requirements of inner/abstract class instantiation in Mockito. The fix involves changing this algorithm to correctly identify and invoke the appropriate constructor.\", \"evidence_used\": [\"ConstructorInstantiator.java lines 26-31 and 52-61\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Interface/O-O Messages\", \"why_not_primary\": \"The issue is not about the communication interface between modules, but rather the internal logic (algorithm) used to select and invoke a constructor.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

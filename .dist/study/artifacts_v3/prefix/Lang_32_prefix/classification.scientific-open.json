@@ -1,0 +1,130 @@
+{
+  "project_id": "Lang",
+  "bug_id": 32,
+  "version_id": "32b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T18:02:04+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The reflectionHashCode method performs a series of reflection-based operations to compute a hash code but fails to clean up the ThreadLocal registry used to track objects and prevent infinite recursion. The registry is populated via register() calls inside reflectionAppend, but there is no corresponding unregister() call in a finally block to ensure cleanup.",
+  "hypothesis": "The HashCodeBuilder uses a ThreadLocal registry to track objects during reflection-based hashCode calculation. The registry is not being cleared after the calculation completes, causing it to persist across method calls and potentially leak memory, as indicated by the test failure where the registry is expected to be null but is found to be an empty set.",
+  "prediction": "The fix will involve wrapping the reflection logic in a try-finally block to ensure that the registry is cleared regardless of whether the calculation succeeds or throws an exception.",
+  "experiment_rationale": "The source code inspection confirmed that reflectionHashCode performs the calculation without any mechanism to ensure the registry is cleared after completion.",
+  "reasoning_summary": "The bug is a classic resource management error where a shared state (the ThreadLocal registry) is modified but not restored. This is an algorithmic error in the procedure that manages the lifecycle of the registry during reflection-based hash code generation.",
+  "evidence_used": [
+    "The source code of reflectionHashCode (lines 353-367) shows no try-finally block or unregister call.",
+    "The test failure (AssertionFailedError: Expected: <null> but was: []) confirms the registry is not being cleared."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Assignment/Initialization",
+      "why_not_primary": "The issue is not about an incorrect value being assigned, but about the failure to execute a cleanup procedure (unregister) as part of the algorithm's lifecycle management."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The HashCodeBuilder uses a ThreadLocal registry to track objects during reflection-based hashCode calculation to prevent infinite recursion. The registry is not being cleared after the calculation completes, causing it to persist across method calls and potentially leak memory, as indicated by the test failure where the registry is expected to be null but is found to be an empty set.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The source code for HashCodeBuilder will show that the ThreadLocal registry is initialized but lacks a mechanism to remove or clear the registry after the reflection-based hashCode calculation finishes.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.lang3.builder.HashCodeBuilder"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang3.builder.HashCodeBuilder\",\n  \"total_lines\": 982,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 106,\n      \"end_line\": 108,\n      \"signature\": \"protected Set<IDKey> initialValue() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 136,\n      \"end_line\": 138,\n      \"signature\": \"static Set<IDKey> getRegistry() {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 151,\n      \"end_line\": 153,\n      \"signature\": \"static boolean isRegistered(Object value) {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 171,\n      \"end_line\": 198,\n      \"signature\": \"private static void reflectionAppend(Object object, Class<?> clazz, HashCodeBuilder builder, boolean useTransients,\",\n      \"executed_lines\": 16\n    },\n    {\n      \"line\": 237,\n      \"end_line\": 239,\n      \"signature\": \"public static int reflectionHashCode(int initialNonZeroOddNumber, int multiplierNonZeroOddNumber, Object object) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 280,\n      \"end_line\": 284,\n      \"signature\": \"public static int reflectionHashCode(int initialNonZeroOddNumber, int multiplierNonZeroOddNumber, Object object,\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 302,\n      \"end_line\": 306,\n      \"signature\": \"public static <T> int reflectionHashCode(int initialNonZeroOddNumber, int multiplierNonZeroOddNumber, T object,\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 353,\n      \"end_line\": 367,\n      \"signature\": \"public static <T> int reflectionHashCode(int initialNonZeroOddNumber, int multiplierNonZeroOddNumber, T object,\",\n      \"executed_lines\": 8\n    },\n    {\n      \"line\": 399,\n      \"end_line\": 401,\n      \"signature\": \"public static int reflectionHashCode(Object object) {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 435,\n      \"end_line\": 437,\n      \"signature\": \"public static int reflectionHashCode(Object object, boolean testTransients) {\",",
+      "observation_truncated": true,
+      "observation_chars": 6203,
+      "duration_seconds": 1.803
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "static void register(Object value) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The HashCodeBuilder uses a ThreadLocal registry to track objects during reflection-based hashCode calculation. While register() and unregister() methods exist, the reflectionHashCode method (which orchestrates the process) fails to call unregister() in a finally block, causing the registry to persist and leak memory, and causing the test to fail because the registry is not empty after the operation.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The source code for reflectionHashCode will show that it calls register() but lacks a try-finally block to ensure unregister() is called, even if an exception occurs or the calculation completes.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.lang3.builder.HashCodeBuilder:353-367"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang3.builder.HashCodeBuilder\",\n  \"total_lines\": 982,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    353:     public static <T> int reflectionHashCode(int initialNonZeroOddNumber, int multiplierNonZeroOddNumber, T object,\\n    354:             boolean testTransients, Class<? super T> reflectUpToClass, String[] excludeFields) {\\n    355: \\n*   356:         if (object == null) {\\n    357:             throw new IllegalArgumentException(\\\"The object to build a hash code for must not be null\\\");\\n    358:         }\\n*   359:         HashCodeBuilder builder = new HashCodeBuilder(initialNonZeroOddNumber, multiplierNonZeroOddNumber);\\n*   360:         Class<?> clazz = object.getClass();\\n*   361:         reflectionAppend(object, clazz, builder, testTransients, excludeFields);\\n*   362:         while (clazz.getSuperclass() != null && clazz != reflectUpToClass) {\\n*   363:             clazz = clazz.getSuperclass();\\n*   364:             reflectionAppend(object, clazz, builder, testTransients, excludeFields);\\n    365:         }\\n*   366:         return builder.toHashCode();\\n    367:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1188,
+      "duration_seconds": 2.369
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "reflectionAppend(object, clazz, builder, testTransients, excludeFields);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The reflectionHashCode method fails to clear the ThreadLocal registry after the reflection-based hashCode calculation completes. Because it does not use a try-finally block to ensure that the registry is cleared (via unregister), the registry remains populated, causing memory leaks and test failures.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Assignment/Initialization",
+      "prediction": "The fix will involve wrapping the reflection logic in a try-finally block to ensure that the registry is cleared regardless of whether the calculation succeeds or throws an exception.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Wrap the logic in reflectionHashCode in a try-finally block: try { ... } finally { HashCodeBuilder.unregister(object); }",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 4.808
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 8.98,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Wrap the logic in reflectionHashCode in a try-finally block: try { ... } finally { HashCodeBuilder.unregister(object); }",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The reflectionHashCode method performs a series of reflection-based operations to compute a hash code but fails to clean up the ThreadLocal registry used to track objects and prevent infinite recursion. The registry is populated via register() calls inside reflectionAppend, but there is no corresponding unregister() call in a finally block to ensure cleanup.\", \"hypothesis\": \"The HashCodeBuilder uses a ThreadLocal registry to track objects during reflection-based hashCode calculation. The registry is not being cleared after the calculation completes, causing it to persist across method calls and potentially leak memory, as indicated by the test failure where the registry is expected to be null but is found to be an empty set.\", \"prediction\": \"The fix will involve wrapping the reflection logic in a try-finally block to ensure that the registry is cleared regardless of whether the calculation succeeds or throws an exception.\", \"experiment_rationale\": \"The source code inspection confirmed that reflectionHashCode performs the calculation without any mechanism to ensure the registry is cleared after completion.\", \"reasoning_summary\": \"The bug is a classic resource management error where a shared state (the ThreadLocal registry) is modified but not restored. This is an algorithmic error in the procedure that manages the lifecycle of the registry during reflection-based hash code generation.\", \"evidence_used\": [\"The source code of reflectionHashCode (lines 353-367) shows no try-finally block or unregister call.\", \"The test failure (AssertionFailedError: Expected: <null> but was: []) confirms the registry is not being cleared.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Assignment/Initialization\", \"why_not_primary\": \"The issue is not about an incorrect value being assigned, but about the failure to execute a cleanup procedure (unregister) as part of the algorithm's lifecycle management.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

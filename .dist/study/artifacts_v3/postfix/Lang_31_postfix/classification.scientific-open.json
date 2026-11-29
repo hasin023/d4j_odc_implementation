@@ -1,0 +1,100 @@
+{
+  "project_id": "Lang",
+  "bug_id": 31,
+  "version_id": "31b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T18:01:51+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The source code shows a simple nested loop comparing characters, which fails to account for surrogate pairs in Unicode supplementary characters, leading to false positives.",
+  "hypothesis": "The current implementation of containsAny performs a simple character-by-character comparison, which incorrectly identifies a match when only the high surrogate of a supplementary character matches, without verifying the low surrogate. The fix requires adding logic to detect high surrogates and verify the subsequent character pair.",
+  "prediction": "The fix will involve modifying the loop body to check if the matched character is a high surrogate and, if so, verify the next character in both the source and search arrays.",
+  "experiment_rationale": "The source code confirmed the algorithm is a simple character-by-character comparison, which is insufficient for handling surrogate pairs correctly.",
+  "reasoning_summary": "The bug is an algorithmic flaw where the method treats high surrogates as standalone characters. The fix involves modifying the search algorithm to correctly handle surrogate pairs, which fits the Algorithm/Method definition.",
+  "evidence_used": [
+    "The source code of containsAny shows a simple nested loop that returns true as soon as any character matches, without checking for surrogate pairs."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "The fix is not just adding a validation check, but modifying the core logic of the search algorithm to correctly handle multi-character representations (surrogate pairs)."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The StringUtils.containsAny method incorrectly treats high surrogate characters as standalone matches, failing to account for the fact that supplementary characters are represented as surrogate pairs in Java. The fix should involve checking if a matched character is a high surrogate and, if so, verifying that the subsequent character also matches the corresponding low surrogate.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for StringUtils.containsAny will show a simple nested loop that compares individual characters without checking for surrogate pairs, and the fix will introduce a conditional check for surrogate pairs.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.lang3.StringUtils#containsAny"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang3.StringUtils\",\n  \"total_lines\": 6134,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"   1440: \\tpublic static boolean containsAny(CharSequence cs, char[] searchChars) {\\n*  1441: \\t\\tif (isEmpty(cs) || ArrayUtils.isEmpty(searchChars)) {\\n   1442: \\t\\t\\treturn false;\\n   1443: \\t\\t}\\n*  1444: \\t\\tint csLength = cs.length();\\n*  1445: \\t\\tint searchLength = searchChars.length;\\n*  1446: \\t\\tfor (int i = 0; i < csLength; i++) {\\n*  1447: \\t\\t\\tchar ch = cs.charAt(i);\\n*  1448: \\t\\t\\tfor (int j = 0; j < searchLength; j++) {\\n*  1449: \\t\\t\\t\\tif (searchChars[j] == ch) {\\n   1450: \\t\\t\\t\\t\\t\\t// ch is a supplementary character\\n   1451: \\t\\t\\t\\t\\t\\t// ch is in the Basic Multilingual Plane\\n*  1452: \\t\\t\\t\\t\\t\\treturn true;\\n   1453: \\t\\t\\t\\t}\\n   1454: \\t\\t\\t}\\n   1455: \\t\\t}\\n   1456: \\t\\treturn false;\\n   1457: \\t}\\n\\n   1486:     public static boolean containsAny(CharSequence cs, String searchChars) {\\n*  1487:         if (searchChars == null) {\\n   1488:             return false;\\n   1489:         }\\n*  1490:         return containsAny(cs, searchChars.toCharArray());\\n   1491:     }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1190,
+      "duration_seconds": 2.03
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "1449: \t\t\t\t\tif (searchChars[j] == ch) {\n   1450: \t\t\t\t\t\t// ch is a supplementary character\n   1451: \t\t\t\t\t\t// ch is in the Basic Multilingual Plane\n*  1452: \t\t\t\t\t\treturn true;",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The current implementation of containsAny performs a simple character-by-character comparison, which incorrectly identifies a match when only the high surrogate of a supplementary character matches, without verifying the low surrogate. The fix requires adding logic to detect high surrogates and verify the subsequent character pair.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve modifying the loop body to check if the matched character is a high surrogate and, if so, verify the next character in both the source and search arrays.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Add a check for high surrogate characters within the loop and verify the next character pair before returning true.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 2.861
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 4.891,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Add a check for high surrogate characters within the loop and verify the next character pair before returning true.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The source code shows a simple nested loop comparing characters, which fails to account for surrogate pairs in Unicode supplementary characters, leading to false positives.\", \"hypothesis\": \"The current implementation of containsAny performs a simple character-by-character comparison, which incorrectly identifies a match when only the high surrogate of a supplementary character matches, without verifying the low surrogate. The fix requires adding logic to detect high surrogates and verify the subsequent character pair.\", \"prediction\": \"The fix will involve modifying the loop body to check if the matched character is a high surrogate and, if so, verify the next character in both the source and search arrays.\", \"experiment_rationale\": \"The source code confirmed the algorithm is a simple character-by-character comparison, which is insufficient for handling surrogate pairs correctly.\", \"reasoning_summary\": \"The bug is an algorithmic flaw where the method treats high surrogates as standalone characters. The fix involves modifying the search algorithm to correctly handle surrogate pairs, which fits the Algorithm/Method definition.\", \"evidence_used\": [\"The source code of containsAny shows a simple nested loop that returns true as soon as any character matches, without checking for surrogate pairs.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"The fix is not just adding a validation check, but modifying the core logic of the search algorithm to correctly handle multi-character representations (surrogate pairs).\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

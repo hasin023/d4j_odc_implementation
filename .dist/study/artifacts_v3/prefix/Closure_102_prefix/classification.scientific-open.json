@@ -1,0 +1,160 @@
+{
+  "project_id": "Closure",
+  "bug_id": 102,
+  "version_id": "102b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T16:03:01+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The 'MakeDeclaredNamesUnique' pass traverses the AST and collects declared names to rename them. It uses 'findDeclaredNames' to identify variable declarations. This method incorrectly identifies 'var arguments = ...' as a standard variable declaration and adds 'arguments' to the renamer's scope, leading to it being renamed in the output code.",
+  "hypothesis": "The compiler's 'MakeDeclaredNamesUnique' pass incorrectly treats the 'arguments' object as a standard local variable that can be renamed or shadowed. Specifically, 'findDeclaredNames' identifies 'arguments' as a variable declaration (via 'NodeUtil.isVarDeclaration') and adds it to the renamer's scope, even though 'arguments' is a special built-in object that should not be renamed.",
+  "prediction": "The fix will involve modifying 'findDeclaredNames' or the 'Renamer' implementation to explicitly exclude 'arguments' from being added to the set of renameable declared names.",
+  "experiment_rationale": "The source code analysis of 'MakeDeclaredNamesUnique' confirmed that the pass blindly collects all variable declarations ('NodeUtil.isVarDeclaration') and adds them to the renamer. Since 'arguments' is a special object, it should not be treated as a standard variable declaration that is subject to renaming.",
+  "reasoning_summary": "The bug is caused by the compiler's renaming pass failing to distinguish between user-defined variables and the built-in 'arguments' object. The fix requires an algorithmic change to the name collection logic to exclude 'arguments' from the set of renameable names.",
+  "evidence_used": [
+    "The failing test shows 'arguments' being renamed to 'c'.",
+    "The source code of 'MakeDeclaredNamesUnique.findDeclaredNames' shows it adds all variable declarations to the renamer without filtering."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix involves adding a check, the root cause is the incorrect implementation of the renaming algorithm, which fails to account for the special nature of the 'arguments' object."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The compiler incorrectly treats the 'arguments' object as a local variable that can be shadowed or renamed during optimization, leading to incorrect code generation when 'arguments' is explicitly declared as a local variable.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The compiler's variable renaming or scope analysis pass (likely in a class like 'VarCheck' or 'RenameVars') will show logic that fails to recognize 'arguments' as a special built-in object, allowing it to be treated as a standard local variable.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "list_evidence",
+        "argument": null
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "bug_report_available",
+        "executed_production_classes",
+        "failing_tests",
+        "production_snippet_classes",
+        "source_probe_available",
+        "test_snippet_classes"
+      ],
+      "observation": "{\n  \"failing_tests\": [\n    \"com.google.javascript.jscomp.CompilerRunnerTest::testIssue115\"\n  ],\n  \"production_snippet_classes\": [\n    \"com.google.javascript.jscomp.AbstractCompiler\",\n    \"com.google.javascript.jscomp.AnonymousFunctionNamingPolicy\",\n    \"com.google.javascript.jscomp.CheckLevel\",\n    \"com.google.javascript.jscomp.CodeChangeHandler\",\n    \"com.google.javascript.jscomp.CodingConvention\",\n    \"com.google.javascript.jscomp.CombinedCompilerPass\",\n    \"com.google.javascript.jscomp.CompilerPass\",\n    \"com.google.javascript.jscomp.CompilerRunnerTest\",\n    \"com.google.javascript.jscomp.CssRenamingMap\",\n    \"com.google.javascript.jscomp.CustomPassExecutionTime\"\n  ],\n  \"test_snippet_classes\": [],\n  \"executed_production_classes\": [\n    {\n      \"class_name\": \"com.google.javascript.rhino.jstype.JSTypeRegistry\",\n      \"executed_lines\": 276\n    },\n    {\n      \"class_name\": \"com.google.javascript.jscomp.DefaultPassConfig\",\n      \"executed_lines\": 254\n    },\n    {\n      \"class_name\": \"com.google.javascript.jscomp.TypeCheck\",\n      \"executed_lines\": 247\n    },\n    {\n      \"class_name\": \"com.google.javascript.rhino.Node\",\n      \"executed_lines\": 244\n    },\n    {\n      \"class_name\": \"com.google.javascript.jscomp.parsing.JsDocInfoParser\",\n      \"executed_lines\": 214\n    },\n    {\n      \"class_name\": \"com.google.javascript.jscomp.Compiler\",\n      \"executed_lines\": 193\n    },\n    {\n      \"class_name\": \"com.google.javascript.jscomp.TypeInference\",\n      \"executed_lines\": 186\n    },\n    {\n      \"class_name\": \"com.google.javascript.jscomp.NodeTraversal\",\n      \"executed_lines\": 145\n    },\n    {\n      \"class_name\": \"com.google.javascript.jscomp.parsing.JsDocTokenStream\",\n      \"executed_lines\": 138\n    },\n    {\n      \"class_name\": \"com.google.javascript.jscomp.CompilerOptions\",\n      \"executed_lines\": 134\n    },\n    {\n      \"class_name\": \"com.google.javascript.jscomp.ControlFlowAnalysis\",\n      \"executed_lines\": 128\n    },\n    {\n      \"class_name\": \"com.google.javascript.jscomp.Co",
+      "observation_truncated": true,
+      "observation_chars": 5183,
+      "duration_seconds": 9.711
+    },
+    {
+      "turn": 2,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The compiler's variable renaming pass (likely 'MakeDeclaredNamesUnique' or 'RenameVars') incorrectly treats the 'arguments' object as a standard local variable that can be renamed or shadowed, failing to recognize it as a special built-in object that should not be modified.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The 'MakeDeclaredNamesUnique' class will show logic that fails to exclude 'arguments' from the set of variables eligible for renaming, or 'RenameVars' will show logic that treats 'arguments' as a renameable variable.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.MakeDeclaredNamesUnique"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.MakeDeclaredNamesUnique\",\n  \"total_lines\": 424,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 53,\n      \"end_line\": 55,\n      \"signature\": \"static CompilerPass getContextualRenameInverter(AbstractCompiler compiler) {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 58,\n      \"end_line\": 89,\n      \"signature\": \"public void enterScope(NodeTraversal t) {\",\n      \"executed_lines\": 18\n    },\n    {\n      \"line\": 92,\n      \"end_line\": 96,\n      \"signature\": \"public void exitScope(NodeTraversal t) {\",\n      \"executed_lines\": 3\n    },\n    {\n      \"line\": 99,\n      \"end_line\": 132,\n      \"signature\": \"public boolean shouldTraverse(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 8\n    },\n    {\n      \"line\": 135,\n      \"end_line\": 160,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 11\n    },\n    {\n      \"line\": 166,\n      \"end_line\": 174,\n      \"signature\": \"private String getReplacementName(String oldName) {\",\n      \"executed_lines\": 6\n    },\n    {\n      \"line\": 180,\n      \"end_line\": 197,\n      \"signature\": \"private void findDeclaredNames(Node n, Node parent, Renamer renamer) {\",\n      \"executed_lines\": 11\n    },\n    {\n      \"line\": 207,\n      \"end_line\": 207,\n      \"signature\": \"void addDeclaredName(String name);\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 213,\n      \"end_line\": 213,\n      \"signature\": \"String getReplacementName(String oldName);\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 218,\n      \"end_line\": 218,\n      \"signature\": \"boolean stripConstIfReplaced();\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 223,\n      \"end_line\": 223,\n      \"signature\": \"Renamer forChildScope();\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 236,\n      \"end_line\": 238,\n      \"signature\": \"private ContextualRenameInverter(AbstractCompiler compiler) {\",\n  ",
+      "observation_truncated": true,
+      "observation_chars": 4354,
+      "duration_seconds": 2.321
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "public void enterScope(NodeTraversal t) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The compiler's variable renaming pass (specifically in 'MakeDeclaredNamesUnique') incorrectly treats the 'arguments' object as a standard local variable that can be renamed or shadowed, failing to recognize it as a special built-in object that should not be modified.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The 'enterScope' or 'findDeclaredNames' methods in 'MakeDeclaredNamesUnique' will show that 'arguments' is being added to the set of names to be renamed without any check to exclude it.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.MakeDeclaredNamesUnique:58-197"
+      },
+      "observation_number": 3,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.MakeDeclaredNamesUnique\",\n  \"total_lines\": 424,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"     58:   public void enterScope(NodeTraversal t) {\\n*    59:     Node declarationRoot = t.getScopeRoot();\\n     60:     Renamer renamer;\\n*    61:     if (nameStack.isEmpty()) {\\n     62:       // If the contextual renamer is being used the starting context can not\\n     63:       // be a function.\\n*    64:       Preconditions.checkState(\\n*    65:           declarationRoot.getType() != Token.FUNCTION ||\\n     66:           !(rootRenamer instanceof ContextualRenamer));\\n*    67:       Preconditions.checkState(t.inGlobalScope());\\n*    68:       renamer = rootRenamer;\\n     69:     } else {\\n*    70:       renamer = nameStack.peek().forChildScope();\\n     71:     }\\n     72: \\n*    73:     if (declarationRoot.getType() == Token.FUNCTION) {\\n     74:       // Add the function parameters\\n*    75:       Node fnParams = declarationRoot.getFirstChild().getNext();\\n*    76:       for (Node c = fnParams.getFirstChild(); c != null; c = c.getNext()) {\\n*    77:         String name = c.getString();\\n*    78:         renamer.addDeclaredName(name);\\n     79:       }\\n     80: \\n     81:       // Add the function body declarations\\n*    82:       Node functionBody = declarationRoot.getLastChild();\\n*    83:       findDeclaredNames(functionBody, null, renamer);\\n*    84:     } else {\\n     85:       // Add the block declarations\\n*    86:       findDeclaredNames(declarationRoot, null, renamer);\\n     87:     }\\n*    88:     nameStack.push(renamer);\\n*    89:   }\\n     90: \\n     91:   @Override\\n     92:   public void exitScope(NodeTraversal t) {\\n*    93:     if (!t.inGlobalScope()) {\\n*    94:       nameStack.pop();\\n     95:     }\\n*    96:   }\\n     97: \\n     98:   @Override\\n     99:   public boolean shouldTraverse(NodeTraversal t, Node n, Node parent) {\\n    100: \\n*   101:     switc",
+      "observation_truncated": true,
+      "observation_chars": 5820,
+      "duration_seconds": 260.407
+    },
+    {
+      "turn": 4,
+      "verdict": "supported",
+      "evidence_quote": "if (NodeUtil.isVarDeclaration(n)) { renamer.addDeclaredName(n.getString()); }",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The compiler's 'MakeDeclaredNamesUnique' pass incorrectly treats the 'arguments' object as a standard local variable that can be renamed or shadowed. Specifically, 'findDeclaredNames' identifies 'arguments' as a variable declaration (via 'NodeUtil.isVarDeclaration') and adds it to the renamer's scope, even though 'arguments' is a special built-in object that should not be renamed.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve modifying 'findDeclaredNames' or the 'Renamer' implementation to explicitly exclude 'arguments' from being added to the set of renameable declared names.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "In 'MakeDeclaredNamesUnique.findDeclaredNames', add a check to ignore 'arguments' when 'NodeUtil.isVarDeclaration(n)' is true.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 3,
+      "gate_failure": null,
+      "duration_seconds": 4.456
+    }
+  ],
+  "llm_calls_used": 4,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 276.895,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "In 'MakeDeclaredNamesUnique.findDeclaredNames', add a check to ignore 'arguments' when 'NodeUtil.isVarDeclaration(n)' is true.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The 'MakeDeclaredNamesUnique' pass traverses the AST and collects declared names to rename them. It uses 'findDeclaredNames' to identify variable declarations. This method incorrectly identifies 'var arguments = ...' as a standard variable declaration and adds 'arguments' to the renamer's scope, leading to it being renamed in the output code.\", \"hypothesis\": \"The compiler's 'MakeDeclaredNamesUnique' pass incorrectly treats the 'arguments' object as a standard local variable that can be renamed or shadowed. Specifically, 'findDeclaredNames' identifies 'arguments' as a variable declaration (via 'NodeUtil.isVarDeclaration') and adds it to the renamer's scope, even though 'arguments' is a special built-in object that should not be renamed.\", \"prediction\": \"The fix will involve modifying 'findDeclaredNames' or the 'Renamer' implementation to explicitly exclude 'arguments' from being added to the set of renameable declared names.\", \"experiment_rationale\": \"The source code analysis of 'MakeDeclaredNamesUnique' confirmed that the pass blindly collects all variable declarations ('NodeUtil.isVarDeclaration') and adds them to the renamer. Since 'arguments' is a special object, it should not be treated as a standard variable declaration that is subject to renaming.\", \"reasoning_summary\": \"The bug is caused by the compiler's renaming pass failing to distinguish between user-defined variables and the built-in 'arguments' object. The fix requires an algorithmic change to the name collection logic to exclude 'arguments' from the set of renameable names.\", \"evidence_used\": [\"The failing test shows 'arguments' being renamed to 'c'.\", \"The source code of 'MakeDeclaredNamesUnique.findDeclaredNames' shows it adds all variable declarations to the renamer without filtering.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix involves adding a check, the root cause is the incorrect implementation of the renaming algorithm, which fails to account for the special nature of the 'arguments' object.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

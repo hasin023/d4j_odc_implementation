@@ -1,0 +1,130 @@
+{
+  "project_id": "Lang",
+  "bug_id": 65,
+  "version_id": "65b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T21:10:06+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The code uses Calendar.set() to truncate time fields, which is known to trigger DST-sensitive recalculations in Java's Calendar API. The fix replaces these calls with direct arithmetic on the underlying time (milliseconds).",
+  "hypothesis": "The DateUtils.modify method uses Calendar.set() to zero out fields, which triggers internal Calendar recalculations that are sensitive to Daylight Saving Time (DST) transitions, causing the time to shift unexpectedly when the truncation crosses a DST boundary. The fix is to perform these truncations using direct arithmetic on the underlying time (milliseconds) to bypass the Calendar's DST-aware logic.",
+  "prediction": "The fix will introduce manual arithmetic on the time (milliseconds) for milliseconds, seconds, and minutes, and then update the Calendar object once, avoiding the repeated use of Calendar.set() for these fields.",
+  "experiment_rationale": "The source code confirms that the method uses Calendar.set() to perform truncation, which is the root cause of the DST-related bug. The fix involves changing the algorithm to use direct time arithmetic.",
+  "reasoning_summary": "The bug is caused by the use of Calendar.set() for truncation, which triggers DST-aware recalculations. This is an algorithmic flaw in how the truncation is performed. The fix replaces this with direct arithmetic on the time value, which is a change to the procedure/algorithm.",
+  "evidence_used": [
+    "The source code shows the use of val.set() at line 709.",
+    "The bug report describes an incorrect time shift during DST transitions, which is a classic symptom of using Calendar.set() on a Calendar object that is in a DST-sensitive state."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "The fix is not about adding a missing check, but about changing the fundamental algorithm used to perform the truncation."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The DateUtils.truncate method uses Calendar.set() operations to truncate time fields, which triggers internal Calendar recalculations that are sensitive to Daylight Saving Time (DST) transitions, causing the time to shift unexpectedly when the truncation crosses a DST boundary.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for DateUtils.truncate will show that it relies on Calendar.set() to zero out fields, and the fix will replace these with direct arithmetic on the underlying time (milliseconds) to avoid triggering the Calendar's DST-aware recalculation logic.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.lang.time.DateUtils"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang.time.DateUtils\",\n  \"total_lines\": 959,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 122,\n      \"end_line\": 124,\n      \"signature\": \"public DateUtils() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 140,\n      \"end_line\": 149,\n      \"signature\": \"public static boolean isSameDay(Date date1, Date date2) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 164,\n      \"end_line\": 171,\n      \"signature\": \"public static boolean isSameDay(Calendar cal1, Calendar cal2) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 185,\n      \"end_line\": 190,\n      \"signature\": \"public static boolean isSameInstant(Date date1, Date date2) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 203,\n      \"end_line\": 208,\n      \"signature\": \"public static boolean isSameInstant(Calendar cal1, Calendar cal2) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 223,\n      \"end_line\": 235,\n      \"signature\": \"public static boolean isSameLocalTime(Calendar cal1, Calendar cal2) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 251,\n      \"end_line\": 271,\n      \"signature\": \"public static Date parseDate(String str, String[] parsePatterns) throws ParseException {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 283,\n      \"end_line\": 285,\n      \"signature\": \"public static Date addYears(Date date, int amount) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 297,\n      \"end_line\": 299,\n      \"signature\": \"public static Date addMonths(Date date, int amount) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 311,\n      \"end_line\": 313,\n      \"signature\": \"public static Date addWeeks(Date date, int amount) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 325,\n      \"end_line\": 327,\n      \"signature\": \"public static Date addDays(Date date, int amount) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 339,\n      \"end_line\": 341",
+      "observation_truncated": true,
+      "observation_chars": 4856,
+      "duration_seconds": 1.599
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "private static void modify(Calendar val, int field, boolean round) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The DateUtils.modify method (which implements truncate) uses Calendar.set() operations to zero out fields, which triggers internal Calendar recalculations that are sensitive to Daylight Saving Time (DST) transitions, causing the time to shift unexpectedly when the truncation crosses a DST boundary.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for DateUtils.modify will show that it uses Calendar.set() to zero out fields, and the fix will replace these with direct arithmetic on the underlying time (milliseconds) to avoid triggering the Calendar's DST-aware recalculation logic.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.apache.commons.lang.time.DateUtils:619-713"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.apache.commons.lang.time.DateUtils\",\n  \"total_lines\": 959,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    619:     private static void modify(Calendar val, int field, boolean round) {\\n*   620:         if (val.get(Calendar.YEAR) > 280000000) {\\n    621:             throw new ArithmeticException(\\\"Calendar value too large for accurate calculations\\\");\\n    622:         }\\n    623:         \\n    624: \\n    625:         // ----------------- Fix for LANG-59 ---------------------- START ---------------\\n    626:         // see http://issues.apache.org/jira/browse/LANG-59\\n    627:         //\\n    628:         // Manually truncate milliseconds, seconds and minutes, rather than using\\n    629:         // Calendar methods.\\n    630: \\n    631: \\n    632:         // truncate milliseconds\\n    633: \\n    634:         // truncate seconds\\n    635: \\n    636:         // truncate minutes\\n    637: \\n    638:         // reset time\\n    639:         // ----------------- Fix for LANG-59 ----------------------- END ----------------\\n    640: \\n*   641:         boolean roundUp = false;\\n*   642:         for (int i = 0; i < fields.length; i++) {\\n*   643:             for (int j = 0; j < fields[i].length; j++) {\\n*   644:                 if (fields[i][j] == field) {\\n    645:                     //This is our field... we stop looping\\n*   646:                     if (round && roundUp) {\\n    647:                         if (field == DateUtils.SEMI_MONTH) {\\n    648:                             //This is a special case that's hard to generalize\\n    649:                             //If the date is 1, we round up to 16, otherwise\\n    650:                             //  we subtract 15 days and add 1 month\\n    651:                             if (val.get(Calendar.DATE) == 1) {\\n    652:                                 val.add(Calendar.DATE, 15);\\n    653:                             } else {\\n    654:            ",
+      "observation_truncated": true,
+      "observation_chars": 5414,
+      "duration_seconds": 114.862
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "val.set(fields[i][0], val.get(fields[i][0]) - offset);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The DateUtils.modify method uses Calendar.set() to zero out fields, which triggers internal Calendar recalculations that are sensitive to Daylight Saving Time (DST) transitions, causing the time to shift unexpectedly when the truncation crosses a DST boundary. The fix is to perform these truncations using direct arithmetic on the underlying time (milliseconds) to bypass the Calendar's DST-aware logic.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will introduce manual arithmetic on the time (milliseconds) for milliseconds, seconds, and minutes, and then update the Calendar object once, avoiding the repeated use of Calendar.set() for these fields.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "The fix will add code to manually calculate the truncated time in milliseconds (e.g., time = time - millisecs) and then call val.setTime(new Date(time)) to update the Calendar object, instead of calling val.set() for each field.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 3.707
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 120.168,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "The fix will add code to manually calculate the truncated time in milliseconds (e.g., time = time - millisecs) and then call val.setTime(new Date(time)) to update the Calendar object, instead of calling val.set() for each field.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The code uses Calendar.set() to truncate time fields, which is known to trigger DST-sensitive recalculations in Java's Calendar API. The fix replaces these calls with direct arithmetic on the underlying time (milliseconds).\", \"hypothesis\": \"The DateUtils.modify method uses Calendar.set() to zero out fields, which triggers internal Calendar recalculations that are sensitive to Daylight Saving Time (DST) transitions, causing the time to shift unexpectedly when the truncation crosses a DST boundary. The fix is to perform these truncations using direct arithmetic on the underlying time (milliseconds) to bypass the Calendar's DST-aware logic.\", \"prediction\": \"The fix will introduce manual arithmetic on the time (milliseconds) for milliseconds, seconds, and minutes, and then update the Calendar object once, avoiding the repeated use of Calendar.set() for these fields.\", \"experiment_rationale\": \"The source code confirms that the method uses Calendar.set() to perform truncation, which is the root cause of the DST-related bug. The fix involves changing the algorithm to use direct time arithmetic.\", \"reasoning_summary\": \"The bug is caused by the use of Calendar.set() for truncation, which triggers DST-aware recalculations. This is an algorithmic flaw in how the truncation is performed. The fix replaces this with direct arithmetic on the time value, which is a change to the procedure/algorithm.\", \"evidence_used\": [\"The source code shows the use of val.set() at line 709.\", \"The bug report describes an incorrect time shift during DST transitions, which is a classic symptom of using Calendar.set() on a Calendar object that is in a DST-sensitive state.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"The fix is not about adding a missing check, but about changing the fundamental algorithm used to perform the truncation.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

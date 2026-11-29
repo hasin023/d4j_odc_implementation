@@ -1,0 +1,100 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 15,
+  "version_id": "15b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T13:07:47+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The source code of FinalMockCandidateFilter shows that the thenInject method only calls FieldSetter, despite the class Javadoc claiming it should try property setters first.",
+  "hypothesis": "The class FinalMockCandidateFilter is intended to support both property setter injection and field injection, as stated in its Javadoc, but the implementation only performs field injection. The fix is to add the BeanPropertySetter logic to attempt setter injection before falling back to FieldSetter.",
+  "prediction": "The fix will involve adding a call to BeanPropertySetter within the thenInject method to attempt injection via a setter, and only if that fails, proceed to the existing FieldSetter call.",
+  "experiment_rationale": "The source code confirmed that the implementation was missing the logic to attempt property setter injection, which is a procedural/algorithmic deficiency in the injection process.",
+  "reasoning_summary": "The bug is a failure to implement the intended injection algorithm (try setter, then field). The fix adds the missing step in the procedure. This fits the Algorithm/Method definition perfectly as it is a correction to the procedure of injecting dependencies.",
+  "evidence_used": [
+    "The source code of FinalMockCandidateFilter shows that the thenInject method only calls FieldSetter, despite the class Javadoc claiming it should try property setters first."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Checking",
+      "why_not_primary": "While the fix adds a conditional check, the core issue is the missing implementation of the setter-injection algorithm, not just a validation of existing data."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The bug is caused by the injection mechanism failing to prioritize property setters over direct field access when injecting mocks. The fix introduces a check using BeanPropertySetter to attempt injection via a setter method first, falling back to FieldSetter only if the setter injection fails.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code of FinalMockCandidateFilter will show that it currently only uses FieldSetter to inject the mock, ignoring any available property setters.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.configuration.injection.FinalMockCandidateFilter"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.configuration.injection.FinalMockCandidateFilter\",\n  \"total_lines\": 41,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"      1: package org.mockito.internal.configuration.injection;\\n      2: \\n      3: import org.mockito.exceptions.base.MockitoException;\\n      4: import org.mockito.internal.util.reflection.FieldSetter;\\n      5: \\n      6: import java.lang.reflect.Field;\\n      7: import java.util.Collection;\\n      8: \\n      9: /**\\n     10:  * This node returns an actual injecter which will be either :\\n     11:  *\\n     12:  * <ul>\\n     13:  * <li>an {@link OngoingInjecter} that do nothing if a candidate couldn't be found</li>\\n     14:  * <li>an {@link OngoingInjecter} that will try to inject the candidate trying first the property setter then if not possible try the field access</li>\\n     15:  * </ul>\\n     16:  */\\n*    17: public class FinalMockCandidateFilter implements MockCandidateFilter {\\n     18:     public OngoingInjecter filterCandidate(final Collection<Object> mocks, final Field field, final Object fieldInstance) {\\n*    19:         if(mocks.size() == 1) {\\n*    20:             final Object matchingMock = mocks.iterator().next();\\n     21: \\n*    22:             return new OngoingInjecter() {\\n     23:                 public boolean thenInject() {\\n     24:                     try {\\n     25:                             new FieldSetter(fieldInstance, field).set(matchingMock);\\n     26:                     } catch (Exception e) {\\n     27:                         throw new MockitoException(\\\"Problems injecting dependency in \\\" + field.getName(), e);\\n     28:                     }\\n     29:                     return true;\\n     30:                 }\\n     31:             };\\n     32:         }\\n     33: \\n*    34:         return new OngoingInjecter() {\\n     35:             public boolean thenInject() {\\n     36:                 return false;\\n     37:        ",
+      "observation_truncated": true,
+      "observation_chars": 2069,
+      "duration_seconds": 1.75
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "new FieldSetter(fieldInstance, field).set(matchingMock);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The class FinalMockCandidateFilter is intended to support both property setter injection and field injection, as stated in its Javadoc, but the implementation only performs field injection. The fix is to add the BeanPropertySetter logic to attempt setter injection before falling back to FieldSetter.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The fix will involve adding a call to BeanPropertySetter within the thenInject method to attempt injection via a setter, and only if that fails, proceed to the existing FieldSetter call.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "In FinalMockCandidateFilter.java, modify the thenInject() method to: if (!new BeanPropertySetter(fieldInstance, field).set(matchingMock)) { new FieldSetter(fieldInstance, field).set(matchingMock); }",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 8.831
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 10.581,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "In FinalMockCandidateFilter.java, modify the thenInject() method to: if (!new BeanPropertySetter(fieldInstance, field).set(matchingMock)) { new FieldSetter(fieldInstance, field).set(matchingMock); }",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The source code of FinalMockCandidateFilter shows that the thenInject method only calls FieldSetter, despite the class Javadoc claiming it should try property setters first.\", \"hypothesis\": \"The class FinalMockCandidateFilter is intended to support both property setter injection and field injection, as stated in its Javadoc, but the implementation only performs field injection. The fix is to add the BeanPropertySetter logic to attempt setter injection before falling back to FieldSetter.\", \"prediction\": \"The fix will involve adding a call to BeanPropertySetter within the thenInject method to attempt injection via a setter, and only if that fails, proceed to the existing FieldSetter call.\", \"experiment_rationale\": \"The source code confirmed that the implementation was missing the logic to attempt property setter injection, which is a procedural/algorithmic deficiency in the injection process.\", \"reasoning_summary\": \"The bug is a failure to implement the intended injection algorithm (try setter, then field). The fix adds the missing step in the procedure. This fits the Algorithm/Method definition perfectly as it is a correction to the procedure of injecting dependencies.\", \"evidence_used\": [\"The source code of FinalMockCandidateFilter shows that the thenInject method only calls FieldSetter, despite the class Javadoc claiming it should try property setters first.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Checking\", \"why_not_primary\": \"While the fix adds a conditional check, the core issue is the missing implementation of the setter-injection algorithm, not just a validation of existing data.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

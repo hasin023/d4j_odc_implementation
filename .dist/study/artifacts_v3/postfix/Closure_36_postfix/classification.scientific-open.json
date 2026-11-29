@@ -1,0 +1,129 @@
+{
+  "project_id": "Closure",
+  "bug_id": 36,
+  "version_id": "36b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T12:23:50+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The 'canInline' method in 'InlineVariables' contains a comment explicitly referencing 'issue 668' and the need to prevent inlining of singleton getter methods, but the implementation of that check is missing in the buggy version.",
+  "hypothesis": "The InlineVariables pass is incorrectly inlining a function call that is part of a singleton getter pattern, which prevents the compiler's dead code elimination (NameAnalyzer) from identifying the class as unused. The fix adds a check to prevent inlining when a singleton getter is detected.",
+  "prediction": "The fix will add a call to 'convention.getSingletonGetterClassName(callNode)' and return false if it is not null, effectively adding the missing validation check.",
+  "experiment_rationale": "The source code inspection of 'canInline' confirmed the presence of a comment describing the exact fix needed for the reported issue, but the code block following the comment was empty, confirming the missing check.",
+  "reasoning_summary": "The bug is a classic 'missing check' scenario. The compiler's inlining logic was too aggressive, inlining code that should have been preserved for later analysis (dead code removal). The fix adds a conditional check (a validation) to prevent this inlining when a specific pattern (singleton getter) is detected. This fits the ODC 'Checking' definition perfectly.",
+  "evidence_used": [
+    "The source code of 'InlineVariables' shows the comment for issue 668 at lines 573-574, but no code follows it until line 578."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "The fix does not change the algorithm for inlining; it merely adds a guard condition (a check) to prevent the algorithm from executing in a specific, incorrect case."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "post-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The InlineVariables pass is incorrectly inlining a function call that is part of a singleton getter pattern, which prevents the compiler's dead code elimination (NameAnalyzer) from identifying the class as unused. The fix adds a check to prevent inlining when a singleton getter is detected.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The InlineVariables class will contain a method that decides whether to inline a function call, and it will lack a check for whether the call is a singleton getter, which the fix will introduce.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.InlineVariables"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.InlineVariables\",\n  \"total_lines\": 724,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 83,\n      \"end_line\": 87,\n      \"signature\": \"public void process(Node externs, Node root) {\",\n      \"executed_lines\": 4\n    },\n    {\n      \"line\": 89,\n      \"end_line\": 100,\n      \"signature\": \"private Predicate<Var> getFilterForMode() {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 112,\n      \"end_line\": 114,\n      \"signature\": \"public boolean apply(Var var) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 122,\n      \"end_line\": 124,\n      \"signature\": \"public boolean apply(Var var) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 158,\n      \"end_line\": 161,\n      \"signature\": \"public void afterExitScope(NodeTraversal t, ReferenceMap referenceMap) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 167,\n      \"end_line\": 188,\n      \"signature\": \"private void collectAliasCandidates(NodeTraversal t,\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 194,\n      \"end_line\": 222,\n      \"signature\": \"private void doInlinesForScope(NodeTraversal t, ReferenceMap referenceMap) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 224,\n      \"end_line\": 244,\n      \"signature\": \"private boolean maybeEscapedOrModifiedArguments(\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 246,\n      \"end_line\": 252,\n      \"signature\": \"private boolean isLValue(Node n) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 254,\n      \"end_line\": 323,\n      \"signature\": \"private void inlineNonConstants(\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 329,\n      \"end_line\": 337,\n      \"signature\": \"private void blacklistVarReferencesInTree(Node root, Scope scope) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 342,\n      \"end_line\": 353,\n      \"signature\": \"private boolean isVarInlineForbidden(Var var) {\",\n      \"executed_lines\": 0\n",
+      "observation_truncated": true,
+      "observation_chars": 4305,
+      "duration_seconds": 1.864
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "private boolean canInline(",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The InlineVariables pass is incorrectly inlining a function call that is part of a singleton getter pattern, which prevents the compiler's dead code elimination (NameAnalyzer) from identifying the class as unused. The fix adds a check to prevent inlining when a singleton getter is detected.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The method 'canInline' in InlineVariables will lack a check for singleton getters, and adding such a check will fix the issue.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.InlineVariables:519-580"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.InlineVariables\",\n  \"total_lines\": 724,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    519:     private boolean canInline(\\n    520:         Reference declaration,\\n    521:         Reference initialization,\\n    522:         Reference reference) {\\n    523:       if (!isValidDeclaration(declaration)\\n    524:           || !isValidInitialization(initialization)\\n    525:           || !isValidReference(reference)) {\\n    526:         return false;\\n    527:       }\\n    528: \\n    529:       // If the value is read more than once, skip it.\\n    530:       // VAR declarations and EXPR_RESULT don't need the value, but other\\n    531:       // ASSIGN expressions parents do.\\n    532:       if (declaration != initialization &&\\n    533:           !initialization.getGrandparent().isExprResult()) {\\n    534:         return false;\\n    535:       }\\n    536: \\n    537:       // Be very conservative and do no cross control structures or\\n    538:       // scope boundaries\\n    539:       if (declaration.getBasicBlock() != initialization.getBasicBlock()\\n    540:           || declaration.getBasicBlock() != reference.getBasicBlock()) {\\n    541:         return false;\\n    542:       }\\n    543: \\n    544:       // Do not inline into a call node. This would change\\n    545:       // the context in which it was being called. For example,\\n    546:       //   var a = b.c;\\n    547:       //   a();\\n    548:       // should not be inlined, because it calls a in the context of b\\n    549:       // rather than the context of the window.\\n    550:       //   var a = b.c;\\n    551:       //   f(a)\\n    552:       // is ok.\\n    553:       Node value = initialization.getAssignedValue();\\n    554:       Preconditions.checkState(value != null);\\n    555:       if (value.isGetProp()\\n    556:           && reference.getParent().isCall()\\n    557:           && reference.getParent().getFirstChi",
+      "observation_truncated": true,
+      "observation_chars": 3056,
+      "duration_seconds": 1.922
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "          // issue 668: Don't inline singleton getter methods\n          // calls as this confused class removing logic.",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The InlineVariables pass is incorrectly inlining a function call that is part of a singleton getter pattern, which prevents the compiler's dead code elimination (NameAnalyzer) from identifying the class as unused. The fix adds a check to prevent inlining when a singleton getter is detected.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The fix will add a call to 'convention.getSingletonGetterClassName(callNode)' and return false if it is not null, effectively adding the missing validation check.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "if (convention.getSingletonGetterClassName(callNode) != null) { return false; }",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 2.945
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 6.73,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "if (convention.getSingletonGetterClassName(callNode) != null) { return false; }",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The 'canInline' method in 'InlineVariables' contains a comment explicitly referencing 'issue 668' and the need to prevent inlining of singleton getter methods, but the implementation of that check is missing in the buggy version.\", \"hypothesis\": \"The InlineVariables pass is incorrectly inlining a function call that is part of a singleton getter pattern, which prevents the compiler's dead code elimination (NameAnalyzer) from identifying the class as unused. The fix adds a check to prevent inlining when a singleton getter is detected.\", \"prediction\": \"The fix will add a call to 'convention.getSingletonGetterClassName(callNode)' and return false if it is not null, effectively adding the missing validation check.\", \"experiment_rationale\": \"The source code inspection of 'canInline' confirmed the presence of a comment describing the exact fix needed for the reported issue, but the code block following the comment was empty, confirming the missing check.\", \"reasoning_summary\": \"The bug is a classic 'missing check' scenario. The compiler's inlining logic was too aggressive, inlining code that should have been preserved for later analysis (dead code removal). The fix adds a conditional check (a validation) to prevent this inlining when a specific pattern (singleton getter) is detected. This fits the ODC 'Checking' definition perfectly.\", \"evidence_used\": [\"The source code of 'InlineVariables' shows the comment for issue 668 at lines 573-574, but no code follows it until line 578.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"The fix does not change the algorithm for inlining; it merely adds a guard condition (a check) to prevent the algorithm from executing in a specific, incorrect case.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

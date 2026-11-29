@@ -1,0 +1,128 @@
+{
+  "project_id": "Mockito",
+  "bug_id": 15,
+  "version_id": "15b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-27T13:07:37+00:00",
+  "odc_type": "Algorithm/Method",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The DefaultInjectionEngine iterates only over fields using getDeclaredFields() to perform injection, ignoring potential setter methods.",
+  "hypothesis": "The injection engine lacks the algorithm to identify and use setter methods for dependency injection, causing it to fail when setters are the preferred injection mechanism.",
+  "prediction": "Implementing a setter-scanning algorithm will allow the engine to correctly inject dependencies via setters.",
+  "experiment_rationale": "The source code of DefaultInjectionEngine confirms it only iterates over fields, confirming the missing setter-injection algorithm.",
+  "reasoning_summary": "The bug is a missing capability in the injection algorithm. The code only performs field-based injection. Adding setter-based injection is a local algorithmic change to the injection process.",
+  "evidence_used": [
+    "Observation #2: DefaultInjectionEngine.java iterates only over fields."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Function/Class/Object",
+      "why_not_primary": "This is a local algorithmic improvement to an existing injection process, not a design change requiring new classes or significant architectural shifts."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The @InjectMocks annotation is failing to use property setters for injection, defaulting to field injection instead, because the logic responsible for detecting and invoking setters is either missing or incorrectly implemented in the injection engine.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The source code for the injection engine (likely in org.mockito.internal.configuration.InjectingAnnotationEngine or related classes) will show that it either lacks a check for setter methods or that the logic to prioritize setters over field access is missing.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.configuration.InjectingAnnotationEngine"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.configuration.InjectingAnnotationEngine\",\n  \"total_lines\": 115,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"      1: /*\\n      2:  * Copyright (c) 2007 Mockito contributors\\n      3:  * This program is made available under the terms of the MIT License.\\n      4:  */\\n      5: package org.mockito.internal.configuration;\\n      6: \\n      7: import org.mockito.*;\\n      8: import org.mockito.configuration.AnnotationEngine;\\n      9: import org.mockito.exceptions.Reporter;\\n     10: import org.mockito.exceptions.base.MockitoException;\\n     11: \\n     12: import java.lang.annotation.Annotation;\\n     13: import java.lang.reflect.Field;\\n     14: import java.util.HashSet;\\n     15: import java.util.Set;\\n     16: \\n     17: /**\\n     18:  * See {@link MockitoAnnotations}\\n     19:  */\\n     20: @SuppressWarnings({\\\"deprecation\\\", \\\"unchecked\\\"})\\n*    21: public class InjectingAnnotationEngine implements AnnotationEngine {\\n     22:     \\n*    23:     AnnotationEngine delegate = new DefaultAnnotationEngine();\\n*    24:     AnnotationEngine spyAnnotationEngine = new SpyAnnotationEngine();\\n     25:     \\n     26:     /* (non-Javadoc)\\n     27:     * @see org.mockito.AnnotationEngine#createMockFor(java.lang.annotation.Annotation, java.lang.reflect.Field)\\n     28:     */    \\n     29:     public Object createMockFor(Annotation annotation, Field field) {\\n*    30:         return delegate.createMockFor(annotation, field);\\n     31:     }\\n     32:     \\n     33:     public void process(Class<?> context, Object testClass) {\\n     34:         //this will create @Mocks, @Captors, etc:\\n*    35:         delegate.process(context, testClass);\\n     36:         //this will create @Spies:\\n*    37:         spyAnnotationEngine.process(context, testClass);\\n     38:         \\n     39:         //this injects mocks\\n*    40:         Field[] fields = context.getDeclaredFields();\\n*    41:         f",
+      "observation_truncated": true,
+      "observation_chars": 5659,
+      "duration_seconds": 1.801
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "new DefaultInjectionEngine().injectMocksOnFields(mockDependents, mocks, testClass);",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The InjectingAnnotationEngine delegates the actual injection logic to DefaultInjectionEngine. The failure to use property setters suggests that DefaultInjectionEngine is only performing field-based injection and lacks the logic to identify and invoke setter methods for dependency injection.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Function/Class/Object",
+      "prediction": "The source code for DefaultInjectionEngine will show that it only iterates over fields and sets them directly, without any logic to look for or call setter methods.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "org.mockito.internal.configuration.DefaultInjectionEngine"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"org.mockito.internal.configuration.DefaultInjectionEngine\",\n  \"total_lines\": 57,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"      1: /*\\n      2:  * Copyright (c) 2007 Mockito contributors\\n      3:  * This program is made available under the terms of the MIT License.\\n      4:  */\\n      5: package org.mockito.internal.configuration;\\n      6: \\n      7: import org.mockito.exceptions.Reporter;\\n      8: import org.mockito.exceptions.base.MockitoException;\\n      9: import org.mockito.internal.configuration.injection.FinalMockCandidateFilter;\\n     10: import org.mockito.internal.configuration.injection.MockCandidateFilter;\\n     11: import org.mockito.internal.configuration.injection.NameBasedCandidateFilter;\\n     12: import org.mockito.internal.configuration.injection.TypeBasedCandidateFilter;\\n     13: import org.mockito.internal.util.reflection.FieldInitializer;\\n     14: \\n     15: import java.lang.reflect.Field;\\n     16: import java.util.Set;\\n     17: \\n     18: /**\\n     19:  * Initializes mock/spies dependencies for fields annotated with &#064;InjectMocks\\n     20:  * <p/>\\n     21:  * See {@link org.mockito.MockitoAnnotations}\\n     22:  */\\n*    23: public class DefaultInjectionEngine {\\n     24: \\n*    25:     private final MockCandidateFilter mockCandidateFilter = new TypeBasedCandidateFilter(new NameBasedCandidateFilter(new FinalMockCandidateFilter()));\\n     26: \\n     27:     // for each tested\\n     28:     // - for each field of tested\\n     29:     //   - find mock candidate by type\\n     30:     //   - if more than *one* find mock candidate on name\\n     31:     //   - if one mock candidate then set mock\\n     32:     //   - else don't fail, user will then provide dependencies\\n     33:     public void injectMocksOnFields(Set<Field> testClassFields, Set<Object> mocks, Object testClass) {\\n*    34:         for (Field field : testClassFields) {\\n*    35:             Object fiel",
+      "observation_truncated": true,
+      "observation_chars": 3110,
+      "duration_seconds": 2.021
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "for(Field field : awaitingInjectionClazz.getDeclaredFields()) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The DefaultInjectionEngine only iterates over fields of the class to perform injection (via mockCandidateFilter.filterCandidate(...).thenInject()). It completely lacks logic to inspect the class for setter methods and invoke them, which is why the test fails when a setter is available but the field is not directly accessible or intended for direct injection.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Function/Class/Object",
+      "prediction": "The fix will involve modifying DefaultInjectionEngine (or the injection pipeline) to first scan for setter methods corresponding to the fields, and if found, use them for injection instead of (or before) direct field access.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Modify DefaultInjectionEngine to scan for setter methods (e.g., setFieldname) and invoke them if they exist, before falling back to direct field injection.",
+      "conclusion_odc_type": "Algorithm/Method",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 2.661
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 6.483,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Modify DefaultInjectionEngine to scan for setter methods (e.g., setFieldname) and invoke them if they exist, before falling back to direct field injection.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Algorithm/Method\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The DefaultInjectionEngine iterates only over fields using getDeclaredFields() to perform injection, ignoring potential setter methods.\", \"hypothesis\": \"The injection engine lacks the algorithm to identify and use setter methods for dependency injection, causing it to fail when setters are the preferred injection mechanism.\", \"prediction\": \"Implementing a setter-scanning algorithm will allow the engine to correctly inject dependencies via setters.\", \"experiment_rationale\": \"The source code of DefaultInjectionEngine confirms it only iterates over fields, confirming the missing setter-injection algorithm.\", \"reasoning_summary\": \"The bug is a missing capability in the injection algorithm. The code only performs field-based injection. Adding setter-based injection is a local algorithmic change to the injection process.\", \"evidence_used\": [\"Observation #2: DefaultInjectionEngine.java iterates only over fields.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Function/Class/Object\", \"why_not_primary\": \"This is a local algorithmic improvement to an existing injection process, not a design change requiring new classes or significant architectural shifts.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

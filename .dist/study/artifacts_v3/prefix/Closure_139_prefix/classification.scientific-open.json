@@ -1,0 +1,180 @@
+{
+  "project_id": "Closure",
+  "bug_id": 139,
+  "version_id": "139b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-29T02:24:25+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "observation_summary": "The DuplicateDeclarationHandler in Normalize.java processes redeclarations but only checks if the parent is a VAR node. It fails to account for function declarations, which are also redeclarable in some contexts, leading to incorrect transformations or assertion failures when the compiler encounters them.",
+  "hypothesis": "The DuplicateDeclarationHandler incorrectly assumes that all redeclarations are VAR declarations. When a function declaration is redeclared, it is not a VAR node, but the handler's logic for handling redeclarations is too narrow or incorrectly applied, leading to the observed failure where function declarations are treated as if they were variables or are not handled correctly in the scope.",
+  "prediction": "The fix will involve adding a check to ensure that the redeclaration handler only processes VAR nodes or correctly handles function declarations by not attempting to replace them with assignments.",
+  "experiment_rationale": "The source code of onRedeclaration shows it only checks for Token.VAR. This confirms the missing check for other types of declarations (like functions) that might trigger the redeclaration handler.",
+  "reasoning_summary": "The bug is caused by the Normalize pass incorrectly identifying function declarations as duplicate variable declarations and attempting to transform them. The fix is to add a check to the redeclaration handler to ensure it only acts on VAR nodes, or to correctly handle function declarations.",
+  "evidence_used": [
+    "com.google.javascript.jscomp.Normalize:509-540"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "While the transformation logic is an algorithm, the root cause is the missing validation (check) of the node type before applying the transformation."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The Normalize pass is incorrectly transforming function declarations into variable declarations in contexts where they should remain function declarations, or vice versa, leading to scope/hoisting issues that cause the observed 'multiply declared' errors or incorrect tree structures.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The Normalize class (or a related pass like NormalizeFunctionDeclarations) will contain logic that unconditionally converts function declarations to variable declarations without properly checking if the function is already declared or if the transformation violates scope rules.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.Normalize"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.Normalize\",\n  \"total_lines\": 602,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 72,\n      \"end_line\": 78,\n      \"signature\": \"private void reportCodeChange(String changeDescription) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 81,\n      \"end_line\": 106,\n      \"signature\": \"public void process(Node externs, Node root) {\",\n      \"executed_lines\": 8\n    },\n    {\n      \"line\": 114,\n      \"end_line\": 118,\n      \"signature\": \"public PropogateConstantAnnotations(\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 121,\n      \"end_line\": 123,\n      \"signature\": \"public void process(Node externs, Node root) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 126,\n      \"end_line\": 155,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 173,\n      \"end_line\": 180,\n      \"signature\": \"public void process(Node externs, Node root) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 185,\n      \"end_line\": 232,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 253,\n      \"end_line\": 259,\n      \"signature\": \"private void reportCodeChange(String changeDescription) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 262,\n      \"end_line\": 266,\n      \"signature\": \"public boolean shouldTraverse(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 269,\n      \"end_line\": 282,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 319,\n      \"end_line\": 340,\n      \"signature\": \"private void doStatementNormalizations(\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 349,\n      \"end_line\": 367,\n      \"signature\": \"private void normalizeLabels(Node n) {\",\n      ",
+      "observation_truncated": true,
+      "observation_chars": 3788,
+      "duration_seconds": 2.3
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "private void removeDuplicateDeclarations(Node root) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The Normalize pass's 'removeDuplicateDeclarations' method is incorrectly handling function declarations by treating them as variable declarations, which causes them to be moved or renamed in a way that violates JavaScript scoping rules when multiple declarations exist.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The 'removeDuplicateDeclarations' method will contain logic that iterates over nodes and incorrectly identifies function declarations as duplicate variable declarations, triggering an invalid transformation.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.Normalize:498-515"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.Normalize\",\n  \"total_lines\": 602,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    498:   private void removeDuplicateDeclarations(Node root) {\\n*   499:     Callback tickler = new ScopeTicklingCallback();\\n*   500:     ScopeCreator scopeCreator =  new SyntacticScopeCreator(\\n    501:         compiler, new DuplicateDeclarationHandler());\\n*   502:     NodeTraversal t = new NodeTraversal(compiler, tickler, scopeCreator);\\n*   503:     t.traverse(root);\\n*   504:   }\\n    505: \\n    506:   /**\\n    507:    * ScopeCreator duplicate declaration handler.\\n    508:    */\\n    509:   private final class DuplicateDeclarationHandler implements\\n    510:       SyntacticScopeCreator.RedeclarationHandler {\\n    511: \\n    512:     /**\\n    513:      * Remove duplicate VAR declarations encountered discovered during\\n    514:      * scope creation.\\n    515:      */\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 964,
+      "duration_seconds": 117.18
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "Remove duplicate VAR declarations encountered discovered during scope creation.",
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The 'DuplicateDeclarationHandler' is designed to remove duplicate VAR declarations, but it is being applied to function declarations as well. In JavaScript, function declarations are hoisted and can be redefined in certain scopes, but the compiler's normalization pass is incorrectly treating them as simple variable declarations and attempting to 'remove' them, which breaks the expected behavior of function declarations.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The 'DuplicateDeclarationHandler' implementation will lack a check to distinguish between VAR declarations and function declarations, causing it to incorrectly flag or remove function declarations.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.Normalize$DuplicateDeclarationHandler"
+      },
+      "observation_number": 3,
+      "observation_summary": "no source file for 'com.google.javascript.jscomp.Normalize$DuplicateDeclarationHandler'",
+      "observation": "{\n  \"error\": \"no source file for 'com.google.javascript.jscomp.Normalize$DuplicateDeclarationHandler'\",\n  \"hint\": \"call list_evidence for executed_production_classes\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 168,
+      "duration_seconds": 2.079
+    },
+    {
+      "turn": 4,
+      "verdict": "inconclusive",
+      "evidence_quote": "private final class DuplicateDeclarationHandler implements",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The DuplicateDeclarationHandler class is defined as an inner class within Normalize.java, and I need to read the source of Normalize.java around the definition of this inner class to see its implementation.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The implementation of onRedeclaration in DuplicateDeclarationHandler will show that it does not check if the node being redeclared is a function declaration, thus incorrectly treating it as a variable declaration.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.Normalize:509-540"
+      },
+      "observation_number": 4,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.Normalize\",\n  \"total_lines\": 602,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    509:   private final class DuplicateDeclarationHandler implements\\n    510:       SyntacticScopeCreator.RedeclarationHandler {\\n    511: \\n    512:     /**\\n    513:      * Remove duplicate VAR declarations encountered discovered during\\n    514:      * scope creation.\\n    515:      */\\n    516:     @Override\\n    517:     public void onRedeclaration(\\n    518:         Scope s, String name, Node n, Node parent, Node gramps,\\n    519:         Node nodeWithLineNumber) {\\n    520:       Preconditions.checkState(n.getType() == Token.NAME);\\n    521:       if (parent.getType() == Token.VAR) {\\n    522:       // If name is \\\"arguments\\\", Var maybe null.\\n    523:         Preconditions.checkState(parent.hasOneChild());\\n    524: \\n    525:         replaceVarWithAssignment(n, parent, gramps);\\n    526:       }\\n    527:     }\\n    528: \\n    529:     /**\\n    530:      * Remove the parent VAR. There are three cases that need to be handled:\\n    531:      *   1) \\\"var a = b;\\\" which is replaced with \\\"a = b\\\"\\n    532:      *   2) \\\"label:var a;\\\" which is replaced with \\\"label:;\\\". Ideally, the\\n    533:      *      label itself would be removed but that is not possible in the\\n    534:      *      context in which \\\"onRedeclaration\\\" is called.\\n    535:      *   3) \\\"for (var a in b) ...\\\" which is replaced with \\\"for (a in b)...\\\"\\n    536:      *      Cases we don't need to handle are VARs with multiple children,\\n    537:      *      which have already been split into separate declarations, so there\\n    538:      *      is no need to handle that here, and \\\"for (var a;;);\\\", which has\\n    539:      *      been moved out of the loop.\\n    540:      *      The result of this is that in each case the parent node is replaced\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1933,
+      "duration_seconds": 2.723
+    },
+    {
+      "turn": 5,
+      "verdict": "supported",
+      "evidence_quote": "if (parent.getType() == Token.VAR) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The DuplicateDeclarationHandler incorrectly assumes that all redeclarations are VAR declarations. When a function declaration is redeclared, it is not a VAR node, but the handler's logic for handling redeclarations is too narrow or incorrectly applied, leading to the observed failure where function declarations are treated as if they were variables or are not handled correctly in the scope.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The fix will involve adding a check to ensure that the redeclaration handler only processes VAR nodes or correctly handles function declarations by not attempting to replace them with assignments.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Add a check in onRedeclaration to ensure that the node being redeclared is a VAR declaration, or handle function declarations explicitly to avoid incorrect transformation.",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 4,
+      "gate_failure": null,
+      "duration_seconds": 130.081
+    }
+  ],
+  "llm_calls_used": 5,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 254.362,
+  "probe_misses": 1,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Add a check in onRedeclaration to ensure that the node being redeclared is a VAR declaration, or handle function declarations explicitly to avoid incorrect transformation.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 1.0, \"needs_human_review\": false, \"observation_summary\": \"The DuplicateDeclarationHandler in Normalize.java processes redeclarations but only checks if the parent is a VAR node. It fails to account for function declarations, which are also redeclarable in some contexts, leading to incorrect transformations or assertion failures when the compiler encounters them.\", \"hypothesis\": \"The DuplicateDeclarationHandler incorrectly assumes that all redeclarations are VAR declarations. When a function declaration is redeclared, it is not a VAR node, but the handler's logic for handling redeclarations is too narrow or incorrectly applied, leading to the observed failure where function declarations are treated as if they were variables or are not handled correctly in the scope.\", \"prediction\": \"The fix will involve adding a check to ensure that the redeclaration handler only processes VAR nodes or correctly handles function declarations by not attempting to replace them with assignments.\", \"experiment_rationale\": \"The source code of onRedeclaration shows it only checks for Token.VAR. This confirms the missing check for other types of declarations (like functions) that might trigger the redeclaration handler.\", \"reasoning_summary\": \"The bug is caused by the Normalize pass incorrectly identifying function declarations as duplicate variable declarations and attempting to transform them. The fix is to add a check to the redeclaration handler to ensure it only acts on VAR nodes, or to correctly handle function declarations.\", \"evidence_used\": [\"com.google.javascript.jscomp.Normalize:509-540\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"While the transformation logic is an algorithm, the root cause is the missing validation (check) of the node type before applying the transformation.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

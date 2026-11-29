@@ -1,0 +1,100 @@
+{
+  "project_id": "Closure",
+  "bug_id": 106,
+  "version_id": "106b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T16:23:44+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 0.9,
+  "needs_human_review": false,
+  "observation_summary": "The code explicitly uses Preconditions.checkArgument(NodeUtil.isStatementBlock(parent)) which throws an IllegalArgumentException when the parent is not a statement block, as observed in the stack trace.",
+  "hypothesis": "The method addStubsForUndeclaredProperties is called with a parent node that is not a statement block (e.g., a FOR loop or an IF statement node), causing the Preconditions check to fail. The fix is to relax the requirement or handle non-block parents by finding the nearest enclosing statement block.",
+  "prediction": "The fix will involve changing the check to allow non-block parents or finding the correct parent node, rather than just changing the check itself.",
+  "experiment_rationale": "The source code confirms the exact line and condition causing the crash. The ODC type is Checking because the error is a failure to validate the input parameter 'parent' correctly for the operation being performed.",
+  "reasoning_summary": "The stack trace shows an IllegalArgumentException at Preconditions.checkArgument. The source code confirms this is checking if the parent is a statement block. The bug is that the compiler pass attempts to add stubs to a parent that isn't a block, which is a validation error.",
+  "evidence_used": [
+    "Preconditions.checkArgument(NodeUtil.isStatementBlock(parent));"
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "The primary issue is the failure of a validation check (Preconditions) rather than an incorrect implementation of the stub-adding algorithm itself."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The method addStubsForUndeclaredProperties in CollapseProperties.java is called with a 'parent' node that is not a statement block, violating the precondition check. This happens because the compiler pass is traversing the AST and encountering nodes that do not conform to the expected structure for property collapsing, leading to an IllegalArgumentException.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The 'parent' node passed to addStubsForUndeclaredProperties will be a node type other than BLOCK or SCRIPT, which are the typical statement blocks in the Closure Compiler AST.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "CollapseProperties#addStubsForUndeclaredProperties"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.CollapseProperties\",\n  \"total_lines\": 841,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    811:   private int addStubsForUndeclaredProperties(\\n    812:       Name n, String alias, Node parent, Node addAfter) {\\n*   813:     Preconditions.checkArgument(NodeUtil.isStatementBlock(parent));\\n*   814:     int numStubs = 0;\\n*   815:     if (n.props != null) {\\n*   816:       for (Name p : n.props) {\\n*   817:         if (p.needsToBeStubbed()) {\\n    818:           String propAlias = alias + '$' + p.name;\\n    819:           Node nameNode = Node.newString(Token.NAME, propAlias);\\n    820:           Node newVar = new Node(Token.VAR, nameNode);\\n    821:           if (addAfter == null) {\\n    822:             parent.addChildToFront(newVar);\\n    823:           } else {\\n    824:             parent.addChildAfter(newVar, addAfter);\\n    825:             addAfter = newVar;\\n    826:           }\\n    827:           numStubs++;\\n    828:           compiler.reportCodeChange();\\n    829: \\n    830:           // Determine if this is a constant var by checking the first\\n    831:           // reference to it. Don't check the declaration, as it might be null.\\n    832:           if (p.refs.get(0).node.getLastChild().getBooleanProp(\\n    833:                 Node.IS_CONSTANT_NAME)) {\\n    834:             nameNode.putBooleanProp(Node.IS_CONSTANT_NAME, true);\\n    835:           }\\n    836:         }\\n*   837:       }\\n    838:     }\\n*   839:     return numStubs;\\n    840:   }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1584,
+      "duration_seconds": 1.999
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "Preconditions.checkArgument(NodeUtil.isStatementBlock(parent));",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The method addStubsForUndeclaredProperties is called with a parent node that is not a statement block (e.g., a FOR loop or an IF statement node), causing the Preconditions check to fail. The fix is to relax the requirement or handle non-block parents by finding the nearest enclosing statement block.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The fix will involve changing the check to allow non-block parents or finding the correct parent node, rather than just changing the check itself.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "if (NodeUtil.isStatementBlock(parent)) { ... } else { // find parent block }",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 1,
+      "gate_failure": null,
+      "duration_seconds": 3.366
+    }
+  ],
+  "llm_calls_used": 2,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 5.365,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "if (NodeUtil.isStatementBlock(parent)) { ... } else { // find parent block }",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 0.9, \"needs_human_review\": false, \"observation_summary\": \"The code explicitly uses Preconditions.checkArgument(NodeUtil.isStatementBlock(parent)) which throws an IllegalArgumentException when the parent is not a statement block, as observed in the stack trace.\", \"hypothesis\": \"The method addStubsForUndeclaredProperties is called with a parent node that is not a statement block (e.g., a FOR loop or an IF statement node), causing the Preconditions check to fail. The fix is to relax the requirement or handle non-block parents by finding the nearest enclosing statement block.\", \"prediction\": \"The fix will involve changing the check to allow non-block parents or finding the correct parent node, rather than just changing the check itself.\", \"experiment_rationale\": \"The source code confirms the exact line and condition causing the crash. The ODC type is Checking because the error is a failure to validate the input parameter 'parent' correctly for the operation being performed.\", \"reasoning_summary\": \"The stack trace shows an IllegalArgumentException at Preconditions.checkArgument. The source code confirms this is checking if the parent is a statement block. The bug is that the compiler pass attempts to add stubs to a parent that isn't a block, which is a validation error.\", \"evidence_used\": [\"Preconditions.checkArgument(NodeUtil.isStatementBlock(parent));\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"The primary issue is the failure of a validation check (Preconditions) rather than an incorrect implementation of the stub-adding algorithm itself.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}

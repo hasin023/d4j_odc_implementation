@@ -1,0 +1,129 @@
+{
+  "project_id": "Closure",
+  "bug_id": 12,
+  "version_id": "12b",
+  "prompt_style": "scientific",
+  "model": "gemini-3.1-flash-lite",
+  "provider": "gemini",
+  "created_at": "2026-11-28T11:21:18+00:00",
+  "odc_type": "Checking",
+  "family": "Control and Data Flow",
+  "confidence": 0.9,
+  "needs_human_review": false,
+  "observation_summary": "The FlowSensitiveInlineVariables pass uses checkRightOf and checkLeftOf to validate if inlining is safe. These methods perform a simple AST traversal without checking for control flow boundaries like try-catch blocks, which leads to incorrect inlining of code into try blocks.",
+  "hypothesis": "The FlowSensitiveInlineVariables pass uses checkRightOf and checkLeftOf to determine if it is safe to inline a variable. These methods traverse the AST to check for side effects or other conditions, but they do not check if the traversal crosses a try-catch boundary. When inlining a variable into a try block, the compiler must ensure that the inlined expression does not introduce side effects that should have been outside the try block, or vice versa. The current implementation lacks a check for the presence of a TRY node in the path between the original location and the target location.",
+  "prediction": "The fix will involve adding a check within the traversal loops of checkRightOf and checkLeftOf (or the caller) to detect if a TRY node is encountered, preventing inlining if the boundary is crossed.",
+  "experiment_rationale": "The source code for checkRightOf and checkLeftOf shows a simple AST traversal that ignores the structure of the code (like try-catch blocks) that might affect the safety of inlining.",
+  "reasoning_summary": "The bug is caused by missing validation of the code structure (specifically try-catch blocks) during the inlining process. The ODC type 'Checking' is appropriate because the fix requires adding a check to validate the safety of the inlining operation against the presence of try-catch blocks.",
+  "evidence_used": [
+    "The source code of checkRightOf and checkLeftOf shows they only traverse the AST without checking for TRY nodes."
+  ],
+  "evidence_gaps": [],
+  "alternative_types": [
+    {
+      "type": "Algorithm/Method",
+      "why_not_primary": "The fix is not about changing the algorithm itself, but about adding a missing safety check to an existing validation process."
+    }
+  ],
+  "target": "Design/Code",
+  "qualifier": null,
+  "age": null,
+  "source": null,
+  "inferred_activity": null,
+  "inferred_triggers": [],
+  "evidence_mode": "pre-fix",
+  "strategy": "scientific",
+  "taxonomy_mode": "open",
+  "consistency_k": 1,
+  "consistency_confidence": null,
+  "sample_labels": [],
+  "turns": [
+    {
+      "turn": 1,
+      "verdict": "none",
+      "evidence_quote": null,
+      "quote_verified": false,
+      "quote_matched": null,
+      "hypothesis": "The FlowSensitiveInlineVariables pass is incorrectly inlining variables into try-catch blocks, causing code that should be outside the try block to be moved inside, which changes the semantics of the program when an exception occurs.",
+      "leading_type": "Algorithm/Method",
+      "rival_type": "Checking",
+      "prediction": "The FlowSensitiveInlineVariables class will contain logic that decides whether to inline a variable, and it will fail to check if the target location is inside a try block or if the inlining would cross a try-catch boundary.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.FlowSensitiveInlineVariables"
+      },
+      "observation_number": 1,
+      "observation_summary": [
+        "class_name",
+        "hint",
+        "legend",
+        "outline",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.FlowSensitiveInlineVariables\",\n  \"total_lines\": 528,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"outline\": [\n    {\n      \"line\": 89,\n      \"end_line\": 117,\n      \"signature\": \"public boolean apply(Node n) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 120,\n      \"end_line\": 122,\n      \"signature\": \"public FlowSensitiveInlineVariables(AbstractCompiler compiler) {\",\n      \"executed_lines\": 3\n    },\n    {\n      \"line\": 125,\n      \"end_line\": 170,\n      \"signature\": \"public void enterScope(NodeTraversal t) {\",\n      \"executed_lines\": 22\n    },\n    {\n      \"line\": 173,\n      \"end_line\": 173,\n      \"signature\": \"public void exitScope(NodeTraversal t) {}\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 176,\n      \"end_line\": 178,\n      \"signature\": \"public void process(Node externs, Node root) {\",\n      \"executed_lines\": 2\n    },\n    {\n      \"line\": 181,\n      \"end_line\": 187,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 1\n    },\n    {\n      \"line\": 198,\n      \"end_line\": 244,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 211,\n      \"end_line\": 240,\n      \"signature\": \"public void visit(NodeTraversal t, Node n, Node parent) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 276,\n      \"end_line\": 278,\n      \"signature\": \"private Node getDefCfgNode() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 280,\n      \"end_line\": 406,\n      \"signature\": \"private boolean canInline() {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 361,\n      \"end_line\": 372,\n      \"signature\": \"public boolean apply(Node input) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 376,\n      \"end_line\": 379,\n      \"signature\": \"public boolean apply(Node input) {\",\n      \"executed_lines\": 0\n    },\n    {\n      \"line\": 411,\n      \"end_",
+      "observation_truncated": true,
+      "observation_chars": 3114,
+      "duration_seconds": 3.66
+    },
+    {
+      "turn": 2,
+      "verdict": "supported",
+      "evidence_quote": "private static boolean checkRightOf(",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The FlowSensitiveInlineVariables pass incorrectly inlines variables into try-catch blocks because the logic that checks if a variable can be safely inlined (likely involving checkRightOf or checkLeftOf) fails to account for the control flow boundaries imposed by try-catch blocks.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The methods checkRightOf and checkLeftOf will be missing a check to see if the node being inlined crosses a try-catch boundary, or the logic will be insufficient to detect that the target location is inside a try block.",
+      "action": "request_evidence",
+      "forced": false,
+      "probe": {
+        "name": "source",
+        "argument": "com.google.javascript.jscomp.FlowSensitiveInlineVariables:496-527"
+      },
+      "observation_number": 2,
+      "observation_summary": [
+        "class_name",
+        "content",
+        "legend",
+        "total_lines"
+      ],
+      "observation": "{\n  \"class_name\": \"com.google.javascript.jscomp.FlowSensitiveInlineVariables\",\n  \"total_lines\": 528,\n  \"legend\": \"'*' = line executed by the failing test(s) per recorded coverage\",\n  \"content\": \"    496:   private static boolean checkRightOf(\\n    497:       Node n, Node expressionRoot, Predicate<Node> predicate) {\\n*   498:     for (Node p = n; p != expressionRoot; p = p.getParent()) {\\n*   499:       for (Node cur = p.getNext(); cur != null; cur = cur.getNext()) {\\n    500:         if (predicate.apply(cur)) {\\n    501:           return true;\\n    502:         }\\n    503:       }\\n    504:     }\\n*   505:     return false;\\n    506:   }\\n    507: \\n    508:   /**\\n    509:    * Given an expression by its root and sub-expression n, return true if there\\n    510:    * the predicate is true for some expression on the left of n.\\n    511:    *\\n    512:    * Example:\\n    513:    *\\n    514:    * Checked(), Checked(), n, NotChecked(), NotChecked();\\n    515:    */\\n    516:   private static boolean checkLeftOf(\\n    517:       Node n, Node expressionRoot, Predicate<Node> predicate) {\\n*   518:     for (Node p = n.getParent(); p != expressionRoot; p = p.getParent()) {\\n*   519:       for (Node cur = p.getParent().getFirstChild(); cur != p;\\n*   520:           cur = cur.getNext()) {\\n*   521:         if (predicate.apply(cur)) {\\n    522:           return true;\\n    523:         }\\n    524:       }\\n    525:     }\\n*   526:     return false;\\n    527:   }\"\n}",
+      "observation_truncated": false,
+      "observation_chars": 1476,
+      "duration_seconds": 115.241
+    },
+    {
+      "turn": 3,
+      "verdict": "supported",
+      "evidence_quote": "for (Node p = n; p != expressionRoot; p = p.getParent()) {",
+      "quote_verified": true,
+      "quote_matched": "observation",
+      "hypothesis": "The FlowSensitiveInlineVariables pass uses checkRightOf and checkLeftOf to determine if it is safe to inline a variable. These methods traverse the AST to check for side effects or other conditions, but they do not check if the traversal crosses a try-catch boundary. When inlining a variable into a try block, the compiler must ensure that the inlined expression does not introduce side effects that should have been outside the try block, or vice versa. The current implementation lacks a check for the presence of a TRY node in the path between the original location and the target location.",
+      "leading_type": "Checking",
+      "rival_type": "Algorithm/Method",
+      "prediction": "The fix will involve adding a check within the traversal loops of checkRightOf and checkLeftOf (or the caller) to detect if a TRY node is encountered, preventing inlining if the boundary is crossed.",
+      "action": "conclude",
+      "forced": false,
+      "predicted_fix": "Add a check in the traversal loops of checkRightOf and checkLeftOf to return true (indicating an unsafe condition) if a TRY node is encountered during the traversal of the AST.",
+      "conclusion_odc_type": "Checking",
+      "evidence_from": 2,
+      "gate_failure": null,
+      "duration_seconds": 3.753
+    }
+  ],
+  "llm_calls_used": 3,
+  "termination_reason": "concluded",
+  "loop_duration_seconds": 122.654,
+  "probe_misses": 0,
+  "gate_rejections": 0,
+  "evidence_gate_passed": true,
+  "predicted_fix": "Add a check in the traversal loops of checkRightOf and checkLeftOf to return true (indicating an unsafe condition) if a TRY node is encountered during the traversal of the AST.",
+  "other_justification": null,
+  "nearest_type": null,
+  "other_confidence": null,
+  "raw_response": "{\"odc_type\": \"Checking\", \"family\": \"Control and Data Flow\", \"confidence\": 0.9, \"needs_human_review\": false, \"observation_summary\": \"The FlowSensitiveInlineVariables pass uses checkRightOf and checkLeftOf to validate if inlining is safe. These methods perform a simple AST traversal without checking for control flow boundaries like try-catch blocks, which leads to incorrect inlining of code into try blocks.\", \"hypothesis\": \"The FlowSensitiveInlineVariables pass uses checkRightOf and checkLeftOf to determine if it is safe to inline a variable. These methods traverse the AST to check for side effects or other conditions, but they do not check if the traversal crosses a try-catch boundary. When inlining a variable into a try block, the compiler must ensure that the inlined expression does not introduce side effects that should have been outside the try block, or vice versa. The current implementation lacks a check for the presence of a TRY node in the path between the original location and the target location.\", \"prediction\": \"The fix will involve adding a check within the traversal loops of checkRightOf and checkLeftOf (or the caller) to detect if a TRY node is encountered, preventing inlining if the boundary is crossed.\", \"experiment_rationale\": \"The source code for checkRightOf and checkLeftOf shows a simple AST traversal that ignores the structure of the code (like try-catch blocks) that might affect the safety of inlining.\", \"reasoning_summary\": \"The bug is caused by missing validation of the code structure (specifically try-catch blocks) during the inlining process. The ODC type 'Checking' is appropriate because the fix requires adding a check to validate the safety of the inlining operation against the presence of try-catch blocks.\", \"evidence_used\": [\"The source code of checkRightOf and checkLeftOf shows they only traverse the AST without checking for TRY nodes.\"], \"evidence_gaps\": [], \"alternative_types\": [{\"type\": \"Algorithm/Method\", \"why_not_primary\": \"The fix is not about changing the algorithm itself, but about adding a missing safety check to an existing validation process.\"}]}",
+  "prompt_version": "v3.1-2026-10-07"
+}
