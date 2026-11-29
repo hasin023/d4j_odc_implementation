@@ -492,7 +492,7 @@ untagged). Anything current carries a condition tag, e.g. `classification.scient
 
 | Path | Status | What it is |
 |---|---|---|
-| `artifacts_v3/` | **ACTIVE** | The current classification target (since 2026-09-27). Model `gemini-3.1-flash-lite`, prompt `v3.1-2026-10-07`. |
+| `artifacts_v3/` | **ACTIVE** | The current classification target (since 2026-09-27). Model `gemini-3.1-flash-lite`, prompt `v3.1-2026-10-07`. **Complete for all six projects as of 2026-11-29** (410 bugs, scientific-open + few-open); summary in `docs/v31_full_run_summary.md`. |
 | `artifacts_v3_preview/` | ARCHIVE | v3 results from the `-preview` model (13-bug pilot + a partial Chart run whose 15 files had the `source` probe off). Not comparable. |
 | `artifacts_v3_gatefix0/` | ARCHIVE | 13-bug scientific pilot on the stable model with the pre-v3.1 gate. Baseline for the v3.1 comparison. |
 | `artifacts_v3_repeat1/` | ARCHIVE | Repeat of the v3.1 scientific pilot; identical to `artifacts_v3`'s (determinism check, 2026-10-07). |

@@ -45,8 +45,33 @@ All in `docs/study_execution_log.md`, entries dated 2026-10-06 and 2026-10-07:
 - **Fix vs label:** `docs/fix_vs_label_v31_pilot.md` — pre-fix, the model found the right fix for 8/13
   bugs but 5 of those carry a different label; 9 of 10 such misses are labelled Algorithm/Method. Read
   before writing the RQ3 discussion or answering "how does the model decide".
-- **429s** are Google-side load (bare `RESOURCE_EXHAUSTED`, no quota id, plus 503 "high demand"),
-  not our quota; full error bodies now go to `.dist/study/llm_http_errors.jsonl`.
+- **429s** are mostly Google-side load (bare `RESOURCE_EXHAUSTED`, no quota id, plus 503 "high demand");
+  full error bodies go to `.dist/study/llm_http_errors.jsonl`. (Correction 2026-11-29: on 2026-11-28 the keys
+  also returned a real per-day quota error — see the block below.)
+
+**2026-11-29 — the full v3.1 run is finished (read this before quoting any v3 number).** All six projects
+(Chart 26, Time 26, Mockito 38, Lang 61, Math 106, Closure 153 = 410 bugs) are classified for both
+scientific-open and few-open, pre-fix and post-fix (1,640 runs), prompt `v3.1-2026-10-07`, model
+`gemini-3.1-flash-lite`, in `.dist/study/artifacts_v3`. Entry point: **`docs/v31_full_run_summary.md`**
+(labels vs v2, agreement per project, loop cost, fix-vs-label totals). Detail: the six entries in
+`docs/study_execution_log.md`; Excel: `.dist/study/reports/artifacts_v3/combined/Combined_2026-11-29.xlsx` and
+`.../per_project/`. What it shows, as development numbers from one model and one run per condition:
+- **Scientific pre-fix labels moved a lot from v2, few did not:** Algorithm/Method 175 → 286 of 410 (43% → 70%),
+  Checking 198 → 105; few 265 → 264. So the shift comes from the scientific loop, not the taxonomy text or the model
+  (a reading of the numbers, not a tested cause). Any v2 scientific number (`artifacts_v2`, the old RQ tables) is
+  not comparable to v3.1.
+- **Agreement:** scientific pre = post 72%; scientific = few 83% pre-fix and 88% post-fix; 43% of bugs have at
+  least one of the four cells (scientific/few × pre/post) different.
+- **Fix vs label, now on five projects** (`docs/fix_vs_label_{time26,mockito38,lang61,math106,closure153}.md`):
+  the right fix or same effect was found for 225 of 382 bugs (59%; Closure lowest at 48%). Of 54 label changes once
+  the patch is visible, 37 go Algorithm/Method → Checking. Judged by one reader (Claude) by reading; only the 13
+  pilot bugs have manual labels, so which label is right is open.
+- **Run problems that affect how to describe the run:** the laptop suspended once during Closure (about 5 h
+  lost, no data effect); 7 of the 31 keys hit `GenerateRequestsPerDayPerProjectPerModel` (500/day) early on
+  2026-11-27 and 11-28 after only ~1,450 calls in total, cause not checked; skipped runs were finished by retries,
+  so every project is 100% complete.
+- **Still open:** the RQ3 ceiling definition (above), `evidence_from: 0` / "observation #0" (7 turns over Chart,
+  Math, Closure), and the Closure bug set (153 used; 174 is the full active set).
 
 ## Status flag (read before citing any number below)
 
