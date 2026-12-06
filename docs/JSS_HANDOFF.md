@@ -73,6 +73,25 @@ scientific-open and few-open, pre-fix and post-fix (1,640 runs), prompt `v3.1-20
 - **Still open:** the RQ3 ceiling definition (above), `evidence_from: 0` / "observation #0" (7 turns over Chart,
   Math, Closure), and the Closure bug set (153 used; 174 is the full active set).
 
+**2026-12-06 — current direction (read before planning the next experiment or writing the RQ3 discussion).**
+- **Framing:** the scientific loop is the main object of study; its turn log shows how the LLM reasons. The
+  other strategies are ablations of its components and are read against it. The study is empirical: no
+  conclusions yet. The team now calls the old few-closed/few-open prompts zero-closed/zero-open (see
+  `docs/label_drift_analysis_2026-12.md`, Framing, for the conflict with `docs/few_shot_terminology.md`).
+- **Focus: "right fix, different type."** Of 115 scientific pre→post label changes, 69 are Algorithm/Method →
+  Checking; in 22 of them the pre-fix predicted fix is the same change as the patch (e.g. Lang_16, Closure_73),
+  but the pre-fix label is Algorithm/Method. Few-open shows the same drift. The type is set at turn 1 in 94% of
+  runs. Detail and the bug list: **`docs/label_drift_analysis_2026-12.md`**; script
+  `scripts/analysis/label_drift_dossier.py`.
+- **Next (proposed to the supervisor 2026-12-06):** rerun the 22-bug subset several times and with other models
+  (temperature > 0, since temperature 0 is deterministic), check memorization of Defects4J fixes, and extend the
+  manual study (13 pilot bugs) starting with these bugs. Then kappa against the manual labels.
+- **Why ODC is still used in recent work:** `docs/related_work_literature_leads.md`, addendum 2026-12-06
+  (Cotroneo et al., ISSRE 2025 and journal preprint).
+- **Data integrity:** six tracked `context.json` files had silent single-bit changes on disk, likely a laptop
+  disk or memory fault; restored from git 2026-12-06 (`docs/study_execution_log.md`, 2026-12-06). Before a long
+  run, check that files on disk still match git.
+
 ## Status flag (read before citing any number below)
 
 **Uncommitted.** All code and doc changes described here exist only in the

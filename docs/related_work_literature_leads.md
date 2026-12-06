@@ -117,3 +117,46 @@ Neither agent found any published work that classifies Defects4J bugs into
 ODC types using an LLM, or that compares pre-fix vs. post-fix evidence for
 classification — the core contribution here remains unclaimed as of this
 search date.
+
+## Addendum 2026-12-06: ODC in recent human-vs-AI code studies (why ODC is still used)
+
+Two papers from the same group (Cotroneo, Improta, Liguori) use ODC Defect Type to compare human-written and
+LLM-written code. Both are relevant for justifying ODC in this work. Quotes were read from the arXiv HTML
+versions (each quote 125 characters or fewer).
+
+- ISSRE 2025: "Human-Written vs. AI-Generated Code: A Large-Scale Study of Defects, Vulnerabilities, and
+  Complexity", arXiv 2508.21634 (arXiv DOI 10.48550/arXiv.2508.21634; no IEEE DOI shown). Python and Java,
+  about 507k functions, linters Pylint and PMD. Replication package:
+  https://github.com/dessertlab/Human_vs_AI_Code_Quality
+- Journal version, preprint under review (Sept 2026): "What is the Difference Between Me and You? Benchmarking
+  the Quality Gap Between Human-Written and AI-Generated Code", arXiv 2609.12708. Adds C (Clang-Tidy).
+
+**Their reasons for choosing ODC**
+1. Each tool labels defects in its own way, so findings from different tools and languages cannot be compared
+   ("static analysis rules are tool- and language-specific and cannot be directly compared across analyzers").
+2. Other taxonomies are limited: "many taxonomies are study-specific, benchmark-specific, or language-specific."
+3. No established taxonomy exists for defects in AI-written code (ISSRE paper).
+4. Main priority: a standard classification independent of the tool ("tool-independent taxonomies").
+5. ODC is one of "two standardized frameworks with a long track record in software engineering" (the other is CWE).
+6. ODC classifies by the corrective action required, not by the tool that found the defect.
+7. ISSRE version frames ODC as a suitability test ("assess whether it remains a suitable and informative
+   abstraction in this new generation of code development"); the journal version uses it as the common layer.
+
+**How they use it:** Defect Type only (6 of 8 types; Trigger, Documentation, Build/Package/Merge excluded).
+Linter rules were mapped to ODC types by hand: two authors (ISSRE) or one mapper plus two reviewers (journal);
+disagreements settled by discussion. No kappa in either paper. Only Chillarege et al. 1992 is cited for ODC.
+
+**Why it matters for this work**
+- Independence is a property of the labels. Assigning them still takes domain expertise; the threats sections
+  admit "interpretive judgment" and "residual ambiguity". Expert labels (two independent labellers, kappa) are
+  therefore the reference any automatic classifier has to be checked against.
+- ISSRE threats section names the next step: "Future work could explore automated or learning-based
+  classification approaches to further improve consistency." No LLM-based ODC classification is discussed.
+- Their "defects" are linter warnings, which come with no fix. Defects4J bugs come with the fix, the thing
+  ODC Defect Type is defined on.
+- Checked 2026-12-06 with three web searches: no paper found that does LLM-based ODC classification of
+  functional bugs. The AI-ODC paper (arXiv 2508.17900) lists it as future work. Not an exhaustive survey.
+
+**Not verified:** examples of study-specific taxonomies (Tambon et al. arXiv 2403.08937, arXiv 2407.06153, the
+bug survey arXiv 2512.05239) came from a web search; it is not known whether these two papers cite them. Their
+Section 2.2 would list the taxonomies they name.

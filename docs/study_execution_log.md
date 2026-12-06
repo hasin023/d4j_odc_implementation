@@ -1534,3 +1534,28 @@ Fix-vs-label: `docs/fix_vs_label_lang61.md` (right fix or effect for 41 of 59 ju
 **Pre→post drift:** scientific 99/153 agree, few 96/153. **Strategy agreement:** 124/153 pre-fix (81%), 134/153 post-fix (88%). 76 of 153 bugs have at least one of the four cells disagreeing (half).
 
 Fix-vs-label for Closure: `docs/fix_vs_label_closure153.md` (right fix or effect for 73 of 153 pre-fix, 48%, the lowest of the six; 25 label changes among them, 20 of them Algorithm/Method→Checking). Report: `.dist/study/reports/artifacts_v3/per_project/Closure_2026-11-29.xlsx`. Nothing committed. All six projects (Chart, Time, Mockito, Lang, Math, Closure) now have 100% of their v3.1 scientific-open and few-open runs.
+
+## 2026-12-06 — Analysis (no new run): pre-fix vs post-fix label drift in v3.1, and six damaged context files
+
+**No LLM calls.** Read-only analysis of `.dist/study/artifacts_v3` with the new
+`scripts/analysis/label_drift_dossier.py` (`python scripts/analysis/label_drift_dossier.py --root .dist/study/artifacts_v3`).
+Write-up: `docs/label_drift_analysis_2026-12.md`.
+
+**Findings (scientific-open, 410 bugs):** 115 label changes pre→post, 69 of them Algorithm/Method → Checking. In
+22 of those 69 the pre-fix `predicted_fix` is the same change as the patch (one reader's judgment, unconfirmed),
+e.g. Lang_16 and Closure_73 line for line, yet the label differs. The turn-1 leading type equals the final label
+for 386/410 pre-fix and 403/410 post-fix runs, so probes rarely change the type. Few-open shows the same
+Algorithm/Method → Checking drift on 48 of the 69 bugs. Lang_51 pre-fix switched from Checking to
+Algorithm/Method at the turn where the `source` probe returned the wrong overload of `toBoolean`.
+
+**Damaged files.** A full comparison of every tracked file with its git blob (SHA-1 of the bytes on disk against
+`git ls-files -s`) found six `context.json` files that differ from the committed copy by 1 to 6 single-bit
+changes each, while keeping their old modification times, so `git status` does not show them:
+`artifacts_v3/postfix/Closure_99_postfix`, `artifacts_v3/prefix/Closure_61_prefix`, `.../Closure_103_prefix`,
+`.../Closure_166_prefix`, `artifacts_v2/postfix/Closure_50_postfix`, `artifacts_full/postfix/Time_14_postfix`.
+Three no longer parse as JSON (Closure_99 post-fix, Closure_61 and Closure_166 pre-fix). The committed copies are
+intact; `artifacts_v3` was committed on 2026-11-29 after the runs finished. Together with the 5,309 empty git
+objects after the reboot on 2026-11-29, this points to a storage or memory problem on the laptop; not checked
+(no SMART or memory test run). All six restored on 2026-12-06 with `git show HEAD:<path> > <path>` (plain `git checkout` may skip such files
+because the index stat data still matches) and checked against the git hashes. To find such files again, compare
+the SHA-1 of each file on disk with `git ls-files -s`.
